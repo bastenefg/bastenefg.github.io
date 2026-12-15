@@ -1,0 +1,2468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Estimate the effect of speed, thickness, vibration, conditioning and recovery on a section with illustrative or measured inputs.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<title>Sectioning models | Sectioning Lab</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#15272d;background:#fff;--teal:#006c67;--coral:#EF6974;--oxide:#ae3646;--soft:#eef6f7;--line:#d4dee0;--muted:#52676e;--graph:#101415;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body{margin:0;font-size:15px;line-height:1.4}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:white;border:1px solid var(--line);border-radius:5px;padding:8px 12px;transition:background .15s}
+button:hover,button:focus-visible{background:#f0f6f7}
+button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+sub,sup{font-size:.74em;line-height:0}
+main{max-width:1220px;margin:auto;padding:26px 38px}
+header,.sectionHead,.row,.chartbar,.readout,.intervalHead,.chartActions,.caption,.lowerLine{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{border-bottom:1px solid #acbcbf;padding:0 0 21px;align-items:flex-end;flex-wrap:wrap}
+.eyebrow,.smallcaps{letter-spacing:.145em;font-size:11px;line-height:1.5;font-weight:700;color:var(--teal);text-transform:uppercase}
+.eyebrow{display:flex;align-items:center;gap:9px}
+.eyebrow::before{content:"";width:21px;height:3px;background:var(--coral)}
+h1{font-weight:600;letter-spacing:-1.4px;font-size:clamp(28px,3.05vw,39px);line-height:1.12;margin:7px 0 0}
+h2{font-size:18px;letter-spacing:-.35px;line-height:1.3;margin:0}
+h3{font-size:15px;margin:0 0 4px}
+p{margin:0}
+.group{display:flex;align-items:stretch;margin-top:6px;gap:0;font-size:13px;font-weight:600}
+.group button{white-space:nowrap;border-radius:0}
+.group button:first-child{border-radius:5px 0 0 5px}
+.group button:last-child{border-radius:0 5px 5px 0}
+.group button+button{margin-left:-1px}
+.group button[aria-pressed=true]{position:relative;z-index:1}
+.examples .smallcaps{color:var(--muted)}
+.workspace{display:grid;grid-template-columns:31% minmax(0,1fr);gap:32px;padding:24px 0}
+aside{padding:0 28px 0 0;border-right:1px solid var(--line)}
+.sideTitle{display:flex;align-items:center;gap:14px;margin-bottom:13px}
+.sideTitle p,.caption,.note,.faint,.explain{font-size:13px;color:var(--muted);line-height:1.45}
+.sideTitle p{margin-top:4px}
+.sideTitle svg{width:72px;height:72px;flex:none}
+.row{gap:8px}
+.field{margin:0 0 11px}
+.field label{font-size:14px;line-height:1.3}
+.field label i{font-style:italic}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:15px;border-top:0}
+.pair .field label{font-size:13px}
+.pair .field input[type=number]{width:61px}
+input[type=number]{width:85px;background:#fff;padding:5px 7px;border:1px solid #b8c9cd;border-radius:4px;font-weight:600;text-align:right;appearance:textfield;-moz-appearance:textfield;line-height:1.25;font-size:14px;color:#1e3631}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[aria-invalid=true]{border-color:var(--oxide)}
+input[type=range]{display:block;width:100%;cursor:pointer;height:18px;margin:3px 0 0;padding:0;appearance:none;background:transparent;accent-color:var(--teal)}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--teal) var(--pos),#dde6e8 var(--pos));height:3px;border-radius:3px}
+input[type=range]::-moz-range-track{background:#dde6e8;height:3px;border-radius:3px}
+input[type=range]::-moz-range-progress{background:var(--teal);height:3px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:white;border:2px solid var(--teal);margin-top:-5px}
+input[type=range]::-moz-range-thumb{width:10px;height:10px;background:white;border-radius:50%;border:2px solid var(--teal)}
+input[type=range]:hover::-webkit-slider-thumb{background:var(--soft)}
+.sectionHead{border-top:1px solid var(--line);padding-top:15px;margin:3px 0 12px}
+.sectionHead .faint{font-size:12px}
+.smallcaps.gray{color:var(--muted)}
+.explain{margin:9px 0 15px}
+#warning{color:var(--oxide);font-size:13px}
+.visual{min-width:0}
+.readout{display:grid;grid-template-columns:1fr 1fr .83fr;gap:0}
+.measure{padding-left:20px;border-left:1px solid var(--line)}
+.measure:first-child{border:0;padding:0}
+.label{font-size:14px;display:flex;align-items:center;gap:8px;line-height:1.25}
+.marker{width:11px;height:11px;background:var(--teal);display:inline-block;flex:none}
+.marker.circle{border-radius:50%;background:var(--coral)}
+.marker.dash{background:none;height:0;border-top:2px dashed #545e62;width:19px}
+.value{letter-spacing:-.045em;line-height:1.1;font-weight:500;font-size:clamp(26px,3.25vw,41px);margin-top:7px;white-space:nowrap}
+.unit{margin-left:2px;font-size:.7em;letter-spacing:-.02em}
+#verdict{margin-top:15px;min-height:42px;display:flex;align-items:center;gap:12px;background:#fdf1f2;border-left:3px solid var(--coral);padding:10px 12px;font-size:14px;line-height:1.35}
+#verdict strong{white-space:nowrap;color:var(--oxide)}
+#verdict.pass{background:var(--soft);border-color:var(--teal)}
+#verdict.pass strong{color:var(--teal)}
+.chartbar{margin:19px 0 0;gap:12px;flex-wrap:wrap}
+.chartbar .group{margin:0;font-weight:500}
+.chartbar .group button{padding:5px 12px}
+.chartActions{gap:10px}
+.chartActions span{color:var(--muted);font-size:13px}
+.subtle{font-size:13px;display:inline-flex;gap:6px;align-items:center;padding:6px 0;color:var(--teal);border:0}
+.subtle svg{width:15px;height:15px}
+.subtle:hover{text-decoration:underline;background:white}
+#plot{width:100%;display:block;color:var(--graph);user-select:none;touch-action:pan-y;overflow:visible}
+.caption{gap:8px;flex-wrap:wrap;justify-content:center;font-size:12px;min-height:18px}
+.interval{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.intervalHead{flex-wrap:wrap;gap:4px 15px;margin-bottom:6px}
+#interval{font-size:23px;color:var(--teal);letter-spacing:-.45px;line-height:1.25;font-weight:600}
+#interval.none{color:var(--oxide)}
+#suggestion{font-size:14px;margin:1px 0 0;line-height:1.45}
+#possible{font-size:13px;color:var(--muted);margin-top:4px}
+details{border-top:1px solid #acbcbf}
+summary{font-weight:600;cursor:pointer;padding:15px 0;color:#204750}
+.detailsBody{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:28px;padding:3px 0 18px}
+.detailsBody p{font-size:14px;line-height:1.52;color:#40545c}
+.equation{font-size:15px;color:#153d49;font-style:italic;background:#f4f8f9;padding:8px 10px;margin:10px 0}
+.lowerLine{color:var(--muted);font-size:13px;align-items:baseline;flex-wrap:wrap;gap:2px 14px}
+#transfer{font-size:13px;word-spacing:1px}
+[hidden]{display:none!important}
+@media(max-width:1050px){
+ main{padding:22px}
+ .workspace{grid-template-columns:315px minmax(0,1fr);gap:24px}
+ aside{padding-right:19px}
+ .sideTitle svg{width:61px;height:61px}
+ .pair{gap:12px}
+ .measure{padding-left:12px}
+ .label{font-size:13px;gap:5px}
+ .chartbar{gap:6px}
+ #verdict{align-items:baseline;gap:7px;flex-wrap:wrap}
+ .examples .group button{padding:7px 10px}
+}
+@media(max-width:850px){
+ main{padding:20px}
+ .workspace{grid-template-columns:260px minmax(0,1fr);gap:20px}
+ .sideTitle svg{display:none}
+ .pair{gap:8px}
+ .pair .field input[type=number]{width:50px;padding:5px}
+ .pair .field label{font-size:12px}
+ .measure{padding-left:8px}
+ .marker{width:9px;height:9px}
+ .label{font-size:12px}
+ .field label{font-size:13px}
+ .field input[type=number]{width:76px}
+ .detailsBody{grid-template-columns:1fr;gap:12px}
+}
+@media(max-width:730px){
+ main{padding:18px 17px}
+ header{padding-bottom:15px}
+ .examples{width:100%}
+ .examples .group button{padding:8px 5px;flex:1;font-size:12px}
+ .workspace{display:flex;flex-direction:column-reverse;padding:19px 0;gap:18px}
+ aside{border:0;border-top:1px solid var(--line);padding:17px 0 0}
+ .sideTitle svg{display:block}
+ .sideTitle{margin-bottom:9px}
+ .value{font-size:clamp(22px,6.5vw,31px)}
+ .label{font-size:12px}
+ .measure{padding-left:10px}
+ #verdict{font-size:13px;display:block;min-height:0;margin-top:13px}
+ #verdict strong{display:block;margin-bottom:2px}
+ #plot{margin-top:5px}
+ .chartbar{margin-top:13px}
+ .chartbar .group button{font-size:12px;padding:6px 9px}
+ .chartActions{gap:6px}
+ .caption{font-size:12px}
+ .interval{margin-top:12px}
+ .field{margin-bottom:8px}
+ .field label,.pair .field label{font-size:14px}
+ .field input[type=number],.pair .field input[type=number]{font-size:16px}
+ .pair .field input[type=number]{width:61px}
+ input[type=range]{height:25px}
+ input[type=range]::-webkit-slider-thumb{width:17px;height:17px;margin-top:-7px}
+ .lowerLine{font-size:12px}
+}
+@media(max-width:400px){
+ .chartActions>span{display:none}
+ .measure{padding-left:6px}
+ .label{font-size:11px;gap:4px}
+ .marker.dash{width:13px}
+ .value{font-size:clamp(19px,5.9vw,23px)}
+ .group button{font-size:12px}
+ #interval{font-size:21px}
+}
+@media print{
+ @page{size:landscape;margin:10mm}
+ main{padding:0}
+ .workspace{display:grid;grid-template-columns:31% 1fr;gap:22px;padding:14px 0}
+ aside{border-top:0;border-right:1px solid #999;padding:0 15px 0 0}
+ .examples,button,input[type=range],.caption,.chartActions,details{display:none}
+ .chartbar{display:none}
+ .row{margin:12px 0}
+ .visual,aside,.interval{break-inside:avoid}
+ .value{font-size:26px}
+ body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+#holder .calin{display:flex;gap:16px;flex-wrap:wrap;margin-top:20px}
+#holder .calin label{flex:1 1 165px;display:grid;gap:6px;font-size:14px}
+#holder .calin input{padding:6px;border:1px solid var(--line);border-radius:4px;font:inherit;width:100%;color:var(--teal);text-align:left;box-sizing:border-box}
+#holder .metricsFrame{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;align-items:center;column-gap:10px;border-bottom:1px solid var(--line);padding:10px 4px}
+#holder .metricsFrame span:not(:first-child){text-align:right}
+#holder .metricsFrame:first-child{color:var(--muted);font-size:13px}
+@media(max-width:630px){#holder .metricsFrame{grid-template-columns:1.1fr 1fr 1fr 1fr;font-size:12px;gap:3px}#holder .metricsFrame:first-child{font-size:11px}}
+.modes{margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.modes .group,.modes .examples{margin:0}
+#rates .workspace{padding-bottom:16px}
+#rates .sideTitle{margin:0 0 10px}
+#rates .field{margin:0 0 13px}
+#rates input[type=number]{width:96px}
+#rates h3{font-size:14px;margin-top:15px}
+#rates .row label{flex:1}
+#rates .row{gap:6px}
+#rates .readout{grid-template-columns:1.2fr 1.15fr 1fr}
+#rates .value{font-size:clamp(20px,2.45vw,32px)}
+#ratePlot{display:block;width:100%;margin-top:4px}
+#rateMessage{padding:11px 13px;margin:14px 0 12px;background:var(--soft);border-left:3px solid var(--teal);font-size:14px;line-height:1.45}
+#rateWarning{color:var(--oxide);font-size:14px}
+#rates .explain{margin:7px 0 12px}
+#rates .chartbar{margin-top:12px}
+#rates .caption{font-size:13px;gap:8px 18px}
+#rates .caption span{display:inline-flex;align-items:center;gap:7px}
+#rates .interval p{margin:6px 0 0;font-size:14px}
+#rates .equation{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:850px){#rates .value{font-size:clamp(16px,2.4vw,21px)}}
+@media(max-width:730px){
+ #rates .workspace{flex-direction:column-reverse}
+ #rates aside{padding-top:16px}
+ #rates .value{font-size:clamp(15px,4.75vw,25px)}
+ #rates .measure{padding-left:5px}
+ #rates .measure:first-child{padding:0}
+ #rates .label{display:block}
+ #rates .label .marker{display:none}
+ #rates .examples{width:auto}
+ #rates .examples .group button{padding:8px 13px}
+}
+@media(max-width:410px){
+ #rates .readout{grid-template-columns:1fr 1fr;row-gap:10px}
+ #rates .measure:last-child{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:0;border:0}
+ #rates .measure:last-child .value{margin:0}
+}
+@media print{.modes .group{display:none}#rates .examples{display:block}#rates .examples button[aria-pressed=true]{display:block}}
+#thickness .field input{width:90px}
+#lineHelper{border:0;margin:-3px 0 13px}
+#lineHelper summary{padding:3px 0;color:var(--teal);font-size:13px}
+#lineHelper .row{flex-wrap:wrap}
+#lineHelper output{font-weight:600;font-size:13px}
+#lineHelper button:disabled{opacity:.5;cursor:default}
+#thickness .field label{flex:1}
+#thickness .row{gap:6px}
+#thickness .sectionHead{padding-top:12px;margin-bottom:13px}
+#thickness .readout{grid-template-columns:1fr 1fr 1fr}
+#thickness .value{font-size:clamp(19px,2.65vw,34px)}
+#thickness .measure{min-width:0}
+#thickness .caption{gap:5px 16px}
+#thickness .caption span{display:inline-flex;align-items:center;gap:6px}
+#thickness .threshold{height:10px;border:1px solid var(--teal);background:#d8eef1;width:16px}
+#thickness .trial{border-top:2px dashed var(--oxide);width:18px}
+#thickness .selected{width:10px;height:10px;background:var(--graph);border-radius:50%}
+#thickPlot{display:block;width:100%}
+#thickNote{padding:9px 13px;margin:14px 0 9px;background:var(--soft);border-left:3px solid var(--teal);font-size:14px}
+#thickNote[data-met=false]{background:#fdf1f2;border-color:var(--coral)}
+#shearResult{padding:9px 13px;margin:10px 0;border-left:3px solid var(--teal);background:var(--soft);font-size:14px;line-height:1.45}
+#shearResult[data-met=false]{background:#fdf1f2;border-color:var(--coral)}
+#thickWarning{color:var(--oxide);font-size:14px}
+#thickness table{width:100%;border-collapse:collapse;font-size:14px;text-align:right}
+#thickness td,#thickness th{border-bottom:1px solid var(--line);padding:6px 3px}
+#thickness th{font-weight:500;color:var(--muted)}
+#thickness th:first-child,#thickness td:first-child{text-align:left;padding-left:0}
+#thickness .limits{margin:8px 0;font-size:14px;line-height:1.48}
+#thickness .note{margin-top:7px}
+#thickness .equation{font-size:14px;overflow-wrap:anywhere}
+#thickness [data-met=false] strong{color:var(--oxide)}
+#thickness [data-met=true] strong{color:var(--teal)}
+@media(max-width:850px){
+ #thickness .value{font-size:clamp(17px,2.2vw,22px)}
+ #thickness .field input{width:74px}
+ #thickness .label{display:block}
+}
+@media(max-width:730px){
+ #thickness .workspace{flex-direction:column-reverse}
+ #thickness aside{padding-top:16px}
+ #thickness .value{font-size:clamp(15px,4.7vw,25px)}
+ #thickness table{font-size:13px}
+ #thickness .field input{width:98px}
+ #thickness td,#thickness th{padding:6px 2px}
+ #thickness .label{font-size:12px}
+ #thickness .measure{padding-left:6px}
+ #thickness .measure:first-child{padding-left:0}
+}
+@media(max-width:480px){
+ .modes .group{width:100%}
+ .modes .group button{white-space:normal;padding:7px 6px;flex:1;font-size:12px}
+ #thickness .readout{grid-template-columns:1fr 1fr;row-gap:11px}
+ #thickness .measure:last-child{grid-column:1/-1;display:flex;align-items:center;gap:7px;padding:0;border:0}
+ #thickness .measure:last-child .value{margin:0}
+ #thickness table{font-size:12px}
+}
+#condition .field{margin-bottom:9px}
+#condition .field input{width:82px}
+#condition .readout{grid-template-columns:1fr 1fr 1fr}
+#condition .value{font-size:clamp(21px,2.5vw,34px);line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+#condition .measure{min-width:0}
+#condition .label{display:block}
+#condition .sectionHead{margin:12px 0;padding-top:11px}
+#condition .sectionHead:first-child{border:0;margin-top:0;padding-top:0}
+#condition .equation{overflow-wrap:anywhere;font-size:14px}
+#condition .caption span{display:flex;align-items:center;gap:6px}
+#condition .caption{gap:5px 14px}
+#condition .interval p{font-size:14px;margin-top:6px;line-height:1.48}
+#condition .chartbar{margin:14px 0 4px;gap:8px}
+#condition .legendLine{width:18px;border-top:3px solid var(--teal)}
+#condition .capLine{width:18px;border-top:2px dashed var(--oxide)}
+#condition .pointKey{width:9px;height:9px;background:var(--graph);border-radius:50%}
+#conditioningMessage{margin-top:14px;border-left:3px solid var(--coral);padding:9px 12px;background:#fdf1f2;font-size:14px}
+#conditioningMessage.pass{background:var(--soft);border-color:var(--teal)}
+#conditioningWarning{color:var(--oxide);font-size:14px}
+#conditioningPlot{display:block;width:100%;height:260px;color:var(--graph)}
+#condition .smallAction{font-size:13px;font-weight:600;padding:4px 8px;color:var(--teal)}
+#condition .buttonRow{margin-top:9px;display:flex;gap:8px;flex-wrap:wrap}
+#condition .explain{margin:6px 0 10px}
+@media(max-width:850px){#condition .value{font-size:clamp(16px,2.35vw,22px)}}
+@media(max-width:730px){
+ #condition .visual{border-bottom:1px solid var(--line);padding-bottom:12px}
+ #condition aside{padding-top:0;border:0}
+ #condition .value{font-size:clamp(16px,4.55vw,25px)}
+ #condition .field input{width:96px}
+ #condition .label{font-size:12px}
+ #condition .intervalHead{gap:10px}
+ .modes .group{width:100%;font-size:12px}
+ .modes .group button{padding:7px 4px;white-space:normal;flex:1}
+}
+@media(max-width:450px){
+ .modes .group{display:grid;grid-template-columns:1fr 1fr}
+ .modes .group button{border-radius:0!important;margin:-1px 0 0 -1px!important}
+ #condition .readout{grid-template-columns:1fr 1fr;row-gap:9px}
+ #condition .measure:last-child{grid-column:1/-1;border:0;padding:0;display:flex;align-items:center;gap:10px}
+ #condition .measure:last-child .value{margin:0}
+}
+@media print{#condition .buttonRow,#condition .smallAction,#condition .subtle{display:none}}
+#vibration .workspace{padding-top:22px}
+#vibration header p{margin-top:8px;max-width:865px}
+#vibration .sectionHead{padding-top:12px;margin:13px 0 10px}
+#vibration .sectionHead:first-child{margin-top:0;border:0;padding-top:0}
+#vibration .vGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px}
+#vibration .vField{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-width:0;font-size:13px;line-height:1.25}
+#vibration .vField input,#vibration .vField select{width:100%;min-width:0}
+#vibration .vField select{height:30px;border:1px solid #b8c9cd;border-radius:4px;text-align:right;background:white;font:600 14px Arial;color:#1e3631}
+#vibration .vField:nth-child(5):nth-last-child(3){grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between}
+#vibration .vField select{width:48%}
+#vibration .readout{grid-template-columns:1.05fr 1fr 1fr}
+#vibration .label{display:block}
+#vibration .value{font-size:clamp(21px,2.6vw,35px);line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+#vibration .measure{min-width:0}
+#vibration .value[data-met=false],#vbReading[data-met=false] strong,#vbTime[data-met=false],#vbWarn{color:var(--oxide)}
+#vbReading[data-met=true] strong{color:var(--teal)}
+#vbStatus{font-size:14px;line-height:1.4;padding:10px 12px;margin-top:14px;border-left:3px solid var(--coral);background:#fdf1f2}
+#vbStatus[data-met=true]{border-color:var(--teal);background:var(--soft)}
+#vbPlot{display:block;width:100%;cursor:crosshair}
+#vibration .caption{gap:4px 14px}
+#vibration .caption span{display:flex;align-items:center;gap:6px}
+#vibration .caption i{display:block}
+#vibration .motKey{width:20px;border-top:3px solid var(--teal)}
+#vibration .stressKey{width:20px;border-top:3px solid var(--oxide)}
+#vibration .bandKey{width:14px;height:12px;background:#cde9eb}
+#vibration .dotKey{width:9px;height:9px;border-radius:50%;background:var(--graph)}
+#vibration .interval p{font-size:14px;line-height:1.48;margin-top:7px}
+#vibration #vbTime,#vibration #vbDetail{font-size:13px}
+#vibration #vbSlider{min-width:40px;flex:1}
+#vibration #vbInspect{width:149px}
+#vibration .value[data-long=true]{font-size:clamp(15px,1.7vw,20px)}
+#vibration #vbIncrement{width:100px}
+#rates #rLoadRatio{width:100%;min-width:0;max-width:240px}
+#rates .ratioInput{display:grid;grid-template-columns:1fr;gap:4px}
+#vibration #vbResolution{font-size:13px;color:var(--oxide)}
+#vibration .equation{font-size:14px;overflow-wrap:anywhere}
+#vibration .movingBox{border-top:1px solid var(--teal);padding-top:12px}
+#vibration .movingBox .intervalHead{gap:6px 14px}
+#vibration .movingBox label{font-size:13px}
+#vibration .movingBox input{width:70px;margin-left:5px}
+#vibration .movingBox .note{font-size:13px}
+#vibration .movingBox [data-met=false]{color:var(--oxide)}
+#vibration .movingBox [data-met=true]{color:var(--teal)}
+#vbCompare{margin:14px 0 0;min-width:0}
+#vbCompare table{width:100%;font-size:14px;text-align:right;table-layout:fixed;border-collapse:collapse}
+#vbCompare caption{color:var(--muted);text-align:left;padding:0 0 3px;font-size:13px}
+#vbCompare th,#vbCompare td{padding:4px 0 4px 6px;overflow-wrap:anywhere;font-weight:400;border-bottom:1px solid var(--line)}
+#vbCompare th:first-child{text-align:left;width:34%;padding-left:0}
+#vbCompare thead{font-size:13px;color:var(--muted)}
+#vbCompare td:last-child{font-weight:600}
+#vbCompare td[data-met=false]{color:var(--oxide)}
+#vbCompare td[data-met=true]{color:var(--teal)}
+#vibration #vbCompare .note{font-size:13px}
+@media(max-width:520px){#vbCompare table,#vbCompare thead{font-size:12px}#vbCompare th:first-child{width:29%}}
+#vbRenewValues{margin:8px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 14px}
+#vbRenewValues div{min-width:0}
+#vbRenewValues dt{font-size:13px;color:var(--muted)}
+#vbRenewValues dd{font-size:18px;line-height:1.3;margin:3px 0 0;overflow-wrap:anywhere}
+@media(max-width:520px){
+ #vibration .movingBox input{font-size:16px}
+ #vbRenewValues{display:block}
+ #vbRenewValues div{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+ #vbRenewValues dd{text-align:right;font-size:16px}
+}
+@media(max-width:920px){
+ #vibration .vGrid{gap:8px}
+ #vibration .vField{font-size:12px}
+ #vibration .value{font-size:clamp(17px,2.25vw,22px)}
+ #vibration .label{min-height:2.5em}
+}
+@media(max-width:730px){
+ #vibration aside{padding-top:15px}
+ #vibration .vField{font-size:14px}
+ #vibration .vGrid{gap:10px 14px}
+ #vibration .vField input,#vibration .vField select,#vibration #vbInspect{font-size:16px}
+ #vibration .label{font-size:12px}
+ #vibration .value{font-size:clamp(16px,4.25vw,25px)}
+ #vibration .interval p{font-size:13px}
+}
+@media(max-width:550px){
+ .modes .group{display:grid;grid-template-columns:1fr 1fr 1fr}
+ .modes .group button{border-radius:0!important;margin:-1px 0 0 -1px!important}
+ .modes .group button:last-child{grid-column:span 2}
+}
+@media(max-width:385px){
+ #vibration .label{font-size:11px}
+ #vibration .measure{padding-left:4px}
+ #vibration .measure:first-child{padding-left:0}
+ #vibration .vField{font-size:13px}
+}
+@media print{#vibration .subtle,#vibration input[type=range]{display:none}}
+#rates #ffpeCard{padding:13px 14px;margin:0 0 18px;background:var(--soft);border-left:3px solid var(--teal)}
+#rates #ffpeCard details{padding:0;margin-top:10px}
+#rates #ffpeCard summary{font-size:13px;padding:7px 0 0}
+#rates #ffpeCard .note,#rates #ffpeCard details p{font-size:13px;line-height:1.45}
+#rates .fixedRate{margin-bottom:10px}
+#ffpeChoices{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+#rates #speedIntro{margin-top:7px;max-width:56ch}
+.depthChoice{display:flex;align-items:center;gap:7px;font-size:14px;margin:0 0 8px}
+#condition #cUseDepth{width:16px;height:16px;accent-color:var(--teal)}
+#condition header .note{max-width:76ch}
+#vibration .layerCheck{margin:8px 0;padding:0}
+#vibration .layerCheck summary{font-size:13px;padding:7px 0}
+#vibration .layerCheck .intervalHead{margin-top:12px}
+#vibration .powerGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(119px,1fr));gap:10px;margin:12px 0}
+#vibration .powerGrid label{font-size:13px}
+#vibration .powerGrid input{display:block;width:100%;margin:4px 0 0;padding:5px;font-size:14px}
+
+/* Sectioning Lab */
+:root{--ink:#122f39;--muted:#51676d;--teal:#006c67;--accent:#006c67;--line:#d7e1df;--pale:#eaf6f2;--soft:#eaf6f2;--red:#9d3344;background:#f6f8f7;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+body{background:#f6f8f7;color:var(--ink);padding:0 0 40px}
+body>main,.labbar{width:min(1280px,93%);margin:auto}
+body>main{margin-top:24px;padding:clamp(20px,2.55vw,36px);background:white;border:1px solid var(--line);border-radius:14px}
+.labtop{background:#fff;border-bottom:1px solid var(--line)}
+.labbar,.labbrand,.labnav,.labnav>*{display:flex;align-items:center}
+.labbar{min-height:71px;justify-content:space-between;gap:12px}
+.labbar a{text-decoration:none}
+.labbrand{font:700 21px/1.2 Arial,Helvetica,sans-serif;color:var(--ink);letter-spacing:-.8px;gap:10px;white-space:nowrap}
+.labnav{gap:25px}
+.labnav>*{min-height:42px;font:500 14px/1.2 Arial,Helvetica,sans-serif;color:#36565b}
+.labnav a:hover{color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+.labnav [aria-current]{font-weight:700;color:var(--teal)}
+.labnav .short{display:none}
+h1{margin:0 0 7px;font-weight:600;font-size:clamp(25px,2.55vw,32px);line-height:1.13;letter-spacing:-.035em;text-wrap:balance}
+h2,h3{letter-spacing:-.02em}
+h2{font-size:18px}
+.note,.explain,.info,.caption,details p{line-height:1.5}
+header .note,header .info{max-width:72ch;font-size:14px;color:var(--muted);margin:0}
+input[type=number],select{color:var(--ink);border-color:#b8c7c0;border-radius:6px;min-height:35px;background:white}
+button{border-radius:7px;min-height:36px;font-weight:600}
+a,summary{color:var(--teal)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #168d87;outline-offset:2px}
+button:hover:not([aria-pressed=true]):not(.major){background:#eaf6f2}
+:where(main,section,header,aside,details,summary,div,p){min-width:0}
+@media(max-width:860px){
+ body{padding-bottom:24px}
+ body>main,.labbar{width:calc(100% - 30px)}
+ body>main{padding:18px;margin-top:16px}
+ .labbar{min-height:62px}
+ .labbrand{font-size:19px;gap:7px}
+ .labnav{gap:18px}
+ .labnav>*{font-size:13px}
+}
+@media(max-width:750px){
+ .labnav .short{display:inline}
+ .labnav .wide{display:none}
+}
+@media(max-width:580px){
+ body{padding:0}
+ .labbar{display:block;padding:9px 0 0}
+ .labbrand{width:max-content}
+ .labbrand img{width:30px;height:30px}
+ .labnav{justify-content:space-between;gap:4px}
+ body>main{width:100%;margin-top:0;padding:20px 15px 26px;border-radius:0;border:0}
+ body>main input[type=number],select{font-size:16px;min-height:39px}
+ button{min-height:40px}
+}
+@media(max-width:365px){
+ .labnav>*{font-size:12px}
+}
+@media print{
+ body,body>main{width:100%;background:white;border:none;padding:0;margin:0}
+ .labtop,.labjump,.lablinks{display:none!important}
+}
+
+.modes{padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.modes .eyebrow{letter-spacing:.1em}
+.modes .eyebrow::before{display:none}
+.modes .group{display:flex;flex-wrap:wrap;gap:5px 6px}
+.modes .group button{margin:0!important;border-radius:7px!important;font:600 14px/1.25 Arial,Helvetica,sans-serif;padding:9px 14px}
+.modes .group button:not([aria-pressed=true]){background:#f6f8f6;border-color:transparent;color:#3d514a}
+.modes .group button:hover:not([aria-pressed=true]){color:var(--teal);background:var(--pale)}
+header{align-items:center;border-color:var(--line);gap:15px}
+header>div:first-child{flex:1 1 380px}
+header h1+.note,#vibration header .note,#rates #speedIntro{margin:0;max-width:69ch;font-size:14px}
+header .group{margin:0}
+aside>.sectionHead:first-child{margin-top:0;padding-top:0;border:none}
+button.subtle{font-size:13px;color:var(--teal);font-weight:600}
+.field input[type=number]{background:#fcfdfc}
+.measure .value{color:var(--ink);font-size:clamp(24px,2.9vw,36px)}
+#rates #ffpeCard,.interval,#verdict,#shearResult,#vbStatus,#rateMessage{border-radius:8px}
+#rates #ffpeCard{border-left:0;padding:17px 19px}
+#ffpeAnswer{margin-top:8px}
+#ffpeAnswer strong{color:var(--teal)}
+#ffpeBound{font-size:14px;line-height:1.52;margin:9px 0}
+#ffpeCard details .note{padding-top:7px}
+#ffpeChoices button{padding:7px 10px;background:#f6f8f6}
+#ffpeChoices button[aria-pressed=true]{background:var(--teal);color:white}
+#ffpeChoices button:hover:not([aria-pressed=true]){background:var(--pale)}
+#applyLine{flex:none}
+#tKappa{width:85px}
+.labjump{display:none}
+.workspace aside,.workspace .visual{scroll-margin-top:14px}
+@media(max-width:1010px){
+ .modes{gap:12px}
+ .modes .group{width:100%}
+ .modes .group button{flex:auto}
+ .workspace{gap:20px}
+ .workspace aside{padding-right:16px}
+ .readout .measure .value{font-size:clamp(18px,2.2vw,23px)}
+}
+@media(max-width:730px){
+ .modes{margin-bottom:16px;padding-bottom:15px;gap:9px}
+ .modes .group{display:flex;flex-wrap:wrap}
+ .modes .group button{font-size:13px;flex:1 0 25%;padding:7px;white-space:nowrap}
+ .modes .group button:nth-last-child(-n+2){flex-basis:38%}
+ header>div:first-child{flex-basis:100%}
+ header .examples{width:auto}
+ .workspace aside{padding-right:0}
+ .workspace input[type=range]{height:32px;margin:0}
+ .workspace input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-7.5px}
+ .workspace input[type=range]::-moz-range-thumb{width:16px;height:16px}
+ #vibration .powerGrid input{font-size:16px}
+ .labjump{display:inline-flex;align-items:center;justify-content:center;padding:7px 12px;color:var(--teal);background:var(--pale);border:1px solid var(--pale);font-size:14px;min-height:38px}
+ .workspace aside>.labjump{margin-top:12px;width:100%}
+ #rates #ffpeCard{padding:14px}
+ .readout .measure .value{font-size:clamp(16px,4.5vw,24px)}
+ .workspace .label{font-size:12px}
+ header .group button{font-size:13px;padding:8px 10px}
+ #section header .examples{max-width:100%}
+ #section header .group button{padding:8px 6px}
+ .intervalHead,.chartbar{flex-wrap:wrap;gap:6px}
+ #vibration .powerGrid label{font-size:13px}
+}
+@media(max-width:375px){
+ .modes .group button{font-size:12px;padding:7px 4px}
+ .readout .measure .value{font-size:15px}
+ .workspace .label{font-size:11.5px}
+ header .group button{font-size:12px}
+ #section header .group button{white-space:normal}
+}
+</style>
+</head>
+<body>
+<nav class="labtop" aria-label="Research tools">
+ <div class="labbar">
+  <a class="labbrand" href="../" aria-label="Sectioning Lab home"><img src="mark.svg" width="34" height="34" alt="">Sectioning Lab</a>
+  <div class="labnav">
+   <a href="../" class="overview">Overview</a>
+   <a href="./index.html"><span class="wide">Section planner</span><span class="short">Planner</span></a>
+   <a href="./materials.html"><span class="wide">Material selector</span><span class="short">Materials</span></a>
+   <span aria-current="page"><span class="wide">Advanced models</span><span class="short">Models</span></span>
+  </div>
+ </div>
+</nav>
+<script>
+if (location.protocol === 'file:') {
+  document.querySelector('.labbrand').href = './index.html';
+  document.querySelector('.labbrand').setAttribute('aria-label', 'Open section planner');
+  document.querySelector('.overview').href = 'https://bastenefg.github.io/';
+}
+</script>
+<main>
+<nav class="modes" aria-label="Section design calculations">
+ <div class="eyebrow">Advanced models</div>
+ <div class="group">
+  <button id="showRates" type="button" aria-pressed="true" aria-controls="rates">Cutting speed</button>
+  <button id="showThickness" type="button" aria-pressed="false" aria-controls="thickness">Thickness</button>
+  <button id="showVibration" type="button" aria-pressed="false" aria-controls="vibration">Vibration</button>
+  <button id="showCondition" type="button" aria-pressed="false" aria-controls="condition">Conditioning</button>
+  <button id="showSection" type="button" aria-pressed="false" aria-controls="section">Post-cut recovery</button>
+ </div>
+</nav>
+<div id="vibration" hidden>
+ <header>
+  <div><h1>Blade frequency and lateral motion</h1><p class="note">Compare forward motion and trial stress across frequencies. The reference assumes uniform loading and fixed lateral transfer. The slip and moving-contact models below relax these assumptions.</p></div>
+  <button id="vbReset" type="button" class="subtle">Reset example</button>
+ </header>
+ <div class="workspace">
+  <aside aria-label="Frequency inputs">
+   <div class="sectionHead"><h2>Section and blade</h2></div>
+   <div class="vGrid">
+    <div class="vField"><label for="vb_h">Thickness, <i>h</i> (µm)</label><input id="vb_h" data-vb="h" type="number" value="50" min="0.0001" max="1000000" step="any" required></div>
+    <div class="vField"><label for="vb_a">Half-width, <i>a</i> (µm)</label><input id="vb_a" data-vb="a" type="number" value="2.5" min="0.00001" max="1000000" step="any" required></div>
+    <div class="vField"><label for="vb_eps">Motion limit, ε</label><input id="vb_eps" data-vb="eps" type="number" value="0.1" min="0.000001" max="1" step="any" required></div>
+    <div class="vField"><label for="vb_alpha">Depth fraction, α</label><input id="vb_alpha" data-vb="alpha" type="number" value="0.1" min="0.000001" max="1" step="any" required></div>
+    <div class="vField"><label for="vb_fmin">Minimum (Hz)</label><input id="vb_fmin" data-vb="fmin" type="number" value="5" min="0.0001" max="1000000" step="any" required></div>
+    <div class="vField"><label for="vb_fmax">Maximum (Hz)</label><input id="vb_fmax" data-vb="fmax" type="number" value="250" min="0.0001" max="1000000" step="any" required></div>
+   </div>
+   <p class="explain">The example uses an allowance ε<i>h</i> for forward motion and tests stress at depth <i>b</i> = α<i>h</i>. Replace the illustrative inputs with values for your block and blade.</p>
+   <div class="sectionHead"><h2>Forward motion · <i>x</i></h2></div>
+   <div class="vGrid">
+    <div class="vField"><label for="vb_C">Geometry factor, <i>C</i></label><input id="vb_C" data-vb="C" type="number" value="0.5" min="0.000001" max="10000" step="any" required></div>
+    <div class="vField"><label for="vb_E">Relaxed modulus (kPa)</label><input id="vb_E" data-vb="E" type="number" value="120" min="0.00001" max="1000000000" step="any" required></div>
+    <div class="vField"><label for="vb_qbar">Mean load, q̄ (N/m)</label><input id="vb_qbar" data-vb="qbar" type="number" value="0.8" min="0" max="1000000" step="any" required></div>
+    <div class="vField"><label for="vb_beta">Amplitude / mean, β</label><input id="vb_beta" data-vb="beta" type="number" value="1" min="0" max="1" step="any" required></div>
+    <div class="vField"><label for="vb_j">Harmonic, <i>j</i></label><select id="vb_j" data-vb="j" aria-label="Harmonic"><option value="1">1</option><option value="2">2</option></select></div>
+    <div class="vField"><label for="vb_taux">Retardation, τ<sub>x</sub> (ms)</label><input id="vb_taux" data-vb="taux" type="number" value="5" min="0.000001" max="10000000" step="any" required></div>
+    <div class="vField"><label for="vb_rhox">Compliance ratio, ρ<sub>x</sub></label><input id="vb_rhox" data-vb="rhox" type="number" value="4" min="1" max="100000" step="any" required></div>
+   </div>
+   <p class="explain">The mean load must represent the marker response. The total forward force per engaged length requires calibration for the actual load distribution, including the departing section. Harmonic 1 corresponds to <i>f</i> and 2 to 2<i>f</i>.</p>
+   <div class="sectionHead"><h2>Contact and lateral stroke · <i>y</i></h2></div>
+   <div class="vGrid">
+    <div class="vField"><label for="vb_qn">Normal load, <i>q</i><sub>n</sub> (N/m)</label><input id="vb_qn" data-vb="qn" type="number" value="0.2" min="0" max="1000000" step="any" required></div>
+    <div class="vField"><label for="vb_Y">Yield stress, <i>Y</i> (kPa)</label><input id="vb_Y" data-vb="Y" type="number" value="20" min="0.00001" max="1000000000" step="any" required></div>
+    <div class="vField"><label for="vb_S">Full stroke, <i>S</i> (mm)</label><input id="vb_S" data-vb="S" type="number" value="0.1" min="0" max="100000" step="any" required></div>
+    <div class="vField"><label for="vb_K">Line stiffness, <i>K</i><sub>0</sub> (Pa)</label><input id="vb_K" data-vb="K" type="number" value="800" min="0" max="10000000000" step="any" required></div>
+    <div class="vField"><label for="vb_tauy">Retardation, τ<sub>y</sub> (ms)</label><input id="vb_tauy" data-vb="tauy" type="number" value="5" min="0.000001" max="10000000" step="any" required></div>
+    <div class="vField"><label for="vb_rhoy">Compliance ratio, ρ<sub>y</sub></label><input id="vb_rhoy" data-vb="rhoy" type="number" value="4" min="1" max="100000" step="any" required></div>
+   </div>
+   <p class="explain">Enter the peak-to-peak stroke under load and the low-frequency line stiffness at zero feed. Normal and lateral loads here act on the retained tissue. The instrument can also measure force on the departing section.</p>
+   <div class="sectionHead"><h2>Time under load</h2></div>
+   <div class="vGrid">
+    <div class="vField"><label for="vb_U">Feed, <i>U</i> (mm/s)</label><input id="vb_U" data-vb="U" type="number" value="0.2" min="1e-7" max="1000000" step="any"></div>
+    <div class="vField"><label for="vb_ell">Distance, ℓ (µm)</label><input id="vb_ell" data-vb="ell" type="number" value="100" min="0.000001" max="10000000" step="any"></div>
+   </div>
+   <p class="explain">Feed sets the contact renewal rate. Enter both values to check the time available for a periodic response, or clear both to use the reference alone.</p>
+  </aside>
+  <section class="visual" aria-label="Frequency design">
+   <p id="vbWarn" role="alert" hidden></p>
+   <div id="vbResult">
+    <div class="readout" aria-live="polite">
+     <div class="measure"><div class="label">Model minimum</div><div class="value" id="vbBest"></div></div>
+     <div class="measure"><div class="label">Forward motion / limit</div><div class="value" id="vbM"></div></div>
+     <div class="measure"><div class="label">Trial stress / yield</div><div class="value" id="vbZ"></div></div>
+    </div>
+    <div id="vbStatus" role="status"></div>
+     <label class="row" for="vbIncrement">Machine increment (Hz, optional)<input id="vbIncrement" type="number" step="any" min="0.000000001" max="1000000" placeholder="Unknown"></label>
+     <p id="vbResolution" role="status" hidden></p>
+    <div class="chartbar"><h2>Fixed transfer reference</h2><button class="subtle" id="vbCSV" type="button">Export reference CSV</button></div>
+    <svg id="vbPlot" xmlns="http://www.w3.org/2000/svg" role="img"></svg>
+    <div class="caption"><span><i class="motKey"></i>Motion, M</span><span><i class="stressKey"></i>Stress, Z</span><span><i class="bandKey"></i>Both limits met</span><span><i class="dotKey"></i>Minimax point</span></div>
+    <div class="interval">
+     <div class="intervalHead"><h2>Inspect a setting</h2><button class="subtle" type="button" id="vbReturn">Model minimum</button></div>
+     <div class="row">
+      <input id="vbSlider" type="range" min="0" max="10000" step="1" aria-label="Frequency within machine range">
+      <label class="row" for="vbInspect"><input type="number" id="vbInspect" step="any" required aria-label="Frequency to inspect in Hz"> Hz</label>
+     </div>
+     <p id="vbReading" aria-live="polite"></p>
+     <p id="vbTime"></p>
+     <div id="vbCompare">
+      <table>
+       <caption>Doubling frequency for the reference contact</caption>
+       <thead><tr><th scope="col">Reference</th><th scope="col">Frequency (Hz)</th><th scope="col">Full stroke (µm)</th><th scope="col" id="vbRatioHead">Q<sub>y</sub> / Q<sub>c</sub></th></tr></thead>
+       <tbody>
+        <tr><th scope="row">Initial setting</th><td id="vbFreq0"></td><td id="vbStroke0"></td><td id="vbLoad0"></td></tr>
+        <tr><th scope="row">Same stroke</th><td id="vbFreq1"></td><td id="vbStroke1"></td><td id="vbLoad1"></td></tr>
+        <tr><th scope="row">Same lateral speed</th><td id="vbFreq2"></td><td id="vbStroke2"></td><td id="vbLoad2"></td></tr>
+       </tbody>
+      </table>
+      <p class="note" id="vbProtocol"></p>
+      <section class="movingBox" aria-labelledby="vbPhiTitle">
+        <div class="intervalHead"><h2 id="vbPhiTitle">Force bounds from one phase</h2>
+        <label for="vbPhi">Initial loss angle (°) <input type="number" id="vbPhi" min="0" max="90" step="any" value="30" required></label></div>
+        <p class="note" id="vbFromPhi" aria-live="polite"></p>
+        <p class="note">Use the phase by which lateral force leads blade displacement. The bound assumes an unchanged linear transfer with a positive retardation spectrum. The phase input is independent of the reference model. Translation can violate either bound even in a passive material and can reverse the force trend.</p>
+      </section>
+      <section class="movingBox" aria-labelledby="vbSlipTitle">
+        <div class="intervalHead"><h2 id="vbSlipTitle">Local slip and trial stress</h2>
+        <label for="vbZeta">Slip resistance (kPa·s/m) <input type="number" id="vbZeta" min="0.000001" max="1000000000" step="any" value="500" required></label></div>
+        <p class="note" id="vbFromSlip" aria-live="polite"></p>
+        <p class="note">The half-space stress estimate uses the normal pressure above and a work bound on the lateral traction. It assumes linear viscous slip and quasistatic loading. It does not solve absolute motion of a two-dimensional half-space. An equality in this bound leaves actual onset unresolved.</p>
+        <details class="layerCheck"><summary>Check a bonded layer instead</summary>
+         <p class="note">Use the thickness L of the supported material and an independent bound B<sub>L</sub> on its equivalent stress from normal load divided by yield stress, for b ≤ z ≤ L. The half-space value B does not transfer automatically.</p>
+         <div class="intervalHead">
+          <label for="vbLayer">Layer thickness, L/a <input type="number" id="vbLayer" min="1" max="1000000" step="any" value="5" required></label>
+          <label for="vbBL">Layer bound, B<sub>L</sub> <input type="number" id="vbBL" min="0" max="1000000" step="any" placeholder="Enter" required></label>
+         </div>
+         <p class="note" id="vbFromLayer" aria-live="polite"></p>
+        </details>
+        <p class="note">The stroke–frequency product alone cannot predict separation, residual distortion or the actual peak force.</p>
+      </section>
+     </div>
+    </div>
+    <section class="interval movingBox" aria-labelledby="vpTitle">
+     <div class="intervalHead">
+      <h2 id="vpTitle">Frequency change from one power measurement</h2>
+      <button id="vpReset" class="subtle" type="button">Reset power example</button>
+     </div>
+     <p class="note">Independent bonded-layer calculation. Keep feed, support, contact geometry and material fixed. The initial power below comes from a numerical solution with Ω₁ = 0.5, χ = 0.5, λ = 0.1, ρ<sub>y</sub> = 50 and L/a = 3. The target θ is illustrative.</p>
+     <div class="powerGrid">
+      <label for="vpD">L/a<input id="vpD" data-power="D" type="number" min="1" max="1000000" step="any" value="3" required></label>
+      <label for="vpBase">Ω₁/λ<input id="vpBase" data-power="base" type="number" min="0.0000001" max="10000000" step="any" value="5" required></label>
+      <label for="vpU">Power u₁<input id="vpU" data-power="u" type="number" min="0.0000000001" max="1" step="any" value="0.1329245938" required></label>
+      <label for="vpRatio">f₂/f₁<input id="vpRatio" data-power="ratio" type="number" min="0.000001" max="1000000" step="any" value="1.1" required></label>
+      <label for="vpTheta">Target θ<input id="vpTheta" data-power="theta" type="number" min="0.0000001" max="10000000" step="any" value="0.6" required></label>
+     </div>
+     <p id="vpVerdict" role="status"></p>
+     <p id="vpInverse"></p>
+     <details class="layerCheck"><summary>Define the inputs and compare the bounds</summary>
+      <p class="note">With actual full stroke S under load and peak blade speed V<sub>b</sub> = πSf, u₁ is the mean lateral blade power at the retained contact per edge length divided by aζV<sub>b,1</sub>². This includes slip dissipation. Equivalently divide the retained line force component in phase with blade velocity by 2aζV<sub>b,1</sub>. Even after taring for drag and inertia, total force can include the departing section.</p>
+      <p class="note">An upper bound on u₁ may replace it. Without phase, divide the retained lateral line force amplitude by 2aζV<sub>b,1</sub> and cap at one. For the example settings and 10% higher frequency at fixed Sf, u₁ = 0.132925 is sufficient. The amplitude-only bound of 0.17828 leaves the outcome unresolved. Without any retained-side data the general bound is r₂ = 1.</p>
+      <p class="note">Ω₁/λ = 2πf₁ζa/G<sub>∞</sub> uses the relaxed shear modulus and consistent SI units. Use a positive retardation spectrum, viscous slip, negligible inertia and a ≤ b ≤ L. The layer stress threshold R<sub>*</sub> is the limit on Sf from the layer calculation above with an independent B<sub>L</sub> &lt; 1. Enter θ = R<sub>*</sub>/(S₂f₂) for the target stroke and frequency.</p>
+      <p class="note">The normalized traction norm at the second frequency has upper bound r₂. Apply r₂S₂f₂ &lt; R<sub>*</sub> to exclude trial yield. The basic estimate uses L. The tighter estimate accounts for finite contact width. Both are sufficient screens. An inconclusive result does not imply yielding. The inverse range assumes fixed S₂f₂. No fields in this panel are linked to other examples.</p>
+     </details>
+    </section>
+    <section class="interval movingBox" aria-labelledby="vbRenewHeading">
+     <div class="intervalHead">
+      <h2 id="vbRenewHeading">Moving contact with fixed displacement transfer</h2>
+      <label for="vbGauge">Gauge depth ratio, <i>H</i><sub>g</sub>/<i>a</i> <input type="number" id="vbGauge" min="0.1" max="1000" step="any" value="20" required></label>
+     </div>
+     <div aria-live="polite">
+      <p id="vbRenewInfo" class="note"></p>
+      <div id="vbRenewOutput">
+       <dl id="vbRenewValues">
+        <div><dt>Reference shear load</dt><dd id="vbFixedQ"></dd></div>
+        <div><dt>Moving shear load</dt><dd id="vbRenewQ"></dd></div>
+        <div><dt>Allowable shear load</dt><dd id="vbAllowQ"></dd></div>
+       </dl>
+       <p id="vbRenewVerdict"></p>
+       <p id="vbRenewPair"></p>
+       <p id="vbRenewCeiling"></p>
+      </div>
+     </div>
+     <p class="note">The gauge measures lateral motion at the surface relative to depth <i>H</i><sub>g</sub> in a half-space. The gauge does not constrain motion at that depth. This calculation prescribes uniform tractions and a fixed fraction of stroke transferred to tissue independently of the local slip law. Use zero-feed stiffness for this comparison. A force measured during cutting already includes contact renewal.</p>
+    </section>
+    <div class="interval">
+     <h2>Loads at the retained face · Reference</h2>
+     <p id="vbLoads"></p><p id="vbStrokeMargin"></p>
+     <p id="vbDetail" class="note"></p>
+    </div>
+   </div>
+  </section>
+ </div>
+ <details id="coatCalc8"><summary>After cutting · Strain from a coating on one face</summary>
+  <div class="detailsBody">
+    <section><h3>Bonded layer</h3>
+     <p>Uses the section thickness above. Enter the thickness at attachment and the swelling of the coating relative to the free tissue. A positive difference means the coating expands more.</p>
+     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+      <div class="vField"><label for="coatT">Layer (µm)</label><input required id="coatT" type="number" min="0" max="1000000" step="any" value="5"></div>
+      <div class="vField"><label for="coatM">Modulus ratio, E<sub>c</sub>/E<sub>s</sub></label><input required id="coatM" type="number" min="0.000001" max="1000000" step="any" value="1"></div>
+      <div class="vField"><label for="coatD">Mismatch (%)</label><input required id="coatD" type="number" min="-100" max="100" step="any" value="2"></div>
+      <div class="vField"><label for="coatF">Strain limit (%)</label><input required id="coatF" type="number" min="0" max="100" step="any" value="0.5"></div>
+     </div>
+    </section>
+    <section aria-live="polite"><h3>Strain relative to free tissue</h3>
+      <p id="coatFree"></p><p id="coatFlat"></p><p id="coatLimit"></p>
+    </section>
+    <section><h3>Check the same face twice</h3>
+      <p>Register the tissue before attachment and after equilibration. Compare with an uncoated section held in the same bath for the same time.</p>
+      <p>The calculation assumes a narrow strip, small strains and a perfectly bonded solid coating. Fluid films and slipping interfaces require a different contact model.</p>
+      <button id="coatReset" type="button" class="subtle">Reset coating</button>
+    </section>
+  </div>
+ </details>
+  <details id="vbTheory"><summary>Inputs, equations and limits</summary>
+  <div class="detailsBody">
+   <section><h3>Motion during repeated loading</h3>
+    <p>The forward load coupled to the marker has mean q̄ and harmonic amplitude βq̄ at <i>jf</i>. Using the total forward force per engaged width requires calibration against the measured displacement of that marker relative to the holder. For each direction, ρ is the ratio of relaxed to instantaneous creep compliance and τ is the retardation time.</p>
+    <div class="equation">w<sub>i</sub> = 2π j<sub>i</sub> f τ<sub>i</sub><br>H<sub>i</sub> = √[(1 + w<sub>i</sub>²/ρ<sub>i</sub>²) / (1 + w<sub>i</sub>²)]<br>M = C q̄ (1 + β H<sub>x</sub>) / (E<sub>rel</sub> ε h)</div>
+    <p>Use seconds for τ in these equations. The input fields use milliseconds. The forward force varies at harmonic <i>j</i><sub>x</sub> = <i>j</i>. The blade moves along its edge at <i>j</i><sub>y</sub> = 1. A nonzero mean force leaves a displacement even at high frequency.</p>
+   </section>
+   <section><h3>Stress during lateral motion</h3>
+    <p>Measure the lateral line load per unit peak displacement at low frequency to determine <i>K</i><sub>0</sub>. A linear contact under a prescribed stroke gives a peak line load <i>Q</i><sub>y</sub> = <i>K</i><sub>0</sub><i>S</i> / (2<i>H</i><sub>y</sub>). Measure the normal force transmitted to the retained tissue per engaged width to obtain <i>q</i><sub>n</sub>.</p>
+    <div class="equation">B = √3 q<sub>n</sub> b / [π Y (a² + b²)]<br>R = √3 Q<sub>y</sub> atan(a/b) / (π a Y)<br>Z = √(B² + R²)</div>
+    <p>For uniform tractions on an incompressible elastic half-space and <i>b</i> ≥ <i>a</i>, both contributions peak beneath the strip center at that depth. Local contact traction along <i>x</i> is zero. The signed shear in Thickness acts along <i>x</i> and is independent of this calculation.</p>
+   </section>
+   <section><h3>Frequency selection</h3>
+    <p>This illustrative objective minimizes the larger of <i>M</i> and <i>Z</i> within the machine range, weighing the two normalized limits equally. The curves meet at the optimum when they cross. Otherwise the limiting curve sets the choice of endpoint. A flat limiting curve can give several equally good settings.</p>
+    <div class="equation">M ≤ 1 and Z &lt; 1<br>Cycles = f ℓ / U<br>Settling time ratio = ℓ / (U τ<sub>x</sub>)</div>
+    <p>Measure ℓ from the blade advance during loading. The forward response assumes many cycles and enough time to reach steady motion. Check that the stroke, mean force, harmonic amplitude, normal load and contact width remain stable over the measured frequency range. Slip, loss of contact or instrument resonance can invalidate the estimate. Equality Z = 1 marks incipient yield. The trial stress alone cannot predict permanent damage.</p>
+   </section>
+  </div>
+ </details>
+</div>
+<div id="condition" hidden>
+ <header>
+  <div><h1>Block conditioning</h1><p class="note">Estimate how many sections remain within a specified temperature range. Replace the example values with the warming curve and temperature limits for your tissue and medium.</p></div>
+  <button id="conditionReset" type="button" class="subtle">Reset example</button>
+ </header>
+ <div class="workspace">
+  <aside aria-label="Conditioning inputs">
+   <div class="sectionHead"><h2>Serial sections</h2></div>
+   <div class="field row"><label for="cc_count">Sections, <i>N</i></label><input type="number" id="cc_count" data-cc="count" min="1" max="100000" step="1" value="100" required></div>
+   <div class="field row"><label for="cc_h">Thickness, <i>h</i> (µm)</label><input type="number" id="cc_h" data-cc="h" min="0.01" max="100000" step="any" value="4" required></div>
+   <div class="field row"><label for="cc_step">Time per cut, Δ<i>t</i> (s)</label><input type="number" id="cc_step" data-cc="step" min="0.01" max="86400" step="any" value="2" required></div>
+   <div class="sectionHead"><h2>Conditioned depth</h2></div>
+   <label class="depthChoice"><input id="cUseDepth" type="checkbox"> Include calibrated uptake</label>
+   <p class="explain">Leave this off for untreated blocks or if usable depth has not been measured. No soak time is inferred from the tissue type.</p>
+   <div id="ccDepthFields" hidden>
+   <div class="field row"><label for="cc_trim">Trim after soak, <i>d</i> (µm)</label><input type="number" id="cc_trim" data-cc="trim" min="0" max="1000000" step="any" value="0" required></div>
+   <div class="field row"><label for="cc_time">Soak time, <i>t</i> (min)</label><input type="number" id="cc_time" data-cc="time" min="0" max="100000" step="any" value="25" required></div>
+   <div class="field row"><label for="cc_k">Measured <i>K</i> (µm/√min)</label><input type="number" id="cc_k" data-cc="k" min="0.001" max="100000" step="any" value="20" required></div>
+   <div class="field row"><label for="cc_range">Longest calibrated time (min)</label><input type="number" id="cc_range" data-cc="range" min="0.000001" max="100000" step="any" value="25" required></div>
+   <p class="explain">These are synthetic numbers. Use a measured K for each medium and solution, including water or fabric softener. Check the square-root law over the interval entered.</p>
+   </div>
+   <div class="sectionHead"><h2>Temperature at the cut face</h2></div>
+   <div class="field row"><label for="cc_lo">Lower limit (°C)</label><input type="number" id="cc_lo" data-cc="lo" min="-200" max="100" step="any" value="2" required></div>
+   <div class="field row"><label for="cc_hi">Upper limit (°C)</label><input type="number" id="cc_hi" data-cc="hi" min="-200" max="100" step="any" value="8" required></div>
+   <div class="field row"><label for="cc_initial">First cut, <i>T</i><sub>1</sub> (°C)</label><input type="number" id="cc_initial" data-cc="initial" min="-200" max="100" step="any" value="3" required></div>
+   <div class="field row"><label for="cc_air">Ambient, <i>T</i><sub>a</sub> (°C)</label><input type="number" id="cc_air" data-cc="air" min="-200" max="150" step="any" value="22" required></div>
+   <div class="field row"><label for="cc_tau">Warming time, τ (s)</label><input type="number" id="cc_tau" data-cc="tau" min="0.01" max="100000" step="any" value="120" required></div>
+   <p class="explain">Set the limits from cuts meeting your quality criteria. Measure the first face temperature after chilling, transfer and trimming. The plate setting can differ.</p>
+   <div class="sectionHead"><h2>Face drift</h2><span class="faint">Optional</span></div>
+   <div class="field row"><label for="cc_slope">Protrusion slope, <i>A</i> (µm/K)</label><input type="number" id="cc_slope" data-cc="slope" min="0" max="100000" step="any" value="0" required></div>
+   <div class="field row"><label for="cc_tol">Allowed fraction of <i>h</i>, ε<sub>h</sub></label><input type="number" id="cc_tol" data-cc="tol" min="0" max="1" step="any" value="0.1" required></div>
+   <p class="explain">Use the magnitude of the measured normal shift per degree of warming. Zero slope turns this check off.</p>
+  </aside>
+  <section class="visual" aria-label="Predicted serial yield">
+   <p id="conditioningWarning" role="alert" hidden></p>
+   <div id="conditioningResults">
+    <div class="readout">
+     <div class="measure"><div class="label">Depth limit</div><div class="value" id="cDepth"></div></div>
+     <div class="measure"><div class="label">Thermal limit</div><div class="value" id="cThermal"></div></div>
+     <div class="measure"><div class="label">Run capacity</div><div class="value" id="cAvailable"></div></div>
+    </div>
+    <div role="status" id="conditioningMessage"></div>
+    <div class="chartbar"><h2 id="ccPlotTitle">Temperature during the run</h2><button id="cExport" type="button" class="subtle">Download CSV</button></div>
+    <svg id="conditioningPlot" role="img"></svg>
+    <div class="caption" id="ccDepthCaption"><span><i class="legendLine"></i>Run capacity</span><span id="cCapKey"><i class="capLine"></i><span id="cLimitName">Thermal limit</span></span><span><i class="marker dash"></i>Target</span><span><i class="pointKey"></i>Selected soak</span></div>
+    <div class="caption" id="ccWarmCaption"><span><i class="legendLine"></i>Face temperature</span><span><i class="capLine"></i>Upper limit</span><span><i class="marker dash"></i>Lower limit</span></div>
+    <div class="interval">
+     <h2 id="conditioningTarget">Target run</h2>
+     <p id="cSoakResult"></p>
+     <p id="cStart"></p>
+     <p id="cMargin"></p>
+     <p id="cDrift"></p>
+     <div class="buttonRow">
+      <button type="button" class="smallAction" id="cApplyTime">Compare depth threshold</button>
+      <button type="button" class="smallAction" id="cApplyStart">Use balanced start</button>
+      <button type="button" class="smallAction" id="cCarry">Check thickness</button>
+     </div>
+     <p class="note">The warming model starts at the first retained cut. Recheck the curve after a change in conditioning or trimming. Check actual thickness at tissue sites after mounting. Ribbon length, surrounding wax and nominal advance can each give a different estimate.</p>
+    </div>
+   </div>
+  </section>
+ </div>
+ <details><summary>Calibrating soak time and temperature</summary>
+  <div class="detailsBody">
+   <section><h3>Depth from the exposed face</h3>
+    <p>After each soak and a fixed cooling schedule, maintain the face within the temperature window. Measure from the exposed face to the last consecutive cut meeting the geometry and integrity limits. If warming ends the run, the depth reached gives only a lower bound on <i>L</i>. Ribbon length and water uptake by the wax cannot establish this depth.</p>
+    <div class="equation">L = K√t<br>N<sub>H</sub> = floor[max(0, L − d) / h]</div>
+    <p>Measure several times for each solution and hold back a time to test the square-root law. Compare usable depth and residual strain for matched blocks. If swelling or surface damage interrupts the acceptable cuts, this model no longer applies. Ignore extrapolated times outside the calibration range.</p>
+   </section>
+   <section><h3>Cooling and transfer</h3>
+    <p>Use the face temperatures that gave acceptable sections at this soak time and speed. The time constant τ describes warming after removal from the cold plate. The first section sets the time origin.</p>
+    <div class="equation">T<sub>j</sub> = T<sub>a</sub> + (T<sub>1</sub> − T<sub>a</sub>) exp[−(j − 1) Δt / τ]</div>
+    <p>Δt is elapsed time between successive passes including handling. The selected T<sub>1</sub> is measured at the first retained cut. A balanced start equalizes the first and last temperature margins, subject to the face drift bound.</p>
+    <div class="equation">A (T<sub>a</sub> − T<sub>1</sub>) [1 − exp(−Δt / τ)] ≤ ε<sub>h</sub> h</div>
+    <p>The first interval has the largest thermal shift. If it fails, at most the first cut is available.</p>
+   </section>
+   <section><h3>Combining limits</h3>
+    <p>Usable capacity is the smaller of the depth and temperature limits, subject to the optional drift test. The thermal limit includes the first cut.</p>
+    <div class="equation">N<sub>T</sub> = 1 + floor[(τ / Δt) ln((T<sub> a</sub> − T<sub>1</sub>) / (T<sub>a</sub> − T<sub>high</sub>))]<br>t<sub>min</sub> = [(d + Nh) / K]²</div>
+    <p>The optional depth model assumes fixed nominal advance and a stable, uniformly acceptable layer. It cannot select a solution or establish a universal exposure time. A cold start outside the measured band is excluded. If the time constant or the temperature band changes with soak, use matched calibrations. Swelling of a released section in a bath is a separate process.</p>
+   </section>
+  </div>
+ </details>
+</div>
+<div id="thickness" hidden>
+ <header><div><h1>Thickness and local yield</h1><p class="note">Compare a motion limit with the depth reached by the elastic trial stress. This example uses uniform pressure across a strip of known width.</p></div>
+  <button class="subtle" type="button" id="thickReset">Reset example</button>
+ </header>
+ <div class="workspace">
+  <aside aria-label="Thickness and material inputs">
+   <div class="sectionHead" style="padding:0;border:0;margin-top:0"><h2>Section requirements</h2></div>
+   <div class="field row"><label for="tH">Target thickness, <i>h</i> (µm)</label><input type="number" id="tH" value="50" min="0.0001" max="1000000" step="any" required></div>
+   <div class="field row"><label for="tD">Allowed motion / <i>h</i>, ε<sub>d</sub></label><input type="number" id="tD" value="0.1" min="0.000001" max="1" step="any" required></div>
+   <div class="field row"><label for="tAlpha">Protected depth / <i>h</i>, α</label><input type="number" id="tAlpha" value="0.1" min="0.000001" max="1" step="any" required></div>
+   <p class="explain">Enter both limits as fractions. With α = 0.1 and <i>h</i> = 50 µm, the protected region begins 5 µm below the surface.</p>
+   <div class="sectionHead"><h2>Block motion</h2></div>
+   <div class="field row"><label for="tE">Effective block modulus, <i>E</i><sub>eff</sub> (kPa)</label><input type="number" id="tE" value="120" min="0.00001" max="1000000000" step="any" required></div>
+   <div class="field row"><label for="tQ">Marker line load, <i>q</i> (N/m)</label><input type="number" id="tQ" value="1" min="0" max="1000000" step="any" required></div>
+   <p class="explain">The total forward line load is <i>q</i><sub>x</sub> = <i>F</i><sub>x</sub>/<i>W</i>. The departing section carries some of the load. The transfer factor κ<sub>x</sub> relates the measured line load to the load driving the marker, <i>q</i> = κ<sub>x</sub><i>q</i><sub>x</sub>.</p>
+   <details id="lineHelper"><summary>Convert measured force to marker load</summary>
+    <p class="explain">Use the length of edge in contact at the instant of the force measurement. The default κ<sub>x</sub> = 1 assigns the full line load to the block.</p>
+    <div class="field row"><label for="tForce">Forward force, <i>F</i><sub>x</sub> (mN)</label><input id="tForce" type="number" value="10" min="0" step="any" required></div>
+    <div class="field row"><label for="tWidth">Engaged width, <i>W</i> (mm)</label><input id="tWidth" type="number" value="10" min="0.000001" step="any" required></div>
+    <div class="field row"><label for="tKappa">Transfer factor, κ<sub>x</sub></label><input id="tKappa" type="number" value="1" min="0" step="any" required></div>
+    <div class="row"><output id="lineResult" for="tForce tWidth tKappa" aria-live="polite"></output><button type="button" id="applyLine" class="subtle">Use this q</button></div>
+   </details>
+   <div class="field row"><label for="tC">Geometry factor, <i>C</i></label><input type="number" id="tC" value="0.5" min="0.000001" max="10000" step="any" required></div>
+   <p class="explain">The displacement δ is the largest forward motion of a retained marker relative to the holder between loading and blade arrival.</p>
+   <div class="sectionHead"><h2>Local tissue contact</h2></div>
+   <div class="field row"><label for="tQn">Normal line load, <i>q</i><sub>n</sub> (N/m)</label><input type="number" id="tQn" value="0.25" min="0" max="1000000" step="any" required></div>
+   <div class="field row"><label for="tA">Contact half-width, <i>a</i> (µm)</label><input type="number" id="tA" value="2.5" min="0.000001" max="1000000" step="any" required></div>
+    <p class="explain">The uniform pressure <i>p</i><sub>n</sub> acts over width 2<i>a</i> along the direction of advance. The normal load per unit edge length on the retained tissue is <i>q</i><sub>n</sub> = 2<i>a p</i><sub>n</sub>.</p>
+   <div class="field row"><label for="tY">Tissue yield stress, <i>Y</i> (kPa)</label><input type="number" id="tY" value="20" min="0.00001" max="1000000000" step="any" required></div>
+   <div class="field row"><label for="tMu">Signed shear ratio, μ = <i>p</i><sub>t</sub>/<i>p</i><sub>n</sub></label><input type="number" id="tMu" value="0" min="-1000" max="1000" step="any" required></div>
+    <p class="explain">The tangential traction <i>p</i><sub>t</sub> is positive in the direction of advance. The ratio μ applies to the loaded strip.</p>
+    <p class="explain">Match the loads and contact width to the material properties at the same rate, temperature and hydration.</p>
+   <p id="thickWarning" role="alert" hidden></p>
+  </aside>
+  <section id="thickResult" class="visual" aria-label="Motion and local yield estimates">
+   <div id="shearResult" role="status"></div>
+   <h3>Reference limits for zero shear</h3>
+   <div class="readout" aria-live="polite">
+    <div class="measure"><div class="label">Peak motion δ / <i>h</i></div><div class="value" id="tMotion"></div></div>
+    <div class="measure"><div class="label">Trial depth / <i>h</i></div><div class="value" id="tDepth"></div></div>
+    <div class="measure"><div class="label">Limiting thickness</div><div class="value" id="tMinimum"></div></div>
+   </div>
+   <p id="thickNote" role="status"></p>
+   <table aria-label="Predicted distances and remaining margins in micrometres">
+    <thead><tr><th>Distance (µm)</th><th>Predicted</th><th>Limit</th><th>Margin</th></tr></thead>
+    <tbody id="thickRows"></tbody>
+   </table>
+   <p id="thickOnset" class="note"></p>
+   <div class="chartbar"><h2>Material requirements for zero shear</h2><button class="subtle" type="button" id="thickExport">Export CSV</button></div>
+   <svg id="thickPlot" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Effective modulus and tissue yield strength constraints"></svg>
+   <div class="caption"><span><i class="selected"></i>Entered pair</span><span><i class="threshold"></i>Both limits met</span><span id="firstYieldKey"><i class="trial"></i>First yield</span></div>
+   <p class="limits" id="thickLimits"></p>
+   <p class="limits" id="normalLimits" role="status"></p>
+   <p class="note">This thickness limit holds at fixed loads, moduli and contact width. The trial stress marks the onset of yielding. Sustained separation and recovery at imaging require separate criteria.</p>
+  </section>
+ </div>
+ <details><summary>Model, measurements and scope</summary>
+  <div class="detailsBody">
+   <section><h3>Motion during cutting</h3><p>Estimate the peak displacement of an embedded block under a pulse using the load per unit blade width in the direction of motion. Calibrate C/E<sub>eff</sub> by tracking a marker in the retained tissue for the specific load pattern and duration. The measured forward force can include bending of the departing sheet.</p>
+    <p class="equation">δ = Cq / E<sub>eff</sub><br>δ ≤ ε<sub>d</sub>h</p>
+    <p>Use Cutting speed to compare the same block at different rates.</p></section>
+   <section><h3>Elastic trial stress</h3><p>The tissue is a homogeneous incompressible half-plane in plane strain. Uniform pressure acts across a moving strip of width 2<i>a</i>. At depth <i>b</i>, the calculation includes a signed tangential traction μ<i>p</i><sub>n</sub> and locates the peak numerically along the passage. The center is ξ = 0 and the leading edge is ξ = <i>a</i>. The remaining limits assume zero shear. The model omits cracking and stress redistribution following yield.</p>
+    <p class="equation">L = √3 q<sub>n</sub> / (πY)<br>First yield at L = 2a</p>
+    <p>Use the normal load transmitted to tissue per unit contact length. This can differ from the load controlling block motion. For any nonnegative normal pressure with no shear, the plane-strain incompressible half-space solution gives a stress bound √3 <i>q</i><sub>n</sub> / (π<i>b</i>) at and below depth <i>b</i>. Keeping this below <i>Y</i> is sufficient even when the pressure profile is unknown.</p></section>
+   <section><h3>Depth from the loaded surface</h3><p>For L &lt; 2<i>a</i>, both trial depths vanish. Otherwise the depths ahead of the leading edge and over a complete passage are</p>
+    <p class="equation">d<sub>a</sub> = √(L² − 4a²)<br>d<sub>p</sub> = (L + d<sub>a</sub>) / 2<br>h<sub>min</sub> = max(δ / ε<sub>d</sub>, d<sub>p</sub> / α).</p>
+    <p>Compare both depths with <i>b</i> = α<i>h</i>. The full passage governs the thickness requirement. If L ≥ 2<i>a</i> and <i>b</i> &lt; <i>a</i>, the incipient-yield contour reaches beyond <i>b</i>. For L &lt; 2<i>a</i> there is no yield under uniform pressure alone. Equality with the stress threshold marks onset.</p></section>
+  </div>
+ </details>
+</div>
+<div id="rates" hidden>
+ <header>
+  <div><h1>Cutting speed and section thickness</h1>
+   <p class="note" id="speedIntro">Compare two thickness settings as speed doubles. The graph then varies speed at fixed thickness. Creep and the force change are illustrative.</p></div>
+  <div class="examples">
+   <div class="group" role="group" aria-label="Choose load history">
+    <button id="pulse" type="button" aria-pressed="true">Microtome</button>
+    <button id="wave" type="button" aria-pressed="false">Vibratome</button>
+   </div>
+  </div>
+ </header>
+ <div class="workspace">
+  <aside aria-label="Rate model inputs">
+   <div class="sectionHead" style="padding:0;border:0;margin-top:0">
+    <h2>Material response</h2><button type="button" id="rateReset" class="subtle">Reset example</button>
+   </div>
+   <p class="explain">Use the response of a retained marker to forward load at fixed block temperature and hydration.</p>
+   <div class="field row"><label for="rTau">Retardation time, τ (ms)</label><input type="number" id="rTau" value="10" min="0.000001" max="10000000" step="any"></div>
+   <div class="field row"><label for="rRho">Compliance ratio, J<sub>∞</sub> / J<sub>0+</sub></label><input type="number" id="rRho" value="4" min="1" max="100000" step="any"></div>
+   <div class="sectionHead"><h2 id="loadTitle">Rectangular pulse</h2></div>
+   <div id="pulseFields">
+    <div class="field row"><label for="rLength">Loading length, ℓ (µm)</label><input type="number" id="rLength" value="100" min="0.000001" max="1000000" step="any"></div>
+    <div class="field row"><label for="rPulseGrowth">Force change per doubling of speed (%)</label><input type="number" id="rPulseGrowth" value="20" min="-99" max="1000" step="any"></div>
+    <div class="field ratioInput"><label for="rLoadRatio">Load per thickness ratio, P</label><input type="number" id="rLoadRatio" value="1.5810526315789433" min="0.001" max="1000" step="any" required></div>
+    <p class="explain">P = (F₂/h₂)/(F₁/h₁) compares two thickness settings at the same speed. Enter a ratio or choose a liver example. P affects only the two-cut comparison.</p>
+    <div id="ffpeChoices" aria-label="Thickness settings in FFPE porcine liver" role="group">
+     <button type="button" class="subtle" id="ffpe2">6 → 2 µm</button>
+     <button type="button" class="subtle" id="ffpe4">6 → 4 µm</button>
+    </div>
+    <p class="explain">Estimate ℓ from the distance the blade advances between the onset of local motion and separation.</p>
+   </div>
+   <div id="waveFields" hidden>
+    <div class="field row"><label for="rWaveGrowth">Mean force change per doubling of frequency (%)</label><input type="number" id="rWaveGrowth" value="20" min="-99" max="1000" step="any"></div>
+    <div class="field row"><label for="rBeta">Force amplitude / mean, β</label><input type="number" id="rBeta" value="1" min="0" max="1" step="any"></div>
+    <div class="field row"><label for="rMultiple">Force cycles per blade cycle, k</label><input type="number" id="rMultiple" value="1" min="0.001" max="1000" step="any"></div>
+    <p class="explain">Use the dominant frequency in the measured force. Set k = 2 for two loading cycles per blade cycle. Hold feed and stroke fixed.</p>
+   </div>
+   <div class="sectionHead"><h2 id="rateWindow">Speed range</h2><span id="rateUnit" class="faint">mm/s</span></div>
+   <div id="pulseLimits">
+    <div class="field row"><label for="rVmin">Minimum speed</label><input type="number" id="rVmin" value="5" min="1e-8" max="1e8" step="any"></div>
+    <div class="field row"><label for="rVmax">Maximum speed</label><input type="number" id="rVmax" value="160" min="1e-8" max="1e8" step="any"></div>
+   </div>
+   <div id="waveLimits" hidden>
+    <div class="field row"><label for="rFmin">Minimum blade frequency</label><input type="number" id="rFmin" value="7.95774715" min="1e-8" max="1e8" step="any"></div>
+    <div class="field row"><label for="rFmax">Maximum blade frequency</label><input type="number" id="rFmax" value="254.647909" min="1e-8" max="1e8" step="any"></div>
+   </div>
+   <p class="explain">Restrict the range to feasible settings over which force follows one power law. Use the signed percentage change, e.g. 20 for a 1.2-fold increase.</p>
+   <p id="rateWarning" role="alert" hidden></p>
+  </aside>
+  <section id="rateResult" class="visual" aria-label="Predicted displacement">
+   <div class="interval" id="ffpeCard">
+    <h2>Peak motion per unit thickness, δ/h</h2>
+    <p id="ffpeAnswer" aria-live="polite"></p>
+    <p id="ffpeBound"></p>
+    <p class="note" id="ffpeSource"></p>
+    <p class="note">The comparison assumes a rectangular pulse on a relaxed block, a common positive retardation spectrum and unchanged loading distance, edge length and load transfer.</p>
+    <details><summary>Bounds and load transfer</summary>
+     <p>Let D = δ/h, with δ the peak forward motion before blade arrival. The ratio D₂(2V)/D₁(V) lies between Pg(1 + 1/√ρ)/2 and Pg. Here g = F₂(2V)/F₂(V). The bounds use the compliance ratio ρ and hold for any retardation time. The speed range affects the graph only.</p>
+     <p>When loading conditions differ, multiply Pg by (C₂κₓ₂/C₁κₓ₁)(W₁/W₂) J₂[ℓ₂/(2V)] / J₁[ℓ₁/V] to obtain the motion ratio. For each cut, C is the geometry factor, κₓ the transfer factor from the measured force to the retained block, W the engaged edge length, ℓ the loading distance and J the creep compliance.</p>
+    </details>
+   </div>
+   <h2 class="fixedRate">One thickness under an assumed force law</h2>
+   <div class="readout" aria-live="polite">
+    <div class="measure"><div class="label"><span class="marker circle"></span>Model minimum</div><div class="value" id="rateBest"></div></div>
+    <div class="measure"><div class="label"><span class="marker dash"></span>Crossover</div><div class="value" id="rateCross"></div></div>
+    <div class="measure"><div class="label">Minimum / initial</div><div class="value" id="rateRatio"></div></div>
+   </div>
+   <p id="rateMessage" role="status"></p>
+   <div class="chartbar"><h2>Peak displacement relative to the lowest rate</h2><button class="subtle" type="button" id="exportRate">Export CSV</button></div>
+   <svg id="ratePlot" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Normalized peak displacement"></svg>
+   <p class="caption" id="rateLegend"></p>
+   <div class="interval">
+    <h2>Scope of the prediction</h2>
+    <p id="rateCaveat"></p>
+    <p class="note">This example uses a single retardation time, fixed geometry and a power law for force. The minimum applies to peak motion among the entered rates. Restrict the range to settings that sustain cutting and meet the local stress limit.</p>
+   </div>
+  </section>
+ </div>
+ <details><summary>Equations and selection criterion</summary>
+ <div class="detailsBody">
+  <section><h3>Force and creep</h3><p>Let r be the selected speed or blade frequency. The force scales as r<sup>n</sup> with n = log<sub>2</sub>(1 + percentage change / 100). Define a = J<sub>0+</sub> / J<sub>∞</sub>. The plotted ratio is (r / r<sub>min</sub>)<sup>n</sup> M(x) / M(x<sub>min</sub>).</p></section>
+  <section><h3>Compliance factor M</h3><p>For a pulse, x = Vτ / ℓ and M = 1 − (1 − a) exp(−1/x). For a harmonic force, x = 2πkfτ and M = 1 + β√[(1 + a²x²) / (1 + x²)]. The crossover x = 1 identifies a time scale.</p></section>
+  <section><h3>Minimum on a finite interval</h3><p>The largest value of −d ln M / d ln x gives n<sub>c</sub>. For 0 &lt; n &lt; n<sub>c</sub> the larger root of n = −d ln M / d ln x is a local minimum. Compare that candidate, if feasible, with both endpoints. This test uses continuous rates. Check neighboring instrument settings.</p></section>
+ </div></details>
+</div>
+<div id="section" hidden>
+<header>
+  <div>
+    <h1>Recovery in a circular section</h1>
+    <p class="note">Explore the mismatch between a circular tissue sample and its surrounding gel. The examples assume a flat section with a bonded interface and a free outer rim.</p>
+  </div>
+  <div class="examples">
+    <div class="smallcaps">Example sections</div>
+    <div class="group" role="group" aria-label="Load a complete example">
+      <button type="button" data-case="0" title="Equal moduli and a tissue area fraction of two thirds">Matched moduli</button>
+      <button type="button" data-case="1" title="Gel four times as stiff as the tissue">B/R = 2</button>
+      <button type="button" data-case="2" title="Gel four times as stiff as the tissue">B/R = 4</button>
+    </div>
+  </div>
+</header>
+<div class="workspace">
+  <aside aria-label="Model inputs">
+    <div class="sideTitle">
+      <svg viewBox="0 0 80 80" role="img" aria-label="Tissue of radius R inside a circular gel of outer radius B">
+        <circle cx="40" cy="40" r="37" fill="#e5f1f4" stroke="#006c67" stroke-width="1.3"/>
+        <circle id="disk" cx="40" cy="40" r="18.5" fill="#fbe3e5" stroke="#EF6974" stroke-width="1.3"/>
+        <path id="radius" d="M40 40H58.5" fill="none" stroke="#25363c" stroke-width="1.1"/>
+        <path d="M40 40L16.22 11.66" stroke="#25363c" stroke-width="1.1"/>
+        <circle cx="40" cy="40" r="1.7" fill="#25363c"/>
+        <g font-family="Arial,sans-serif" font-size="12" font-style="italic" fill="#142a32"><text x="30" y="21">B</text><text id="radiusText" x="46" y="53">R</text></g>
+      </svg>
+      <div><h2>Embedded section</h2>
+        <p>Tissue of radius <i>R</i> bonded to a gel of outer radius <i>B</i>.</p>
+      </div>
+    </div>
+    <div id="geometry"></div>
+    <div class="pair" id="poisson"></div>
+    <div class="sectionHead"><h2>Free strains</h2><span class="faint">Percent (%)</span></div>
+    <div id="strains"></div>
+    <p class="explain">Unconstrained tissue strains are <i>a</i><sub>t</sub> ± <i>b</i><sub>0</sub>. The gel expands equally in both directions. Negative gel strain means contraction.</p>
+    <div class="sectionHead"><h2>Design limit</h2><span class="faint">Percent (%)</span></div>
+    <div id="limit"></div>
+    <p id="warning" role="status" hidden></p>
+  </aside>
+  <section class="visual" aria-label="Predicted tissue strains">
+    <div class="readout">
+      <div class="measure"><div class="label"><span class="marker circle"></span>Tissue center</div><div id="center" class="value"></div></div>
+      <div class="measure"><div class="label"><span class="marker"></span>Mean strain</div><div id="average" class="value"></div></div>
+      <div class="measure"><div class="label"><span class="marker dash"></span>Tolerance</div><div id="target" class="value"></div></div>
+    </div>
+    <div id="verdict" role="status" aria-live="polite"><strong id="status"></strong><span id="result"></span></div>
+    <p class="explain"><strong>Rectangular boundary, fixed finite element examples.</strong> For a circular tissue disk at area fraction φ = 0.4, matched incompressible phases, zero free dilation and 1% free directional strain, the central and mean strain factors (<i>K</i><sub>c</sub>, <i>K</i><sub>m</sub>) are (1.0860, 0.9507) for a square and (1.0235, 0.9294) for <i>L</i><sub>x</sub>/<i>L</i><sub>y</sub> = 1.6. The controls recalculate the circular case only.</p>
+    <div class="chartbar">
+      <div class="chartActions">
+        <span>Vary</span>
+        <div class="group" role="group" aria-label="Choose horizontal axis">
+          <button data-axis="m" type="button">Modulus ratio</button>
+          <button data-axis="r" type="button">Radius ratio</button>
+        </div>
+      </div>
+      <button class="subtle" type="button" id="download" title="Save all plotted data and input parameters">
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1V11M4 7L8 11 12 7M1.5 11V14.5H14.5V11"/></svg>
+        Export CSV
+      </button>
+    </div>
+    <svg id="plot" xmlns="http://www.w3.org/2000/svg" aria-label="Design sweep" role="img"></svg>
+    <p class="caption">Select a point on the plot to change the design.</p>
+    <div class="interval">
+      <div class="intervalHead"><h2>Allowable gel strain, <i>a</i><sub>g</sub></h2><div id="interval"></div></div>
+      <p id="suggestion"></p>
+      <p id="possible"></p>
+    </div>
+  </section>
+</div>
+<section id="holder" style="border-top:1px solid var(--line);padding:24px 0 22px">
+<h2 style="font-size:20px;margin:0 0 8px">Effect of a supporting frame</h2>
+<p style="margin:0 0 15px;color:var(--muted);line-height:1.55">Uses the material and strain inputs above. All three frame designs give uniform strain in a circular, homogeneous tissue. The common change of radius also isolates the tissue from uniform gel swelling. These predictions assume continuous contact and an initially unstrained attachment.</p>
+<div id="fmout" aria-live="polite"></div>
+<div class="calin">
+<label>Gel shear modulus (kPa)<input type="number" min="0.001" max="1000000" step="any" id="fg" value="10"></label>
+<label>Outer radius B (mm)<input type="number" min="0.001" max="1000" step="any" id="fb" value="2"></label>
+<label>Thickness h (µm)<input type="number" min="0.001" max="100000" step="any" id="fh" value="50"></label>
+</div>
+<p id="fdesc" style="line-height:1.55;margin:13px 0 0" aria-live="polite"></p>
+<p style="font-size:13px;color:var(--muted);line-height:1.55;margin:10px 0 0">These three inputs set the dimensional scale while holding the ratios above fixed. They do not change the normalized strain prediction. A pad with finite spacing, a slipping bond or a curved section needs a separate check. CSV export covers the free rim only.</p>
+</section>
+<details>
+  <summary>How to interpret the calculation</summary>
+  <div class="detailsBody">
+    <section><h3>Strain limit</h3>
+      <p>The largest absolute in-plane principal strain in the tissue is attained at the center for these inputs. The teal value applies that same measure to the area-averaged strain tensor. Averaging can hide a local excess. The reference is the section before the prescribed free strains.</p>
+      <div class="equation">ε<sub>max</sub> = |(1 − χ)a<sub>t</sub> + χa<sub>g</sub>| + A<sub>c</sub>|b<sub>0</sub>|</div>
+      <p id="transfer"></p>
+    </section>
+    <section><h3>Effect of the gel</h3>
+      <p>χ is the fraction of isotropic mismatch borne by the tissue. <i>A</i><sub>c</sub> and <i>A</i><sub>av</sub> multiply the directional strain at the center and in the mean. The allowed interval solves ε<sub>max</sub> ≤ ε* with every other input fixed. Matching the free strains of the two materials need not minimize distortion relative to the original shape.</p>
+    </section>
+    <section><h3>Model assumptions</h3>
+      <p>Flat, perfectly bonded, isotropic linear elastic phases of equal thickness, in plane stress, with a free outer edge. Use small strains and independently measured recovery values. Check for buckling, gaps and sliding. The calculation does not predict sectioning success, blade loads, adhesion failure, time dependence or cell viability.</p>
+    </section>
+  </div>
+</details>
+<div class="lowerLine"><span>Flat, bonded section &nbsp;·&nbsp; Small strains &nbsp;·&nbsp; Plane stress</span><span>Post-cut recovery only</span></div>
+</div>
+<noscript>Enable JavaScript to run the calculation. It uses no network connection.</noscript>
+</main>
+<script>
+"use strict";
+// All strain inputs and outputs use percent. Transfer factors are dimensionless.
+// The determinant is scaled by (1 - phi)^4, as in annulus.py.
+function predict(p){
+  const phi = 1 / (p.r * p.r), w = 1 - phi, u = 1 + p.nt, v = (3 - p.nt) / 3, ug = 1 + p.ng;
+  const chi = p.m * (1-p.nt) * w / (ug + (1-p.ng)*phi + p.m*(1-p.nt)*w);
+  const d = ug/3 + p.m*v, j = w*(4*phi**3/3 + d*w**3);
+  const i = 16*phi**3/3 + 4*w*(1+phi+phi**2)*d - ug*j;
+  const det = i + p.m*u*j;
+  const av = i/det, ac = av + p.m*u*w*4*phi**2/det;
+  const offset = (1-chi)*p.at, a = offset + chi*p.ag, amp = ac*Math.abs(p.b);
+  const peak = Math.abs(a) + amp, mean = Math.abs(a) + av*Math.abs(p.b);
+  const budget = p.eps-amp, passed = peak <= p.eps + 1e-12;
+  let interval = null;
+  if (chi === 0) {
+    if (passed) interval = [-Infinity, Infinity];
+  } else if (budget >= -1e-12) {
+    interval = [(-offset-Math.max(0,budget))/chi, (-offset+Math.max(0,budget))/chi];
+  }
+  return {phi,chi,av,ac,a,amp,peak,mean,passed,interval};
+}
+
+const presets = [[1, Math.sqrt(1.5)], [4, 2], [4, 4]].map(([m,r]) =>
+  ({m,r,nt:.5,ng:.5,at:0,b:1,ag:.5,eps:.9}));
+const fields = [
+  ["geometry","m","Modulus ratio, <i>E</i><sub>g</sub>/<i>E</i><sub>t</sub>",.01,100,.001,"Gel modulus divided by tissue modulus",true],
+  ["geometry","r","Radius ratio, <i>B/R</i>",1,8,.001,"Outer radius divided by tissue radius"],
+  ["poisson","nt","Tissue <i>ν</i><sub>t</sub>",0,.5,.005,"Tissue Poisson ratio"],
+  ["poisson","ng","Gel <i>ν</i><sub>g</sub>",0,.5,.005,"Gel Poisson ratio"],
+  ["strains","at","Tissue mean, <i>a</i><sub>t</sub>",-5,5,.01,"Free mean tissue strain, percent"],
+  ["strains","b","Tissue directional, <i>b</i><sub>0</sub>",-5,5,.01,"Half the difference of free tissue strains, percent"],
+  ["strains","ag","Gel swelling, <i>a</i><sub>g</sub>",-5,5,.01,"Free gel strain, percent"],
+  ["limit","eps","Peak strain tolerance, <i>ε</i>*",0,5,.01,"Largest allowed principal strain magnitude, percent"]
+];
+const $ = id => document.getElementById(id);
+const compact = x => String(+x.toFixed(7));
+const fixed = (x,d=3) => (Math.abs(x)<.5*10**-d ? 0 : x).toFixed(d).replace("-","−");
+const pct = x => fixed(x)+"%";
+const delta = x => Math.abs(x)<.0005 ? "less than 0.001" : fixed(Math.abs(x));
+function endPoint(x){
+  if (Math.abs(x)>100) return x.toExponential(2).replace("-","−")+"%";
+  return pct(x);
+}
+let state = {...presets[1]}, axis = "m", sweep = [], plotBox;
+function renderInputs(){
+  for (const [group,key,label,low,high,step,name,log] of fields){
+    const field=document.createElement("div");
+    field.className="field";
+    field.innerHTML='<div class="row"><label for="'+key+'">'+label+'</label>'+
+      '<input id="'+key+'" type="number" min="'+low+'" max="'+high+'" step="any" title="'+name+' ('+low+' to '+high+')" aria-label="'+name+'"></div>'+
+      '<input id="s-'+key+'" type="range" min="'+(log?-2:low)+'" max="'+(log?2:high)+'" step="'+step+'" aria-label="'+name+'">';
+    $(group).appendChild(field);
+    const box=$(key),slider=$("s-"+key);
+    slider.addEventListener("input",()=>{
+      state[key]=log?10**slider.valueAsNumber:slider.valueAsNumber;
+      update();
+    });
+    box.addEventListener("input",()=>{
+      const n=box.valueAsNumber;
+      if (!Number.isFinite(n)||n<low||n>high){
+        box.setAttribute("aria-invalid","true");
+        $("warning").textContent="Enter "+low+" to "+high+". Results retain the last valid value.";
+        $("warning").hidden=false;
+        return;
+      }
+      state[key]=n;
+      update(key);
+    });
+    box.addEventListener("blur",()=>update());
+    box.addEventListener("keydown",e=>{if(e.key==="Enter")box.blur()});
+  }
+}
+function syncInputs(active){
+  for (const [,key,,,,,,log] of fields){
+    const s=$("s-"+key);
+    if(key!==active) $(key).value=compact(state[key]);
+    $(key).removeAttribute("aria-invalid");
+    s.value=log?Math.log10(state[key]):state[key];
+    s.style.setProperty("--pos",100*(+s.value-Number(s.min))/(Number(s.max)-Number(s.min))+"%");
+    s.setAttribute("aria-valuetext",compact(state[key]));
+  }
+  const radius=37/state.r;
+  $("disk").setAttribute("r",radius);
+  $("radius").setAttribute("d","M40 40H"+(40+radius));
+  $("radiusText").setAttribute("x",40+Math.max(1,radius/2-3));
+  document.querySelectorAll("[data-case]").forEach(btn=>{
+    const p=presets[+btn.dataset.case];
+    btn.setAttribute("aria-pressed",Object.keys(p).every(k=>Math.abs(state[k]-p[k])<1e-12));
+  });
+  document.querySelectorAll("[data-axis]").forEach(btn=>btn.setAttribute("aria-pressed",btn.dataset.axis===axis));
+  const large=Math.max(Math.abs(state.at)+Math.abs(state.b),Math.abs(state.ag))>5;
+  $("warning").hidden=!large;
+  $("warning").textContent=large?"Free principal strain exceeds 5%. Check the small-strain assumption.":"";
+}
+function metrics(g){
+  for (const [id,x] of [["center",g.peak],["average",g.mean],["target",state.eps]])
+    $(id).innerHTML=fixed(x)+'<span class="unit">%</span>';
+  const gap=g.peak-state.eps;
+  $("verdict").className=g.passed?"pass":"";
+  $("status").textContent=g.passed?"Within tolerance":"Above tolerance";
+  $("result").textContent=Math.abs(gap)<1e-12?"The center is exactly at the limit.":
+    g.passed?"The center is "+delta(gap)+" percentage points below the limit.":
+    (g.mean<=state.eps+1e-12?"The mean passes. ":"")+"The center exceeds the limit by "+delta(gap)+" percentage points.";
+  const interval=$("interval"),out=$("suggestion"),note=$("possible");
+  interval.className=g.interval?"":"none";
+  note.textContent="";
+  if(!g.chi){
+    interval.textContent=g.passed?"Any gel strain":"No solution";
+    out.textContent="At B/R = 1 there is no gel. The tissue recovers freely and gel strain has no effect.";
+  }else if(!g.interval){
+    interval.textContent="No solution";
+    out.textContent="Changing gel swelling alone cannot meet the limit. The directional strain at the center already reaches "+pct(g.amp)+".";
+    note.textContent="Vary the radius or modulus ratio, or reduce the directional mismatch.";
+  }else{
+    const [lo,hi]=g.interval;
+    interval.textContent=lo===hi?endPoint(lo):endPoint(lo)+" to "+endPoint(hi);
+    if(g.passed){
+      out.textContent="The chosen gel strain of "+pct(state.ag)+" lies within the allowable interval.";
+    }else{
+      const increase=state.ag < lo,change=increase? lo-state.ag:state.ag-hi;
+      out.textContent=(increase?"Increase":"Decrease")+" the free gel strain by "+delta(change)+" percentage points to reach the nearest limit.";
+    }
+    if(Math.max(Math.abs(lo),Math.abs(hi))>5)
+      note.textContent="The formal interval extends beyond ±5%. Only the small-strain part is meaningful.";
+    else if(lo!==hi) note.textContent="The interval holds the geometry, elastic constants and tissue recovery fixed.";
+  }
+  $("transfer").innerHTML="χ = "+fixed(g.chi,4)+"     ·     A<sub>c</sub> = "+fixed(g.ac,4)+"     ·     A<sub>av</sub> = "+fixed(g.av,4);
+}
+function niceStep(y){
+  const z=Math.max(y,1e-5)/5, d=10**Math.floor(Math.log10(z));
+  return [1,1.25,2,2.5,3,4,5,6,8,10].find(n=>n*d>=z)*d;
+}
+function rangePoints(){
+  const values=Array.from({length:401},(_,i)=>axis==="m"?10**(-2+i/100):1+7*i/400);
+  values.push(state[axis]);
+  return Array.from(new Set(values)).sort((a,b)=>a-b).map(x=>{
+    const p={...state,[axis]:x};
+    return {x,p,g:predict(p)};
+  });
+}
+function draw(g){
+  if(!sweep.length)return;
+  const svg=$("plot"), W=Math.max(260,Math.round(svg.clientWidth)), small=W<480;
+  const H=small?271:Math.min(348,Math.max(300,Math.round(W*.46)));
+  const l=small?52:64, r=W-(small?16:21), t=19, b=H-(small?51:57), width=r-l;
+  const ytop=Math.max(state.eps,...sweep.map(row=>row.g.peak));
+  const step=niceStep(ytop>0?ytop*1.055:1);
+  const count=Math.max(3,Math.ceil((ytop>0?ytop*1.055:1)/step)), ymax=step*count;
+  const X=x=>l+width*(axis==="m"?(2+Math.log10(x))/4:(x-1)/7);
+  const Y=y=>b-(b-t)*y/ymax;
+  plotBox={l,r,t,b,W,H};
+  const x0=X(state[axis]),ty=Y(state.eps),fs=small?12:14;
+  const parts=['<title>Center and mean principal strain magnitudes versus '+(axis==="m"?"modulus ratio":"radius ratio")+'</title>'];
+  const line=(x,y,a,d,style="")=>parts.push('<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+d+'" '+style+'/>');
+  function textAt(x,y,v,size=fs,extra=""){
+    parts.push('<text x="'+x+'" y="'+y+'" font-size="'+size+'" '+extra+'>'+v+'</text>');
+  }
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  svg.style.height=H+"px";
+  svg.setAttribute("aria-label","Peak and mean strain versus "+(axis==="m"?"modulus ratio":"radius ratio")+". Selected center "+pct(g.peak)+", mean "+pct(g.mean)+", tolerance "+pct(state.eps)+".");
+  parts.push('<g stroke="#0e1518" stroke-width="1.15" fill="none">');
+  line(x0,t,x0,b,'stroke="#b0bfc3" stroke-width="1.35"');
+  line(l,ty,r,ty,'stroke="#535c60" stroke-width="1.5" stroke-dasharray="6 5"');
+  const ticks=axis==="m"?[.01,.1,1,10,100]:[1,2,3,4,5,6,7,8];
+  parts.push('<rect x="'+l+'" y="'+t+'" width="'+width+'" height="'+(b-t)+'"/>');
+  if(axis==="m") for(let j=-2;j<=1;j++)for(let k=2;k<10;k++){
+    const x=X(k*10**j);line(x,b,x,b-3);line(x,t,x,t+3);
+  }
+  for (const x of ticks){line(X(x),b,X(x),b-6);line(X(x),t,X(x),t+6)}
+  for (let j=0;j<=count;j++){
+    const y=Y(j*step);line(l,y,l+6,y);line(r,y,r-6,y);
+  }
+  parts.push('</g><g fill="#0e1518" text-anchor="middle" font-family="Arial,Helvetica,sans-serif">');
+  for(const x of ticks) textAt(X(x),b+19,x,fs);
+  for(let j=0;j<=count;j++){
+    const v=j*step,label=v===0?"0":v<.001?v.toExponential(1):String(+v.toFixed(5));
+    textAt(l-8,Y(v)+fs*.33,label,fs,'style="text-anchor:end"');
+  }
+  const mid=(t+b)/2;
+  textAt(small?12:15,mid,"Absolute principal strain (%)",fs+1,'transform="rotate(-90 '+(small?12:15)+' '+mid+')"');
+  const sub='<tspan font-size="'+(fs-2)+'" baseline-shift="sub">';
+  textAt((l+r)/2,H-7,axis==="m"?'Gel / tissue modulus, <tspan font-style="italic">E'+sub+'g</tspan>/E'+sub+'t</tspan></tspan>':'Outer / tissue radius, <tspan font-style="italic">B/R</tspan>',fs+1);
+  parts.push('</g>');
+  for (const [key,color] of [["mean","#006c67"],["peak","#EF6974"]]){
+    const path=sweep.map((row,i)=>(i?"L":"M")+X(row.x).toFixed(2)+" "+Y(row.g[key]).toFixed(2)).join(" ");
+    parts.push('<path d="'+path+'" fill="none" stroke="'+color+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(key==="peak"?2.7:2.4)+'"/>');
+  }
+  parts.push('<rect x="'+(x0-5.4)+'" y="'+(Y(g.mean)-5.4)+'" width="10.8" height="10.8" fill="#006c67" stroke="white" stroke-width="1.3"/>');
+  parts.push('<circle cx="'+x0+'" cy="'+Y(g.peak)+'" r="4.9" fill="#EF6974" stroke="white" stroke-width="1.35"/>');
+  parts.push('<rect x="'+l+'" y="'+t+'" width="'+width+'" height="'+(b-t)+'" fill="transparent" style="cursor:crosshair"/>');
+  svg.innerHTML=parts.join("");
+}
+function frameValues(p){
+ const {nt,ng,m,r,b,at,ag}=p, phi=1/r**2,u=1+ng,gg=m/u,Mt=1/(1-nt),Mg=m/(1-ng),s=2*gg*(1-phi)/(Mg+gg);
+ const aFlat=((1+s)*Mt*at-s*Mg*ag)/(Mt+3*gg+s*(Mt-Mg));
+ const aShared=Mt*at/(Mt+gg);
+ const k=1/(1+m*(1+nt)*(1+(2-ng)*phi/u)/(3-ng-(2-ng)*phi));
+ const theta=1-2*u*(1-phi),Y=.5*phi*phi-ng*phi/u;
+ const split=1/(1+m*(1+nt)*(1+2*Y)/(3-ng-2*u*Y));
+ return {aFlat,aShared,k,theta,split};
+}
+function frames(){
+ const {aFlat,aShared,k,theta,split}=frameValues(state);
+ const fmt=x=>(Math.abs(x)<.0005?0:x).toFixed(3)+'%';
+ const line=(a,b,c,d)=>'<div class="metricsFrame"><span>'+a+'</span><span>'+b+'</span><span>'+c+'</span><span>'+d+'</span></div>';
+ const row=(name,a,z)=>{let dev=Math.abs(z*state.b),peak=Math.abs(a)+dev;
+ return line(name,fmt(a),fmt(dev),'<b style="color:var('+(peak>state.eps?'--oxide':'--teal')+')">'+fmt(peak)+'</b>')};
+ const present=state.r>1+1e-8;
+ const q=theta>=-1e-8;
+ $("fmout").innerHTML=present?line('Boundary','Mean dilation','Directional','Peak strain')+row('Fixed anchors, ξ = 3',aFlat,k)+row('Shared radius',aShared,k)+(q?row('Separate springs',aShared,split):'<p style="font-size:13px;color:var(--muted)">Separate springs would require negative tangential stiffness at this radius ratio.</p>'):'No gel rim at B/R = 1. Increase the radius ratio to compare frames.';
+ const nums=['fg','fb','fh'].map(s=>$(s).valueAsNumber);
+ if(!nums.every(x=>x>0&&Number.isFinite(x))){$('fdesc').textContent='Enter a positive size, thickness and shear modulus.';return}
+ const [G,B,h]=nums,j=2*G*h/B,kt=6*Math.PI*G*h*.001,f=n=>Number(n.toPrecision(4)).toString();
+ $('fdesc').innerHTML=present?('For a <b>shared radius</b>, set the attachment stiffness per unit perimeter to <b>'+f(3*j)+' N/m²</b> in each direction, and the common return stiffness to <b>'+f(kt)+' N/m</b>. The same attachments with the radius held fixed give the first row.'+(q?' With <b>separate springs</b>, use '+f(j)+' N/m² radially and '+f(j*Math.max(0,theta))+' N/m² tangentially.':'')+' The implied tissue modulus is '+f(2*G*(1+state.ng)/state.m)+' kPa and its radius is '+f(B/state.r)+' mm.'):''; 
+}
+for(const id of ['fg','fb','fh'])$(id).addEventListener('input',frames);
+function update(active){
+  frames();
+  const g=predict(state);
+  syncInputs(active); metrics(g);
+  sweep=rangePoints(); draw(g);
+}
+function download(){
+  const lines=["axis,selected,m,B_over_R,phi,nu_t,nu_g,a_t_pct,b0_pct,a_g_pct,tolerance_pct,chi,A_center,A_mean,center_pct,mean_pct,passes,gel_interval,lower_pct,upper_pct"];
+  for (const {x,p,g} of sweep){
+    const interval=!g.interval?"empty":g.chi===0?"unbounded":"bounded";
+    const [lo,hi]=interval==="bounded"?g.interval:["",""];
+    lines.push([axis,x===state[axis]?1:0,p.m,p.r,g.phi,p.nt,p.ng,p.at,p.b,p.ag,p.eps,
+      g.chi,g.ac,g.av,g.peak,g.mean,g.passed?1:0,interval,lo,hi].join(","));
+  }
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([lines.join("\r\n")+"\r\n"],{type:"text/csv;charset=utf-8"}));
+  a.download="section-design-"+(axis==="m"?"modulus":"radius")+".csv";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+renderInputs();
+document.querySelectorAll("[data-case]").forEach(btn=>btn.addEventListener("click",()=>{
+  state={...presets[+btn.dataset.case]};update()
+}));
+document.querySelectorAll("[data-axis]").forEach(btn=>btn.addEventListener("click",()=>{
+  axis=btn.dataset.axis;update()
+}));
+$("plot").addEventListener("click",e=>{
+  const box=$("plot").getBoundingClientRect(),{l,r,t,b,W,H}=plotBox;
+  const x=(e.clientX-box.left)*W/box.width,y=(e.clientY-box.top)*H/box.height;
+  if (x<l||x>r||y<t||y>b) return;
+  const f=(x-l)/(r-l);
+  state[axis]=axis==="m"?10**(4*f-2):1+7*f;
+  update();
+});
+$("download").addEventListener("click",download);
+window.addEventListener("resize",()=>draw(predict(state)));
+window.addEventListener("beforeprint",()=>draw(predict(state)));
+window.addEventListener("afterprint",()=>draw(predict(state)));
+update();
+</script>
+<script>
+"use strict";
+// Critical slopes and optimal rates. No optimizer grid is used for selection.
+// bracketedZero assumes endpoints with opposite signs.
+function bracketedZero(fn,left,right){
+ let fl=fn(left);
+ if(fl===0) return left;
+ if(fn(right)===0) return right;
+ for(let j=0;j<78;j++){
+  const mid=left+(right-left)/2, fm=fn(mid);
+  if(fm===0||mid===left||mid===right) return mid;
+  if((fm>0)===(fl>0)){left=mid;fl=fm}else right=mid;
+ }
+ return (left+right)/2;
+}
+function solveRate({wave,tau,rho,length,growth,beta,k,lo,hi}){
+ // tau in ms, length in µm, speed in mm/s, blade frequency in Hz
+ const scale=wave?1000/(2*Math.PI*k*tau):length/tau;
+ const a=1/rho,b=1-a,n=Math.log1p(growth/100)/Math.LN2;
+ const H=x=>Math.hypot(1,a*x)/Math.hypot(1,x);
+ const M=x=>wave?1+beta*H(x):a-b*Math.expm1(-1/x);
+ const slope=x=>wave?beta*(1-a*a)*(x/(1+x*x))**2/(H(x)*M(x)):b*Math.exp(-1/x)/(x*M(x));
+ const ratio=r=>Math.exp(n*Math.log(r/lo))*M(r/scale)/M(lo/scale);
+ let xpeak=1;
+ if(a<1 && (!wave||beta>0)){
+  if(wave){
+   // Unique zero of d ln(slope)/dH in (a,1).
+   const h=bracketedZero(z=>2*z/((z-a)*(z+a))-2*z/((1-z)*(1+z))-1/z-beta/(1+beta*z),a,1);
+   xpeak=Math.sqrt((1-h*h)/(h*h-a*a));
+   if(!Number.isFinite(xpeak)||xpeak===0) xpeak=1;
+  }else{
+   const y=bracketedZero(y=>1-y-b*Math.exp(-y),0,1);
+   xpeak=1/y;
+  }
+ }
+ const nc=slope(xpeak),options=[lo,hi];
+ if(n>0 && n<nc){
+  const left=Math.max(xpeak,lo/scale),right=hi/scale;
+  if(left<right && slope(left)>n && slope(right)<n)
+   options.push(scale*Math.exp(bracketedZero(logx=>slope(Math.exp(logx))-n,Math.log(left),Math.log(right))));
+ }
+ const best=options.reduce((r,s)=>ratio(r)<=ratio(s)?r:s);
+ const flat=nc===0&&n===0;
+ const tied=options.filter(r=>Math.abs(ratio(r)/ratio(best)-1)<1e-12);
+ return {scale,n,nc,ratio,slope,best,flat,tied};
+}
+// Uniform normal pressure and proportional tangential traction. At z=b,
+// D = -b / ((x+a-ib)(x-a-ib)), G = log((x+a-ib)/(x-a-ib)) / (2a).
+function stripShearAtDepth(a,b,L,mu){
+ function ratio(x){
+  const r=x-a,s=x+a,U=r*s,den=(r*r+b*b)*(s*s+b*b);
+  const dr=-b*(U-b*b)/den,di=-2*x*b*b/den;
+  const gr=Math.sign(x)*Math.log1p(4*a*Math.abs(x)/((Math.abs(x)-a)**2+b*b))/(4*a);
+  const gi=Math.atan2(2*a*b,U+b*b)/(2*a);
+  return L*Math.hypot(dr-mu*(di+gr),di+mu*(dr-gi));
+ }
+ const entry=ratio(a);
+ if(!L)return {entry,peak:0,x:0};
+ if(!mu){
+  const x=a>b?Math.sqrt((a-b)*(a+b)):0;
+  return {entry,peak:ratio(x),x};
+ }
+ // Resolve both edges even when b is much smaller than a. Refine the
+ // best sampled maximum on each side by golden-section search.
+ const scale=Math.max(a,b),nodes=[0,a,-a];
+ for(let i=1;i<=256;i++)nodes.push(i*scale/32,-i*scale/32);
+ for(let offset=b/64;offset<=2*scale;offset*=1.3)nodes.push(a+offset,a-offset,-a+offset,-a-offset);
+ nodes.sort((x,y)=>x-y);
+ let x=a,peak=entry;
+ for(const sign of [-1,1]){
+  const grid=nodes.filter(t=>sign*t>=0);
+  let k=0,max=0;
+  for(let j=0;j<grid.length;j++){
+   const v=ratio(grid[j]);if(v>max){k=j;max=v}
+  }
+  let l=grid[Math.max(0,k-1)],r=grid[Math.min(grid.length-1,k+1)];
+  for(let j=0;j<60;j++){
+   const u=l+.382*(r-l),v=r-.382*(r-l);
+   if(ratio(u)<ratio(v))l=u;else r=v;
+  }
+  for(const t of [grid[k],(l+r)/2])if(ratio(t)>peak){x=t;peak=ratio(t)}
+ }
+ return {entry,peak,x};
+}
+// Distances in µm, stresses in kPa and loads per width in N/m.
+function screenThickness({h,d,alpha,E,q,C,qn,a,Y}){
+ const b=h*alpha,bulk=h*d,delta=1000*C*q/E;
+ const stressLength=1000*Math.sqrt(3)*qn/Math.PI;
+ const onset=stressLength/(2*a),L=stressLength/Y;
+ // At first yield the complete-passage maximum has a plateau at 0 < z <= a.
+ const yielded=Y<=onset;
+ const da=yielded?Math.sqrt(Math.max(0,(onset-Y)/Y*2*a*(L+2*a))):0;
+ const dp=yielded?(L+da)/2:0;
+ const Ymin=b<a?onset:stressLength*b/(a*a+b*b);
+ const normalScale=Math.PI*Y/(1000*Math.sqrt(3));
+ const qnUniform=normalScale*(b<a?2*a:b+a*a/b);
+ const qnSufficient=normalScale*b,okAny=qn<qnSufficient;
+ const Emin=1000*C*q/bulk,qmax=bulk*E/(1000*C);
+ const motionMin=delta/d,passMin=dp/alpha,hmin=Math.max(motionMin,passMin);
+ const okE=delta<=bulk*(1+1e-12),okY=qn<qnUniform*(1-1e-12),okAhead=L<Math.hypot(2*a,b)*(1-1e-12);
+ return {b,bulk,delta,L,da,dp,onset,yielded,Ymin,Emin,qmax,qnUniform,qnSufficient,okAny,motionMin,passMin,hmin,okE,okY,okAhead};
+}
+(()=>{
+ const fields=Array.from(document.querySelectorAll('#thickness input')).filter(el=>!el.closest('#lineHelper'));
+ const fmt=(v,n=4)=>v!==0 && (Math.abs(v)<0.001||Math.abs(v)>=10000)?v.toExponential(n-1).replace('e+','e').replaceAll('-','−'):Number(v.toPrecision(n)).toString().replace('-','−');
+ // Display bounds rounded into the admissible region. CSV values keep full precision.
+ const directed=(v,up)=>{
+  if(!v)return '0';
+  const d=5,step=10**(Math.floor(Math.log10(v))-d+1),z=Number(v.toPrecision(d));
+  return fmt(up&&z<v?z+step:!up&&z>v?z-step:z,d);
+ };
+ let csv='';
+ function chart(p,s){
+  const root=$('thickPlot'),W=Math.max(245,Math.round(root.clientWidth)),small=W<480;
+  const H=small?240:273,T=18,R=W-26,B=H-49,L=small?60:69;
+  const ranges=(first,second,third=0)=>{
+   const vals=[first,second,third].filter(v=>v>0).map(x=>Math.log10(x));
+   const lo=Math.min(...vals),hi=Math.max(...vals),m=(hi+lo)/2;
+   const half=Math.max(.58,(hi-lo)*.65);
+   return [m-half,m+half];
+  };
+  const [x0,x1]=ranges(p.E,s.Emin),[y0,y1]=ranges(p.Y,s.Ymin,s.onset);
+  const X=x=>x===0?L:L+(R-L)*(Math.log10(x)-x0)/(x1-x0);
+  const Y=y=>y===0?B:B-(B-T)*(Math.log10(y)-y0)/(y1-y0);
+  const xe=X(s.Emin),yy=Y(s.Ymin),yo=Y(s.onset),xx=X(p.E),yc=Y(p.Y);
+  const teal='#006c67',red='#ae3646',black='#101415';
+  const line=(x,y,u,v,color=black,extra='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" '+extra+'/>';
+  const label=(x,y,v,extra='')=>'<text x="'+x+'" y="'+y+'" '+extra+'>'+v+'</text>';
+  const font=small?11:12;
+  let markup='<g font-family="Arial,Helvetica,sans-serif" font-size="'+font+'" fill="'+black+'" text-anchor="middle">';
+  markup+='<rect x="'+xe+'" y="'+T+'" width="'+(R-xe)+'" height="'+(yy-T)+'" fill="#d8eef1"/>';
+  if(s.Emin>0)markup+=line(xe,T,xe,B,teal,'stroke-width="1.8"');
+  if(s.Ymin>0)markup+=line(L,yy,R,yy,teal,'stroke-width="1.8"');
+  if(s.onset>0)markup+=line(L,yo,R,yo,red,'stroke-width="1.7" stroke-dasharray="6 4"');
+  markup+='<rect x="'+L+'" y="'+T+'" width="'+(R-L)+'" height="'+(B-T)+'" fill="none" stroke="'+black+'"/>';
+  // Plotting ticks on logarithmic axes, with at most one tick every ~52 px.
+  function ticks(lo,hi,span,spacing){
+   const out=[],gap=(hi-lo)*spacing/span;
+   const useFine=gap<.31,step=useFine?1:Math.ceil(gap);
+   for(let e=Math.floor(lo);e<=Math.ceil(hi);e+=step){
+    for(const m of (useFine?[1,2,5]:[1])){
+     const val=m*10**e,l=Math.log10(val);
+     if(l>=lo&&l<=hi)out.push(val);
+    }
+   }
+   if(out.length<2)return [10**(lo+.14*(hi-lo)),10**(lo+.86*(hi-lo))];
+   return out;
+  }
+  for(const z of ticks(x0,x1,R-L,52)){
+   const x=X(z);
+   markup+=line(x,T,x,T+5)+line(x,B,x,B-5)+label(x,B+17,fmt(z,2));
+  }
+  for(const z of ticks(y0,y1,B-T,33)){
+   const y=Y(z);
+   markup+=line(L,y,L+5,y)+line(R,y,R-5,y)+label(L-6,y+4,fmt(z,2),'text-anchor="end"');
+  }
+  markup+=label((L+R)/2,H-7,'Block modulus, E<tspan baseline-shift="sub" font-size="9">eff</tspan> (kPa)');
+  markup+=label(0,0,'Tissue yield stress, Y (kPa)','transform="translate(12 '+((T+B)/2)+') rotate(-90)"');
+  markup+='<circle cx="'+xx+'" cy="'+yc+'" r="5.5" fill="'+black+'" stroke="white" stroke-width="1.3"/></g>';
+  root.setAttribute('viewBox','0 0 '+W+' '+H);
+  root.style.height=H+'px';root.innerHTML=markup;
+  root.setAttribute('aria-label','Logarithmic axes. Selected modulus '+fmt(p.E)+' kPa and yield stress '+fmt(p.Y)+' kPa. The shaded region meets the motion and full-passage depth limits. The first-yield line is at '+fmt(s.onset)+' kPa.');
+ }
+ function display(){
+  if($('thickness').hidden)return;
+  let err='';
+  for(const f of fields){
+   const bad=!f.validity.valid||!Number.isFinite(f.valueAsNumber);
+   f.setAttribute('aria-invalid',String(bad));
+   if(bad&&!err)err='Enter a value between '+f.min+' and '+f.max+' for the highlighted input.';
+  }
+  $('thickWarning').hidden=!err;
+  $('thickWarning').textContent=err;
+  $('thickResult').hidden=!!err;
+  if(err)return;
+  const get=k=>$('t'+k).valueAsNumber;
+  const p={h:get('H'),d:get('D'),alpha:get('Alpha'),E:get('E'),q:get('Q'),C:get('C'),qn:get('Qn'),a:get('A'),Y:get('Y')};
+  const s=screenThickness(p);
+  const mu=get('Mu'),edge=stripShearAtDepth(p.a,s.b,s.L,mu);
+  const peakPlace=!p.qn?'':(' at ξ = '+(!mu&&edge.x>0?'±':'')+fmt(edge.x)+' µm');
+  const trial=v=>'<strong>'+fmt(v,4)+' Y</strong> ('+fmt(v*p.Y,4)+' kPa)';
+  const status=!belowYield12(edge.entry)?'The trial stress reaches yield at entry.':!belowYield12(edge.peak)?'The trial stress reaches yield elsewhere along the passage.':'The trial stress stays below yield at this depth.';
+  $('shearResult').dataset.met=String(belowYield12(edge.peak));
+  $('shearResult').innerHTML='<strong>Trial stress at b = '+fmt(s.b)+' µm with μ = '+fmt(mu)+'</strong><br>At the leading edge (ξ = a), the equivalent stress is '+trial(edge.entry)+'. The peak is '+trial(edge.peak)+peakPlace+'. '+status+(mu?' The depth and thickness limits below exclude shear.':'');
+  $('tMotion').textContent=fmt(100*s.delta/p.h,3)+'%';
+  $('tDepth').textContent=fmt(100*s.dp/p.h,3)+'%';
+  $('tMinimum').innerHTML=directed(s.hmin,true)+'<span class="unit"> µm</span>';
+  const pass=s.okE&&s.okY;
+  const note=pass?'Both limits are met for a uniform strip.':!s.okE&&!s.okY?'Both limits are exceeded for a uniform strip.':!s.okE?'Block motion exceeds its limit.':'The uniform strip reaches or exceeds the protected depth.';
+  const limit=s.hmin===0?'The motion and trial-depth bounds impose no minimum thickness.':s.motionMin>s.passMin?'Block motion sets the limiting thickness.':s.motionMin<s.passMin?'Local contact sets the limiting thickness.':'Both criteria set the limiting thickness.';
+  $('thickNote').dataset.met=String(pass);
+  $('thickNote').innerHTML='<strong>'+note+'</strong> '+limit;
+  function row(label,v,max,ok){
+   const m=Math.abs(max-v)<1e-12*max?0:max-v;
+   return '<tr><td>'+label+'</td><td>'+fmt(v)+'</td><td>'+fmt(max)+'</td><td data-met="'+ok+'"><strong>'+(m>0?'+':'')+fmt(m)+'</strong></td></tr>';
+  }
+  $('thickRows').innerHTML=row('Block motion',s.delta,s.bulk,s.okE)+row('Ahead of contact',s.da,s.b,s.okAhead)+row('Full passage',s.dp,s.b,s.okY);
+  const desc=!s.yielded?'No first yield is predicted.':s.okY?'The trial field reaches yield within the depth allowance.':s.okAhead?'The excess depth occurs under the contact.':'The trial field reaches beyond the allowance ahead of contact.';
+  $('thickOnset').textContent=mu?'With zero shear the entry stress is '+fmt(s.L/Math.hypot(2*p.a,s.b),4)+' Y and the peak is '+fmt(p.qn/s.qnUniform,4)+' Y at the same depth. '+desc:desc;
+  $('firstYieldKey').hidden=!s.onset;
+  const required=(p.q?'E<sub>eff</sub> ≥ '+directed(s.Emin,true)+' kPa':'E<sub>eff</sub> &gt; 0')+' and '+(p.qn?'Y '+('&gt;')+' '+directed(s.Ymin,true)+' kPa':'Y &gt; 0');
+  $('thickLimits').innerHTML='At the entered loads, require <strong>'+required+'</strong>. At the entered modulus, the motion limit allows <strong>q ≤ '+directed(s.qmax,false)+' N/m</strong>.'+(s.onset?' First yield occurs at Y ≈ '+fmt(s.onset,5)+' kPa.':'');
+  $('normalLimits').innerHTML='<strong>Uniform pressure</strong> allows q<sub>n</sub> '+('&lt;')+' '+directed(s.qnUniform,false)+' N/m for the full passage. For any nonnegative pressure without shear in the incompressible half-space, <strong>q<sub>n</sub> &lt; πYb / √3 ≈ '+fmt(s.qnSufficient,6)+' N/m</strong> suffices. '+(s.okAny?'The entered load meets this conservative depth criterion.':'With the pressure profile unknown, the depth result is indeterminate. Exceeding this bound alone does not establish yield at depth.');
+  chart(p,s);
+  csv=['h_um,motion_fraction_limit,depth_fraction_limit,Eeff_kPa,q_N_m,C,qn_N_m,a_um,Y_kPa,b_um,delta_um,L_um,ahead_um,passage_um,peak_trial_kPa,first_yield,Y_bound_kPa,Y_bound_strict,Emin_kPa,qmax_N_m,h_motion_um,h_passage_um,hmin_um,motion_met,full_depth_met,qn_uniform_limit_N_m,qn_uniform_strict,qn_sufficient_strict_N_m,unknown_pressure_depth_status,ahead_ratio_at_b,passage_ratio_at_b,signed_shear_ratio,entry_ratio_with_shear,peak_ratio_with_shear,peak_xi_um,entry_kPa_with_shear,peak_kPa_with_shear',
+       [p.h,p.d,p.alpha,p.E,p.q,p.C,p.qn,p.a,p.Y,s.b,s.delta,s.L,s.da,s.dp,s.onset,+s.yielded,s.Ymin,1,s.Emin,s.qmax,s.motionMin,s.passMin,s.hmin,+s.okE,+s.okY,s.qnUniform,1,s.qnSufficient,s.okAny?'sufficient':'indeterminate',s.L/Math.hypot(2*p.a,s.b),p.qn/s.qnUniform,mu,edge.entry,edge.peak,edge.x,edge.entry*p.Y,edge.peak*p.Y].join(',')].join('\r\n')+'\r\n';
+ }
+ $('showThickness').addEventListener('click',()=>{
+  $('thickness').hidden=false;$('rates').hidden=true;$('section').hidden=true;
+  $('showThickness').setAttribute('aria-pressed','true');
+  for(const key of ['showRates','showSection'])$(key).setAttribute('aria-pressed','false');
+  display();
+ });
+ for(const f of fields)f.addEventListener('input',display);
+ function linePreview(){
+  const force=$('tForce'),width=$('tWidth'),transfer=$('tKappa'),qx=force.valueAsNumber/width.valueAsNumber,q=transfer.valueAsNumber*qx;
+  const ok=force.validity.valid&&width.validity.valid&&transfer.validity.valid&&Number.isFinite(q)&&q<=Number($('tQ').max);
+  $('applyLine').disabled=!ok;
+  $('lineResult').textContent=ok?'qₓ = '+fmt(qx,6)+' N/m · q = '+fmt(q,6)+' N/m':'Check force, positive width and transfer factor.';
+  return ok?q:null;
+ }
+ for(const id of ['tForce','tWidth','tKappa'])$(id).addEventListener('input',linePreview);
+ $('applyLine').addEventListener('click',()=>{
+  const q=linePreview();if(q===null)return;
+  $('tQ').value=q;display();
+ });
+ linePreview();
+ $('thickReset').addEventListener('click',()=>{for(const f of [...fields,$('tForce'),$('tWidth'),$('tKappa')])f.value=f.defaultValue;linePreview();display()});
+ $('thickExport').addEventListener('click',()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='section-thickness.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ });
+ for(const key of ['resize','beforeprint','afterprint'])window.addEventListener(key,display);
+ display();
+})();
+(()=>{
+ let wave=false,exportText='';
+ const fmt=(x,d=4)=>Number(x.toPrecision(d)).toString().replace('-','−');
+ function plot(p,c,unit){
+  const {lo,hi}=p,{scale,best,ratio,flat,tied}=c,svg=$('ratePlot');
+  const W=Math.max(255,Math.round(svg.clientWidth)),small=W<475;
+  const H=small?248:305,L=small?57:71,R=W-(small?24:34),T=17,B=H-54;
+  const span=Math.log(hi/lo),x=r=>L+(R-L)*Math.log(r/lo)/span;
+  const vals=Array.from({length:401},(_,j)=>j===0?lo:j===400?hi:lo*Math.exp(span*j/400));
+  if(scale>=lo&&scale<=hi)vals.push(scale);
+  vals.push(...tied);
+  const rows=[...new Set(vals)].sort((x,y)=>x-y).map(r=>[r,ratio(r)]);
+  const ys=rows.map(r=>r[1]),high=Math.max(...ys),low=Math.min(...ys);
+  const logY=high/low>8;
+  const map=v=>logY?Math.log(v):v,inv=v=>logY?Math.exp(v):v;
+  const pad=Math.max((map(high)-map(low))*.09,logY?0:.005);
+  const floor=logY?map(low)-pad:Math.max(0,low-pad),ceil=map(high)+pad;
+  const y=v=>B-(B-T)*(map(v)-floor)/(ceil-floor);
+  const xlabel=wave?'Blade frequency (Hz)':'Cutting speed (mm/s)';
+  const fs=small?11:13;
+  let s='<g fill="#101415" text-anchor="middle" font-size="'+fs+'" font-family="Arial,Helvetica,sans-serif">';
+  const line=(xx,yy,xx2,yy2,extra='')=>'<path d="M'+xx+' '+yy+' L'+xx2+' '+yy2+'" fill="none" stroke="#101415" '+extra+'/>';
+  const label=(xx,yy,t,extra='')=>'<text x="'+xx+'" y="'+yy+'" '+extra+'>'+t+'</text>';
+  s+='<rect x="'+L+'" y="'+T+'" width="'+(R-L)+'" height="'+(B-T)+'" stroke="#101415" fill="white"/>';
+  const tick=v=>Math.abs(v)>99999||v>0&&v<.001?v.toExponential(1):fmt(v,3);
+  const count=Math.max(1,Math.min(5,Math.floor((R-L)/65)));
+  for(let i=0;i<=count;i++){
+   const pos=L+(R-L)*i/count;
+   const val=lo*Math.exp(span*i/count);
+   s+=line(pos,B,pos,B-5)+line(pos,T,pos,T+5)+label(pos,B+18,tick(val));
+  }
+  for(let i=0;i<=4;i++){
+   const pos=B-(B-T)*i/4;
+   const val=inv(floor+(ceil-floor)*i/4);
+   s+=line(L,pos,L+5,pos)+line(R,pos,R-5,pos)+label(L-6,pos+4,logY?tick(val):fmt(val,4),'text-anchor="end"');
+  }
+  s+=label((L+R)/2,H-9,xlabel+' · log scale');
+  s+=label(0,0,'Relative displacement'+(logY?' · log scale':''),'transform="translate(12 '+((T+B)/2)+') rotate(-90)"');
+  const cross=scale>=lo&&scale<=hi;
+  if(cross) s+=line(x(scale),T,x(scale),B,'stroke-dasharray="6 4"');
+  s+=line(L,y(1),R,y(1),'stroke-dasharray="2 4" opacity=".45"');
+  s+='<path d="'+rows.map(([r,v],j)=>(j?'L':'M')+x(r).toFixed(2)+' '+y(v).toFixed(2)).join(' ')+'" fill="none" stroke="#006c67" stroke-width="2.5"/>';
+  if(!flat)for(const r of tied)s+='<circle cx="'+x(r)+'" cy="'+y(ratio(r))+'" r="5.2" fill="#EF6974" stroke="white" stroke-width="1.1"/>';
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.style.height=H+'px';
+  svg.innerHTML=s+'</g>';
+  svg.setAttribute('aria-label','Peak displacement relative to the lowest rate versus '+xlabel+'. '+(flat?'All rates equivalent.':'A minimum occurs at '+fmt(best)+' '+unit+'.'));
+  $('rateLegend').innerHTML=(flat?'Flat response':('<span><i class="marker circle"></i>Minimum</span>'))+(cross?'<span><i class="marker dash"></i>Crossover</span>':'<span>Crossover outside range</span>');
+  const ratioP=$('rLoadRatio').valueAsNumber, comp=wave?null:straightBounds11(ratioP,p.rho,1+p.growth/100);
+  const aux=wave?['','','','','','']:[ratioP,1+p.growth/100,comp.low,comp.top,comp.necessary,comp.sufficient];
+  exportText=['mode,rate,unit,x,relative_peak,minimum,tau_ms,rho,loading_length_um,force_change_pct,beta,force_cycles_per_blade_cycle,n,n_critical,crossover,lower_limit,upper_limit,comparison_P,comparison_g,D_ratio_lower,D_ratio_upper,g_necessary_max,g_sufficient_max',
+    ...rows.map(([r,v])=>[wave?'harmonic':'pulse',r,unit,r/scale,v,flat||tied.includes(r)?1:0,p.tau,p.rho,wave?'':p.length,p.growth,wave?p.beta:'',wave?p.k:'',c.n,c.nc,scale,lo,hi,...aux].join(','))].join('\r\n')+'\r\n';
+ }
+ function updateRates(){
+  if($('rates').hidden)return;
+  const get=id=>$('r'+id).valueAsNumber;
+  const p={wave,tau:get('Tau'),rho:get('Rho'),length:get('Length'),growth:get(wave?'WaveGrowth':'PulseGrowth'),beta:get('Beta'),k:get('Multiple'),lo:get(wave?'Fmin':'Vmin'),hi:get(wave?'Fmax':'Vmax')};
+  let err='';
+  for(const field of document.querySelectorAll('#rates input')){
+   if(field.closest('[hidden]'))continue;
+   const invalid=!field.validity.valid || !Number.isFinite(field.valueAsNumber);
+   field.setAttribute('aria-invalid',invalid?'true':'false');
+   if(invalid&&!err)err='Enter a value between '+field.min+' and '+field.max+' for the highlighted input.';
+  }
+  if(!err&&!(p.hi>p.lo))err='Set the upper rate above the lower rate.';
+  $('rateWarning').hidden=!err;
+  $('rateWarning').textContent=err;
+  $('rateResult').hidden=!!err;
+  if(err)return;
+  const c=solveRate(p),{best,scale,n,nc,flat,tied}=c,unit=wave?'Hz':'mm/s';
+  const scalar=v=>fmt(v)+'<span class="unit"> '+unit+'</span>';
+  $('rateBest').innerHTML=flat?'All rates':tied.length>1?'Tie':scalar(best);
+  $('rateCross').innerHTML=scalar(scale);
+  $('rateRatio').textContent=fmt(c.ratio(best));
+  const where=flat?'Every setting gives the same displacement.':tied.length>1?'Minima coincide numerically at '+tied.map(v=>fmt(v)).join(' and ')+' '+unit+'.':(best===p.lo?'The lower limit':best===p.hi?'The upper limit':'An interior setting')+' gives the smallest peak displacement.';
+  const reason=flat?'':n>=nc?'Displacement increases with rate.':n<=0?'Displacement decreases with rate.':'A local minimum exists on the full rate axis. Both machine limits enter the comparison.';
+  $('rateMessage').innerHTML='<strong>'+where+'</strong> The force exponent n = '+fmt(n)+' and critical exponent n<sub>c</sub> = '+fmt(nc)+'. '+reason;
+  $('rateCaveat').textContent=wave?'Use this result only if the force has reached steady oscillations with a fixed amplitude fraction and a fixed ratio of force to blade frequency. A few cycles of intermittent contact require the measured force history.':'The pulse acts on an initially relaxed region until separation. Changes in contact length, slip or a shift of the separation front require a new estimate.';
+  $('ffpeCard').hidden=wave;
+  if(!wave){
+   const P=get('LoadRatio'),g=1+p.growth/100;
+   const r=straightBounds11(P,p.rho,g);
+   const verdict=!motionOk12(r.low)?'Relative motion must increase under these assumptions.':motionOk12(r.top)?'Relative motion cannot increase under these assumptions.':'The direction depends on the creep spectrum and loading time.';
+   const example=[2,3,4,5,6].map(ffpeCase12).find(row=>row.P===P);
+   for(const h of [2,4])$('ffpe'+h).setAttribute('aria-pressed',String(example?.h===h));
+   const change=v=>v<1?'a '+fmt(100*(1-v),3)+'% force drop':v===1?'no force change':'a '+fmt(100*(v-1),3)+'% force increase';
+   const ratioText=x=>Number(x.toPrecision(4))===1&&x!==1?String(x):fmt(x);
+   $('ffpeAnswer').innerHTML='<strong>At twice the speed, δ/h is '+ratioText(r.low)+' to '+ratioText(r.top)+' times the baseline value.</strong> '+verdict+' P ≈ '+fmt(P,4)+' and g = '+fmt(g,4)+'.';
+   $('ffpeBound').textContent='To keep δ/h from increasing, the force ratio g must be at most '+directed12(r.necessary,4,true)+' ('+change(r.necessary)+' at the limit). A ratio of '+directed12(r.sufficient,4,false)+' or less suffices across all admissible creep spectra ('+change(r.sufficient)+' at the limit).';
+   $('ffpeSource').textContent=example?'The 6 → '+example.h+' µm example uses mean principal forces of about '+example.ref.toFixed(3)+' and '+example.F.toFixed(3)+' N in FFPE porcine liver at 4 mm/s and 45° (Satoh et al., 2022). The change in force with speed is assumed.':'Custom ratio. Use forward forces at a common speed that represent the pulse height in both cuts.';
+  }
+  plot(p,c,unit);
+ }
+ function chooseMode(isWave){
+  wave=isWave;
+  for(const k of ['Fields','Limits']){
+   $('pulse'+k).hidden=wave;
+   $('wave'+k).hidden=!wave;
+  }
+  $('wave').setAttribute('aria-pressed',String(wave));
+  $('pulse').setAttribute('aria-pressed',String(!wave));
+  $('speedIntro').textContent=wave?'Estimate forward motion at fixed stroke and feed under harmonic loading. Use Vibration for a separate check of lateral load.':'Compare two thickness settings as speed doubles. The graph then varies speed at fixed thickness. Creep and the force change are illustrative.';
+  $('loadTitle').textContent=wave?'Steady harmonic force':'Rectangular pulse';
+  $('rateWindow').textContent=wave?'Blade frequency range':'Speed range';
+  $('rateUnit').textContent=wave?'Hz':'mm/s';
+  updateRates();
+ }
+ function showRate(on){
+  $('thickness').hidden=true;
+  $('showThickness').setAttribute('aria-pressed','false');
+  $('rates').hidden=!on;$('section').hidden=on;
+  $('showRates').setAttribute('aria-pressed',String(on));
+  $('showSection').setAttribute('aria-pressed',String(!on));
+  if(on)updateRates();else update();
+ }
+ $('showRates').addEventListener('click',()=>showRate(true));
+ $('showSection').addEventListener('click',()=>showRate(false));
+ $('wave').addEventListener('click',()=>chooseMode(true));
+ $('pulse').addEventListener('click',()=>chooseMode(false));
+ for(const f of document.querySelectorAll('#rates input'))f.addEventListener('input',updateRates);
+ for(const h of [2,4])$('ffpe'+h).addEventListener('click',()=>{
+  $('rLoadRatio').value=ffpeCase12(h).P;
+  updateRates();
+ });
+ $('rateReset').addEventListener('click',()=>{
+  for(const f of document.querySelectorAll('#rates input'))f.value=f.defaultValue;
+  updateRates();
+ });
+ $('exportRate').addEventListener('click',()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([exportText],{type:'text/csv;charset=utf-8'}));
+  a.download=wave?'vibratome-frequency.csv':'microtome-speed.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ });
+ for(const name of ['resize','beforeprint','afterprint'])window.addEventListener(name,updateRates);
+ updateRates();
+})();
+</script>
+<script>
+// Serial cutting window. Times in min for soaking and s for warming, lengths in µm.
+function conditioningWindow(p){
+ const {count,h,trim,step,time,k,lo,hi,initial,air,tau,slope,tol}=p;
+ const floorStable=x=>Math.floor(x+8*Number.EPSILON*Math.max(1,x));
+ const elapsed=(count-1)*step,s=elapsed/tau,beta=-Math.expm1(-step/tau);
+ const uptake=p.uptake!==false;
+ const L=uptake?k*Math.sqrt(time):null,Ndepth=uptake?floorStable(Math.max(0,(L-trim)/h)):null;
+ const needed=(uptake?trim:0)+count*h;
+ const tmin=uptake&&needed<=k*Math.sqrt(p.range??Infinity)*(1+8*Number.EPSILON)?Math.min(p.range??Infinity,(needed/k)**2):null;
+ const last=initial+(air-initial)*(-Math.expm1(-s));
+ const tmax=tau*Math.log1p((hi-initial)/(air-hi));
+ const Nthermal=1+floorStable(tmax/step);
+ const drift=slope*(air-initial)*beta,limit=tol*h;
+ const driftOk=drift<=limit+8*Number.EPSILON*Math.max(drift,limit);
+ const driftStart=slope>0?air-limit/(slope*beta):-Infinity;
+ const floorT=count>1?Math.max(lo,driftStart):lo;
+ const Nlimit=driftOk?Nthermal:1;
+ const N=uptake?Math.min(Ndepth,Nlimit):Nlimit;
+ // Use logarithms to test long runs before evaluating exp(s).
+ const durationMax=tau*Math.log1p((hi-lo)/(air-hi));
+ const feasibleThermal=elapsed<=durationMax+8*Number.EPSILON*Math.max(elapsed,durationMax);
+ const ceiling=feasibleThermal?Math.max(lo,hi-(air-hi)*Math.expm1(s)):null;
+ const feasible=feasibleThermal&&floorT<=ceiling+32*Number.EPSILON*Math.max(1,Math.abs(air),Math.abs(lo),Math.abs(hi));
+ const balanced=feasible?Math.max(floorT,Math.min(ceiling,(lo+hi+air*Math.expm1(-s))/(1+Math.exp(-s)))):null;
+ return {L,Ndepth,needed,tmin,last,tmax,Nthermal,elapsed,drift,limit,driftOk,floorT,ceiling,balanced,feasible,feasibleThermal,Nlimit,N};
+}
+(()=>{
+ const inputs=[...document.querySelectorAll('#condition [data-cc]')];
+ const fmt=(v,n=5)=>Number(v.toPrecision(n)).toString().replace('-','−');
+ const num=x=>x.toLocaleString('en-US');
+ let params,results;
+ const set=(id,s)=>$(id).textContent=s;
+ function draw(p,c){
+  const root=$('conditioningPlot'), W=Math.max(250,Math.round(root.clientWidth)), compact=W<440;
+  const H=compact?236:262,left=compact?48:56,right=W-14,top=19,bottom=H-44;
+  root.style.height=H+'px';
+  if(!p.uptake){
+   const tEnd=Math.max(p.step,c.elapsed),temp=t=>p.initial+(p.air-p.initial)*(-Math.expm1(-t/p.tau));
+   const hi=Math.max(p.hi,temp(tEnd)),pad=.1*(hi-p.lo),min=p.lo-pad,max=hi+pad;
+   const x=t=>left+(right-left)*t/tEnd,y=T=>bottom-(bottom-top)*(T-min)/(max-min);
+   const axis='#263b41',muted='#52676e',teal='#006c67',red='#ae3646';
+   const seg=(x1,y1,x2,y2,col,dash='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-dasharray="'+dash+'"/>';
+   const msg=(x,y,str,anchor='middle',angle=0)=>'<text x="'+x+'" y="'+y+'" transform="rotate('+angle+' '+x+' '+y+')" text-anchor="'+anchor+'" font-size="'+(compact?11:12)+'" fill="'+muted+'">'+str+'</text>';
+   let s='<rect x="'+left+'" y="'+y(p.hi)+'" width="'+(right-left)+'" height="'+(y(p.lo)-y(p.hi))+'" fill="#e4f2f3"/>';
+   for(let i=0;i<=4;i++){
+    const t=tEnd*i/4,T=p.lo+(hi-p.lo)*i/4;
+    s+=seg(x(t),bottom,x(t),bottom+4,axis)+msg(x(t),bottom+18,fmt(t,3),i===4?'end':'middle');
+    s+=seg(left-4,y(T),left,y(T),axis)+msg(left-7,y(T)+4,fmt(T,4),'end');
+   }
+   s+=seg(left,top,left,bottom,axis)+seg(left,bottom,right,bottom,axis);
+   s+=seg(left,y(p.hi),right,y(p.hi),red,'7 4')+seg(left,y(p.lo),right,y(p.lo),muted,'2 4');
+   s+=msg((left+right)/2,H-5,'Time after first cut (s)')+msg(12,(bottom+top)/2,'Temperature (°C)','middle',-90);
+   let path='';
+   for(let j=0;j<=350;j++){
+    const t=tEnd*(j/350)**2;
+    path+=(j?'L':'M')+x(t)+' '+y(temp(t));
+   }
+   s+='<path d="'+path+'" stroke="'+teal+'" stroke-width="2.5" fill="none"/>';
+   for(let i=0;i<p.count;i+=Math.max(1,Math.ceil(p.count/80)))s+='<circle cx="'+x(i*p.step)+'" cy="'+y(temp(i*p.step))+'" r="1.8" fill="'+teal+'"/>';
+   root.setAttribute('viewBox','0 0 '+W+' '+H);root.innerHTML=s;
+   root.setAttribute('aria-label','Face temperature for '+p.count+' cuts. The final face temperature is '+fmt(c.last)+' degrees Celsius.');
+   return;
+  }
+  const tEnd=p.range;
+  const visibleCap=Math.min(c.Nlimit,Math.max(0,Math.floor((p.k*Math.sqrt(tEnd)-p.trim)/p.h)));
+  const capDraw=c.Nlimit<=1.5*Math.max(visibleCap,p.count);
+  const yEnd=Math.ceil(1.12*Math.max(visibleCap,p.count,capDraw?c.Nlimit:0));
+  const x=t=>left+(right-left)*t/tEnd,y=n=>bottom-(bottom-top)*n/yEnd;
+  const axis='#263b41', muted='#52676e', teal='#006c67', red='#ae3646';
+  const seg=(x1,y1,x2,y2,col,w=1,ds='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="'+w+'" stroke-dasharray="'+ds+'"/>';
+  const text=(x,y,msg,color=muted,anchor='middle',rotate=0)=>'<text x="'+x+'" y="'+y+'" transform="rotate('+rotate+' '+x+' '+y+')" font-size="'+(compact?11:12)+'" fill="'+color+'" text-anchor="'+anchor+'">'+msg+'</text>';
+  let s='';
+  const ystep=Math.max(1,Math.ceil(yEnd/5));
+  for(let i=0;i<=yEnd;i+=ystep){
+   s+=seg(left,y(i),right,y(i),'#dce5e7')+text(left-7,y(i)+4,fmt(i,3),muted,'end');
+  }
+  const xt=compact?3:6;
+  for(let i=0;i<=xt;i++){
+   const t=tEnd*i/xt;
+   s+=seg(x(t),bottom,x(t),bottom+4,axis)+text(x(t),bottom+17,fmt(t,3),muted,i===xt?'end':'middle');
+  }
+  s+=text((left+right)/2,H-5,'Soak time (min)',axis);
+  s+=text(12,(bottom+top)/2,'Consecutive sections',axis,'middle',-90);
+  s+=seg(left,top,left,bottom,axis)+seg(left,bottom,right,bottom,axis);
+  s+=seg(left,y(p.count),right,y(p.count),'#65777c',1.2,'2 4');
+  if(capDraw)s+=seg(left,y(c.Nlimit),right,y(c.Nlimit),red,1.7,'7 4');
+  let d='M'+left+' '+bottom;
+  if(visibleCap<=600){
+   for(let i=1;i<=visibleCap;i++)d+=' H'+x(((p.trim+i*p.h)/p.k)**2)+' V'+y(i);
+  }else{
+   for(let i=1;i<=600;i++){
+    const t=tEnd*i/600,n=Math.min(c.Nlimit,Math.floor(Math.max(0,p.k*Math.sqrt(t)-p.trim)/p.h));
+    d+=' H'+x(t)+' V'+y(n);
+   }
+  }
+  d+=' H'+right;
+  s+='<path d="'+d+'" stroke="'+teal+'" stroke-width="2.5" fill="none"/>';
+  s+=seg(x(p.time),bottom,x(p.time),y(c.N),axis,1,'3 3');
+  s+='<circle cx="'+x(p.time)+'" cy="'+y(c.N)+'" r="4.9" fill="#101415" stroke="white" stroke-width="1.6"/>';
+  set('cLimitName',capDraw?(c.driftOk?'Thermal limit':'Drift limit'):'');
+  $('cCapKey').hidden=!capDraw;
+  root.setAttribute('viewBox','0 0 '+W+' '+H);root.innerHTML=s;
+  root.setAttribute('aria-label','Estimated usable sections versus soak time, with a target of '+p.count+'. At '+p.time+' minutes the run allows '+c.N+' sections.');
+ }
+ function updateCondition(){
+  if($('condition').hidden)return;
+  const p={uptake:$('cUseDepth').checked};let err='';
+  $('ccDepthFields').hidden=!p.uptake;
+  $('ccDepthCaption').hidden=!p.uptake;
+  $('ccWarmCaption').hidden=p.uptake;
+  set('ccPlotTitle',p.uptake?'Run capacity by soak time':'Temperature during the run');
+  for(const f of inputs){
+   if(f.closest('[hidden]'))continue;
+   const ok=f.validity.valid&&Number.isFinite(f.valueAsNumber);
+   p[f.dataset.cc]=f.valueAsNumber;
+   f.setAttribute('aria-invalid',String(!ok));
+   if(!ok&&!err)err=f.dataset.cc==='count'?'Enter a whole number of sections from 1 to 100,000.':'Check the highlighted field. Its range is '+f.min+' to '+f.max+'.';
+  }
+  if(!err&&p.uptake&&p.time>p.range)err='The soak exceeds the entered calibration range. Choose a measured time.';
+  if(!err&&!(p.air>p.hi&&p.hi>p.lo))err='The warming model requires ambient temperature above the upper limit and a lower limit below it.';
+  if(!err&&(p.initial<p.lo||p.initial>p.hi)){err='Set the first cut temperature inside the measured limits.';$('cc_initial').setAttribute('aria-invalid','true')}
+  $('conditioningResults').hidden=Boolean(err);
+  $('conditioningWarning').hidden=!err;
+  set('conditioningWarning',err);if(err)return;
+  const c=conditioningWindow(p);params=p;results=c;
+  set('cDepth',p.uptake?num(c.Ndepth):'Off');set('cThermal',num(c.Nthermal));set('cAvailable',num(c.N));
+  const good=c.N>=p.count,short=p.uptake&&c.Ndepth<p.count,hot=c.Nthermal<p.count,shift=p.count>1&&!c.driftOk;
+  let message=good?'The requested run fits the entered limits.':('The run falls short by '+num(p.count-c.N)+' '+(p.count-c.N===1?'section.':'sections.'));
+  if(!good){
+   if(hot||shift)message+=' '+(shift?'The normal shift exceeds its allowance after the first cut.':'The face warms past the upper limit before the last cut.')+(p.uptake?' A longer soak alone cannot restore the run.':'');
+   if(short)message+=' The conditioned layer is '+fmt(c.needed-c.L)+' µm too shallow.';
+  }else if(p.uptake&&c.Ndepth>=c.Nlimit)message+=' Further soaking adds no usable sections at these settings.';
+  set('conditioningMessage',message);$('conditioningMessage').classList.toggle('pass',good);
+  set('conditioningTarget','Target of '+num(p.count)+' '+(p.count===1?'section':'sections')+' at '+fmt(p.h)+' µm');
+  set('cSoakResult',!p.uptake?'Thermal and drift check only. The target nominal depth is '+fmt(c.needed)+' µm.':(c.tmin===null?'The target exceeds the calibrated depth range. No time is inferred.':'The depth threshold alone would require '+fmt(c.tmin)+' min under this model.')+' The target needs '+fmt(c.needed)+' µm including trim. The selected example provides '+fmt(c.L)+' µm.');
+  set('cStart','The final cut at '+fmt(c.elapsed)+' s reaches '+fmt(c.last)+' °C. The face stays within the temperature band for '+fmt(c.tmax)+' s.');
+  set('cMargin',c.feasible?'Allowable first temperature is '+fmt(c.floorT)+' to '+fmt(c.ceiling)+' °C. '+(c.balanced===c.floorT&&c.floorT>p.lo?'The drift bound sets the best start at ':'A balanced start is ')+fmt(c.balanced)+' °C.':c.feasibleThermal?'No first temperature satisfies both the drift and final temperature limits. Shorten the run or reduce warming.':'No first temperature permits the full run. Shorten the run, reduce warming or shorten the time between cuts.');
+  $('cDrift').hidden=p.slope===0;
+  set('cDrift',p.count===1?'A single section has no interval between cuts.':'First thermal shift is '+fmt(c.drift)+' µm against a limit of '+fmt(c.limit)+' µm.'+(shift?' At most one cut passes this check.':''));
+  $('cApplyStart').hidden=!c.feasible;
+  set('cApplyStart',c.balanced===c.floorT&&c.floorT>p.lo?'Use drift bound':'Use balanced start');
+  $('cApplyTime').hidden=!p.uptake||c.tmin===null||c.tmin>p.range||!c.feasible;
+  draw(p,c);
+ }
+ for(const f of inputs)f.addEventListener('input',updateCondition);
+ $('cUseDepth').addEventListener('change',updateCondition);
+ $('conditionReset').addEventListener('click',()=>{$('cUseDepth').checked=false;for(const f of inputs)f.value=f.defaultValue;updateCondition()});
+ $('cApplyTime').addEventListener('click',()=>{if(results.tmin!==null&&params.uptake){$('cc_time').value=results.tmin;updateCondition()}});
+ $('cApplyStart').addEventListener('click',()=>{$('cc_initial').value=results.balanced;updateCondition()});
+ $('cCarry').addEventListener('click',()=>{$('tH').value=params.h;$('showThickness').click()});
+ $('cExport').addEventListener('click',()=>{
+  const state={...params,...results};
+  const blob=new Blob([Object.keys(state).join(',')+'\r\n'+Object.values(state).join(',')+'\r\n'],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='block-conditioning.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ });
+ const tabs=['showVibration','showCondition','showThickness','showRates','showSection'];
+ for(const id of tabs)$(id).addEventListener('click',()=>{
+   for(const name of tabs){
+    const b=$(name);b.setAttribute('aria-pressed',String(id===name));$(b.getAttribute('aria-controls')).hidden=id!==name;
+   }
+   if(id==='showCondition')updateCondition();
+ },true);
+ for(const event of ['resize','beforeprint','afterprint'])window.addEventListener(event,updateCondition);
+ updateCondition();
+})();
+</script>
+<script>
+// SI units inside the frequency model. The x and y load paths are distinct.
+// Moving half-space. Integrate the delayed compliance in units of tau_y.
+function movingCompliance(D,chi,omega,rho){
+ if(!(D>=.1&&D<=1000&&chi>=0&&chi<=1000&&omega>=0&&omega<=1000&&rho>=1))return null;
+ if(chi===0||rho===1)return {amplitude:Math.hypot(1,omega/rho)/Math.hypot(1,omega),zero:1};
+ const d2=D*D;
+ function phi(r){
+  const x=r*r;
+  return r===0?0:(x*Math.log1p(d2/x)-d2*Math.log1p(x/d2))/4+D*r*Math.atan(r/D);
+ }
+ const A0=phi(2)/2;
+ function A(y){
+  if(y<=64)return (phi(y+2)-2*phi(y)+phi(y-2))/4;
+  // Avoid subtracting large primitives at long distances. The underlying
+  // triangular average has moments 1, 2/3, 16/15 at orders 0, 2, 4.
+  // Gaussian rule for this measure, with absolute error O(y^-6).
+  const w=Math.sqrt(1.6),g=x=>.5*Math.log1p(d2/(x*x));
+  return (5*(g(y-w)+g(y+w))+14*g(y))/24;
+ }
+ // Twelve-point Gauss–Legendre rule per interval. Split at the logarithmic
+ // curvature changes y = 0, 2 and resolve each oscillation individually.
+ const nodes=[.1252334085114689,.3678314989981802,.5873179542866175,.7699026741943047,.9041172563704749,.9815606342467192];
+ const weights=[.2491470458134028,.2334925365383548,.2031674267230659,.1600783285433462,.1069393259953184,.0471753363865118];
+ const width=Math.min(1,6/omega),stop=32,cuts=[0,stop];
+ for(let r=1/128;r<=1;r*=2){
+  for(const x of [r,2-r,2+r])if(x/chi<stop)cuts.push(x/chi);
+ }
+ for(let r=4;r/chi<stop;r*=2)cuts.push(r/chi);
+ cuts.sort((a,b)=>a-b);
+ let re=0,im=0,dc=0;
+ for(let k=1;k<cuts.length;k++){
+  const a=cuts[k-1],b=cuts[k];
+  if(!(b>a))continue;
+  const n=Math.ceil((b-a)/width),half=(b-a)/(2*n);
+  for(let j=0;j<n;j++){
+   const c=a+(2*j+1)*half;
+   for(let i=0;i<6;i++)for(let sign=-1;sign<=1;sign+=2){
+    const t=c+sign*half*nodes[i],v=half*weights[i]*Math.exp(-t)*A(chi*t)/A0;
+    dc+=v;
+    re+=v*Math.cos(omega*t);
+    im-=v*Math.sin(omega*t);
+   }
+  }
+ }
+ const e=1/rho,b=1-e;
+ return {amplitude:Math.hypot(e+b*re,b*im),zero:e+b*dc};
+}
+// A narrow roundoff band is classified conservatively at the trial yield threshold.
+function belowYield12(z){return z<1-8*Number.EPSILON}
+function motionOk12(m){return m<=1+8*Number.EPSILON}
+function meets12(v){return motionOk12(v.M)&&belowYield12(v.Z)}
+// Directed decimal rounding of a nonnegative bound, retaining the unrounded
+// value for decisions. A displayed strict ceiling always stays inside.
+function directed12(v,n,up){
+ if(!(v>0)||!Number.isFinite(v))return v;
+ const r=+v.toPrecision(n),step=10**(Math.floor(Math.log10(v))+1-n);
+ const x=up?r<v?r+step:r:r>v?r-step:r;
+ const y=+x.toPrecision(n);
+ return up?Math.max(y,v):Math.min(y,v);
+}
+function ceiling12(v){return directed12(v*(1-32*Number.EPSILON),8,false)}
+function displayFrequency12(d,f){
+ // A displayed frequency must give the same two decisions when re-entered.
+ const original=d.evaluate(f);
+ for(let n=6;n<=17;n++){
+  const x=+f.toPrecision(n);
+  if(x<d.left.f||x>d.right.f)continue;
+  const y=d.evaluate(x);
+  if(motionOk12(y.M)===motionOk12(original.M)&&belowYield12(y.Z)===belowYield12(original.Z))return x;
+ }
+ return f;
+}
+function displayInterval12(d){
+ // The solver returns points just inside the limits. Verify the rounded
+ // endpoints explicitly and preserve the exact pair as a fallback.
+ if(!d.possible)return null;
+ for(let n=5;n<=16;n++){
+  const lo=directed12(d.start,n,true),hi=directed12(d.end,n,false);
+  if(lo<hi&&meets12(d.evaluate(lo))&&meets12(d.evaluate(hi)))return [lo,hi];
+ }
+ return [d.start,d.end];
+}
+function statusRatio12(x){
+ for(let n=5;n<=17;n++){
+  const y=+x.toPrecision(n);
+  if(Math.sign(y-1)===Math.sign(x-1))return String(y);
+ }
+ return String(x);
+}
+function lateralAllowance(p,d){
+ return !belowYield12(d.B)?null:Math.PI*p.a*1e-6*p.Y*1000*Math.sqrt(1-d.B*d.B)/(Math.sqrt(3)*Math.atan(p.a/d.b));
+}
+function movingResult(p,d,f,D){
+ const chi=p.U*p.tauy/p.a,omega=2*Math.PI*f*p.tauy/1000;
+ const h=movingCompliance(D,chi,omega,p.rhoy);
+ if(!h)return null;
+ const Qc=lateralAllowance(p,d);
+ const limit=amp=>Qc===null?null:p.K===0?Infinity:2e6*Qc*amp/p.K;
+ return {chi,omega,Qc,Qy:d.Q0/h.amplitude,Z:Math.hypot(d.B,d.R0/h.amplitude),limit:limit(h.amplitude),ceiling:limit(h.zero)};
+}
+function strokeCeiling(p,factor){
+ const d=vibrationDesign({...p,qbar:p.qbar*factor,qn:p.qn*factor,K:p.K*factor,S:0});
+ if(!d.possible)return null;
+ if(p.K===0)return Infinity;
+ const b=d.b*1e-6,a=p.a*1e-6;
+ const Qc=Math.PI*a*p.Y*1000*Math.sqrt(Math.max(0,1-d.B*d.B))/(Math.sqrt(3)*Math.atan(a/b));
+ return 2e6*Qc*d.evaluate(d.start).hy/(p.K*factor);
+}
+function coatResponse(h,t,m,delta,limit){
+ const r=t/h,P=1+4*m*r+6*m*r*r+4*m*r**3+m*m*r**4;
+ const k=6*m*r*(1+r)/P, e=m*r*(4+3*r+m*r**3)/P;
+ return {front:e*delta,back:(e-k)*delta,flat:m*r*delta/(1+m*r),limit:e?limit/e:Infinity};
+}
+function phaseLimit10(deg,L=2){
+ const phi=deg*Math.PI/180, k=(L-1/L)/2;
+ const H=t=>Math.hypot(1,k*t)+k*t;
+ return {lo:L/H(Math.cos(phi)),hi:H(Math.sin(phi)),slope:Math.sin(phi)};
+}
+function slipLimit10(p,d,zeta){
+ if(!belowYield12(d.B))return 0;
+ const t=d.b/p.a;
+ const bound=Math.sqrt((1-d.B*d.B)/(6*(Math.atan(1/t)/t+1/(1+t*t))));
+ return 1000*p.Y*bound/zeta; // product in mm/s, p.Y kPa, zeta kPa s/m
+}
+// Digitized mean forces for FFPE porcine liver (Satoh et al., 2022).
+// The lookup uses the prescribed thickness in µm.
+function ffpeCase12(h){
+ const force={2:0.6026212553495,3:0.7871790299572042,4:0.9155670470756068,5:1.0431526390870172,6:1.1434557774607719};
+ if(!(h in force))throw RangeError('Unknown setting');
+ return {h,F:force[h],ref:force[6],P:(force[h]/h)/(force[6]/6)};
+}
+// Layer kernel for the same slip law, using l = L/a, t = b/a and a separately
+// calibrated upper bound BL for the normal load in this specific layer.
+function slipLayer12(p,d,zeta,l,BL){
+ const t=d.b/p.a;
+ if(!(t>=1-8*Number.EPSILON&&l>=t*(1-8*Number.EPSILON)&&l>=1&&BL>=0&&zeta>0))return null;
+ if(!belowYield12(BL))return 0;
+ const A=Math.PI*Math.min(t/l,1)/2,D=Math.PI/(2*l);
+ const sa=Math.sin(A),ca=Math.cos(A);
+ const term=t>=l?Math.tanh(D):Math.atan(Math.tanh(D)*ca/sa)/(sa*ca);
+ const aCL2=(term+Math.sinh(2*D)/(2*(sa*sa+Math.sinh(D)**2)))/(2*Math.PI*l);
+ return 1000*p.Y*Math.sqrt((1-BL*BL)/(6*aCL2))/(Math.PI*zeta);
+}
+function straightBounds11(P,rho,g){
+ const top=P*g,low=.5*top*(1+1/Math.sqrt(rho));
+ return {low,top,necessary:2/(P*(1+1/Math.sqrt(rho))),sufficient:1/P};
+}
+// Power bounds for a translating bonded layer. base = omega1*zeta*a/G_relaxed.
+// Dropping positive terms of the subtracted sum gives a conservative width factor.
+function powerBound12(D,base,u,ratio,theta){
+ if(![D,base,u,ratio,theta].every(Number.isFinite)||D<1||base<=0||u<=0||u>1||ratio<=0||theta<=0)throw RangeError('Invalid dimensionless input');
+ let width=1;
+ for(let k=1;k<256;k+=2)width-=8*Math.exp(-Math.PI*k/(2*D))/(Math.PI*k)**2;
+ const root=Math.sqrt(u), step=Math.abs(ratio-1);
+ function screen(scale){
+  const slope=D*base*scale,gamma=slope*step;
+  const r=Math.min(1,root*(Math.hypot(1,.5*gamma)+.5*gamma));
+  const reach=belowYield12(1/theta)?Infinity:belowYield12(root/theta)?(theta/root-root/theta)/slope:0;
+  const limit=reach===Infinity?Infinity:(theta/(Math.hypot(1,gamma/2)+gamma/2))**2;
+  // A strict bound at equality is inconclusive, independent of which side
+  // of unity produced the floating point subtraction ratio-1.
+  return {r,reach,limit,passes:belowYield12(r/theta)&&belowYield12(step/reach)};
+ }
+ return {width,basic:screen(1),finite:screen(width)};
+}
+function vibrationDesign(p){
+ const b=p.h*p.alpha*1e-6,a=p.a*1e-6,h=p.h*1e-6,Y=p.Y*1000;
+ const Q0=p.K*p.S/2000,B=Math.sqrt(3)*p.qn*b/(Math.PI*Y*(a*a+b*b));
+ const R0=Math.sqrt(3)*Q0*Math.atan(a/b)/(Math.PI*a*Y);
+ const base=p.C*p.qbar/(p.E*1000*p.eps*h);
+ const lo=p.fmin,hi=p.fmax;
+ if(b<a*(1-8*Number.EPSILON))throw Error('This model requires b = αh ≥ a. The two contact stresses can peak at different positions for b < a.');
+ if(!(hi>lo&&lo>0))throw Error('Choose a positive minimum frequency below the maximum frequency.');
+ const H=(w,rho)=>Math.hypot(1,w/rho)/Math.hypot(1,w);
+ const evaluate=f=>{
+  const w=2*Math.PI*f/1000;
+  const hx=H(w*p.j*p.taux,p.rhox),hy=H(w*p.tauy,p.rhoy);
+  const Qy=Q0/hy,M=base*(1+p.beta*hx),Z=Math.hypot(B,R0/hy);
+  return {f,M,Z,hx,hy,Qy,peak:Math.max(M,Z)};
+ };
+ const left=evaluate(lo),right=evaluate(hi);
+ // Locate the first true value of a monotone predicate. Keep the pair
+ // around each zero to obtain bounds from inside the passing range.
+ function bracket(pred){
+  let lower=lo,upper=hi;
+  for(let j=0;j<96;j++){
+   const mid=(lower+upper)/2;
+   if(mid===lower||mid===upper)break;
+   if(pred(evaluate(mid)))upper=mid;else lower=mid;
+  }
+  return [lower,upper];
+ }
+ const crossed=left.M>left.Z&&right.M<right.Z;
+ let best=left.M<=left.Z?left:right;
+ if(crossed){
+  const [l,r]=bracket(v=>v.M<=v.Z),one=evaluate(l),two=evaluate(r);
+  best=one.peak<two.peak?one:two;
+ }
+ const flat=left.peak===best.peak&&right.peak===best.peak;
+ if(flat)best=left;
+ const first=motionOk12(left.M)?lo:motionOk12(right.M)?bracket(v=>motionOk12(v.M))[1]:null;
+ const possible=first!==null&&belowYield12(evaluate(first).Z);
+ let start=null,end=null;
+ if(possible){
+  start=first;
+  end=belowYield12(right.Z)?hi:bracket(v=>!belowYield12(v.Z))[0];
+  if(!meets12(best))best=evaluate(start);
+ }
+ const time=p.ell&&p.U?p.ell/1000/p.U:null;
+ const settling=time?time*1000/p.taux:null;
+ return {b:b*1e6,B,R0,Q0,left,right,evaluate,best,possible,start,end,crossed,flat,time,settling};
+}
+(()=>{
+ const fields=[...document.querySelectorAll('#vibration [data-vb]')],plot=$('vbPlot');
+ const fmt=(v,n=4)=>Number(v.toPrecision(n)).toString().replace('e+','e').replace('-','−');
+ const set=(key,msg)=>$('vb'+key).textContent=msg;
+ let p,d,inspected,mode='best',fromPixel;
+ const powerInputs=[...document.querySelectorAll('[data-power]')];
+ function updatePower(){
+  const a={};
+  let valid=true;
+  for(const el of powerInputs){
+   const ok=el.validity.valid&&Number.isFinite(el.valueAsNumber);
+   el.setAttribute('aria-invalid',String(!ok));
+   if(!ok)valid=false;
+   a[el.dataset.power]=el.valueAsNumber;
+  }
+  if(!valid){
+   $('vpVerdict').textContent='Enter the highlighted value in range. Normalized power must lie in (0, 1].';
+   $('vpInverse').textContent='';
+   return;
+  }
+  const {basic,finite}=powerBound12(a.D,a.base,a.u,a.ratio,a.theta);
+  const statement=basic.passes?'Both bounds exclude trial yield.':finite.passes?'Only the width correction excludes trial yield.':'The bounds leave trial yield unresolved.';
+  const need=Number.isFinite(finite.limit)?' For the corrected bound, a normalized power upper estimate below '+ceiling12(finite.limit)+' suffices.':'';
+  $('vpVerdict').textContent='At the requested ratio, the basic bound gives r₂ = '+fmt(basic.r,5)+' and the width correction gives '+fmt(finite.r,5)+'. '+statement+need;
+  // Round inverse limits downward. Test strict inequalities using unrounded values.
+  const inner=v=>directed12(v*(1-32*Number.EPSILON),5,false);
+  $('vpInverse').textContent=finite.reach===Infinity?'The layer threshold alone covers every frequency in the model at this fixed Sf.':finite.reach===0?'No frequency change is certified at this fixed Sf.':'At fixed Sf, |f₂/f₁ − 1| below '+inner(basic.reach)+' suffices. The width correction extends this to '+inner(finite.reach)+'.';
+ }
+ for(const el of powerInputs)el.addEventListener('input',updatePower);
+ function resetPower(){for(const el of powerInputs)el.value=el.defaultValue;updatePower()}
+ $('vpReset').addEventListener('click',resetPower);
+ $('vbReset').addEventListener('click',resetPower);
+ updatePower();
+ function limits10(){
+  if(!d||!inspected)return;
+  const f=inspected.f,phi=$('vbPhi'),zeta=$('vbZeta');
+  for(const a of [phi,zeta])a.setAttribute('aria-invalid',String(!a.validity.valid));
+  if(!phi.validity.valid)set('FromPhi','Enter an angle from 0° to 90°.');
+  else{
+   const r=phaseLimit10(phi.valueAsNumber);
+   const str=[1,2].map(n=>fmt(r.lo/n,4)+' to '+fmt(r.hi/n,4));
+   set('FromPhi','At '+2*f+' Hz, the lateral force divided by its value at '+f+' Hz is '+str[0]+' at fixed stroke and '+str[1]+' at fixed lateral speed. For a small increase in frequency, force decreases if −d ln S / d ln f exceeds '+fmt(r.slope,4)+'.');
+  }
+  const layer=$('vbLayer'),bl=$('vbBL');
+  const report=(name,sf)=>{
+   const selected=f*p.S;
+   const verdict=selected<sf*(1-8*Number.EPSILON)?'The entered product satisfies this sufficient condition.':'The entered product does not establish exclusion of yield.';
+   return name+' requires Sf below '+ceiling12(sf)+' mm/s to certify exclusion using this bound. At '+f+' Hz this corresponds to a full stroke below '+ceiling12(1000*sf/f)+' µm.'+(p.S>0?' At the entered stroke the frequency limit is '+ceiling12(sf/p.S)+' Hz.':'')+' The entered product is '+fmt(selected,5)+' mm/s. '+verdict;
+  };
+  if(!zeta.validity.valid){
+   set('FromSlip','Enter a positive slip resistance within the input range.');
+   set('FromLayer','A positive slip resistance is required.');
+   return;
+  }
+  if(!belowYield12(d.B))set('FromSlip','In a half-space the normal load alone reaches or exceeds yield at the selected depth.');
+  else set('FromSlip',report('The half-space estimate',slipLimit10(p,d,zeta.valueAsNumber)));
+  const sfL=slipLayer12(p,d,zeta.valueAsNumber,layer.valueAsNumber,bl.valueAsNumber);
+  const layerOk=layer.validity.valid&&layer.valueAsNumber>=d.b/p.a*(1-8*Number.EPSILON);
+  layer.setAttribute('aria-invalid',String(!layerOk));
+  bl.setAttribute('aria-invalid',String(!bl.validity.valid&&bl.value!==''));
+  set('FromLayer',!layerOk?'Choose L/a at least as large as b/a = '+fmt(d.b/p.a,5)+'.':!bl.validity.valid||sfL===null?'Enter the normal-load bound for this layer to evaluate the criterion.':!sfL?'The normal-load bound leaves no certified margin for lateral stress.':report('The layer estimate',sfL));
+ }
+ for(const id of ['vbPhi','vbZeta','vbLayer','vbBL'])$(id).addEventListener('input',limits10);
+ function compare(){
+  limits10();
+  const f=inspected.f,qc=lateralAllowance(p,d),at2=d.evaluate(2*f).Qy;
+  $('vbCompare').hidden=false;
+  $('vbRatioHead').innerHTML=qc>0?'Q<sub>y</sub> / Q<sub>c</sub>':'Q<sub>y</sub> (N/m)';
+  [inspected.Qy,at2,at2/2].forEach((q,i)=>{
+   set('Freq'+i,String(i===0?f:2*f));
+   set('Stroke'+i,String(p.S*(i===2?500:1000)));
+   set('Load'+i,statusRatio12(qc>0?q/qc:q));
+   $('vbLoad'+i).dataset.met=String(qc!==null&&belowYield12(q/qc));
+  });
+  const basis=qc>0?'A ratio of 1 marks the shear threshold (about '+ceiling12(qc)+' N/m).':qc===null?'Normal pressure alone reaches or exceeds the limit.':'No additional shear is allowed.';
+  const outside=2*f>p.fmax?' The doubled frequency exceeds the machine range and is a theoretical extrapolation.':'';
+  set('Protocol',basis+' Halving the stroke preserves the mean lateral speed 2Sf ('+fmt(2*p.S*f,5)+' mm/s).'+outside);
+ }
+ function renew(){
+  if(!d||!inspected)return;
+  const gauge=$('vbGauge'),D=gauge.valueAsNumber,f=inspected.f;
+  const ok=gauge.validity.valid;
+  gauge.setAttribute('aria-invalid',String(!ok));
+  $('vbRenewOutput').hidden=true;
+  if(!ok)return set('RenewInfo','Enter a gauge depth ratio from 0.1 to 1000.');
+  if(!p.U)return set('RenewInfo','Enter the feed and loading distance to compare the moving contact with the reference.');
+  if($('vbInspect').getAttribute('aria-invalid')==='true')return set('RenewInfo','Choose an inspection frequency within the machine range.');
+  const r=movingResult(p,d,f,D);
+  if(!r)return set('RenewInfo','Outside the numerical range of the moving-contact calculation. Both Uτᵧ/a and 2πfτᵧ must be at most 1000.');
+  $('vbRenewOutput').hidden=false;
+  set('RenewInfo',f+' Hz, feed '+fmt(p.U)+' mm/s, gauge depth '+fmt(D*p.a)+' µm. During one lateral retardation time the blade advances '+fmt(r.chi)+' contact half-widths.');
+  set('FixedQ',fmt(inspected.Qy,5)+' N/m');
+  set('RenewQ',fmt(r.Qy,5)+' N/m');
+  set('AllowQ',r.Qc===null?'None':fmt(r.Qc,5)+' N/m');
+  const pass=belowYield12(r.Z);
+  $('vbRenewQ').dataset.met=String(pass);
+  set('RenewVerdict','Trial stress '+fmt(r.Z*p.Y,5)+' kPa (Z = '+statusRatio12(r.Z)+'). '+(r.Qc===null?'Normal pressure alone reaches or exceeds the limit.':p.K===0?'Zero lateral transfer imposes no stroke limit.':(pass?'Below':'At or above')+' the yield threshold. The full stroke limit at this frequency rounds down to '+ceiling12(r.limit)+' µm.'));
+  const doubled=movingResult(p,d,2*f,D);
+  if(!doubled||!(r.Qy>0))set('RenewPair',!doubled?'The doubled frequency lies outside the numerical range.':'A force ratio requires nonzero shear transfer.');
+  else{
+   const R=doubled.Qy/(2*r.Qy);
+   set('RenewPair','At '+2*f+' Hz the moving contact gives a force ratio of '+fmt(2*R,5)+' at the original stroke and '+fmt(R,5)+' at half stroke (same mean lateral speed). '+(R>1?'The moving contact reverses the force reduction predicted for the reference contact. ':'')+(2*f>p.fmax?'The doubled frequency is outside the machine range.':''));
+  }
+  set('RenewCeiling',r.Qc===null?'No frequency can meet the stress limit.':p.K===0?'Check the actual transfer during cutting.':'At this feed the upper ceiling on stroke rounds down to '+ceiling12(r.ceiling)+' µm. '+(p.S*1000>r.ceiling?'The entered stroke exceeds this ceiling.':'Smaller strokes still require a check at the selected frequency.'));
+ }
+ $('vbGauge').addEventListener('input',renew);
+ const logX=()=>p.fmax/p.fmin>100;
+ const position=f=>logX()?Math.log(f/p.fmin)/Math.log(p.fmax/p.fmin):(f-p.fmin)/(p.fmax-p.fmin);
+ const freq=t=>t<=0?p.fmin:t>=1?p.fmax:logX()?p.fmin*Math.pow(p.fmax/p.fmin,t):p.fmin+(p.fmax-p.fmin)*t;
+ function draw(){
+  const W=Math.max(250,Math.round(plot.clientWidth)),small=W<460,H=small?252:292;
+  const L=small?52:62,T=16,R=W-(small?18:21),D=H-46;
+  const axis='#263b41',muted='#52676e',teal='#006c67',red='#ae3646',ink='#101415';
+  const line=(x1,y1,x2,y2,c,w=1,ds='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+ds+'"/>';
+  const text=(x,y,msg,c=muted,anchor='middle',rotate=0)=>'<text x="'+x+'" y="'+y+'" transform="rotate('+rotate+' '+x+' '+y+')" font-size="'+(small?11:12)+'" fill="'+c+'" text-anchor="'+anchor+'">'+msg+'</text>';
+  const dot=(x,y,c,r=4,fill=c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="'+c+'" stroke-width="1.8" fill="'+fill+'"/>';
+  const step=v=>{
+   const base=10**Math.floor(Math.log10(v));
+   return base*[1,2,2.5,5,10].find(k=>k*base>=v);
+  };
+  const low=Math.min(d.left.Z,d.right.M,1),high=Math.max(d.right.Z,d.left.M,1);
+  const delta=Math.max(.08,high-low),space=step(delta/5);
+  const bottom=Math.max(0,Math.floor((low-.06*delta)/space)*space);
+  const top=Math.ceil((high+.06*delta)/space)*space;
+  const x=f=>L+(R-L)*position(f),y=v=>D-(D-T)*(v-bottom)/(top-bottom);
+  fromPixel=px=>freq((px-L)/(R-L));
+  let svg='';
+  if(d.possible)svg+='<rect x="'+x(d.start)+'" y="'+T+'" width="'+Math.max(.75,x(d.end)-x(d.start))+'" height="'+(D-T)+'" fill="#cde9eb"/>';
+  for(let i=0;i<=Math.round((top-bottom)/space);i++){
+   const v=bottom+space*i;
+   svg+=line(L,y(v),R,y(v),'#d8e3e6')+text(L-7,y(v)+4,fmt(v,3),muted,'end');
+  }
+  svg+=line(L,T,L,D,axis)+line(L,D,R,D,axis)+line(L,y(1),R,y(1),axis,1.4,'5 4');
+  const xstep=step((p.fmax-p.fmin)/(small?3:6));
+  let ticks=[];
+  if(logX()){
+   const skip=Math.ceil(Math.log10(p.fmax/p.fmin)/(small?3:6));
+   for(let i=Math.ceil(Math.log10(p.fmin));i<=Math.log10(p.fmax)+1e-9;i+=skip)ticks.push(10**i);
+  }else{
+   const first=Math.ceil(p.fmin/xstep)*xstep;
+   for(let i=0;i<10&&first+i*xstep<=p.fmax*(1+1e-14);i++)ticks.push(first+i*xstep);
+  }
+  for(const v of ticks)svg+=line(x(v),D,x(v),D+4,axis)+text(x(v),D+18,fmt(v,5),muted,R-x(v)<14?'end':'middle');
+  svg+=text((L+R)/2,H-5,'Blade frequency (Hz)'+(logX()?' · log scale':''),axis);
+  svg+=text(12,(T+D)/2,'Fraction of limit',axis,'middle',-90);
+  const pts=Array.from({length:501},(_,i)=>d.evaluate(freq(i/500)));
+  for(const [k,c] of [['M',teal],['Z',red]]){
+   const path=pts.map((v,i)=>(i?'L':'M')+x(v.f).toFixed(2)+' '+y(v[k]).toFixed(2)).join(' ');
+   svg+='<path stroke="'+c+'" stroke-width="2.6" fill="none" d="'+path+'"/>';
+  }
+  svg+=line(x(d.best.f),D,x(d.best.f),y(d.best.peak),muted,1.2,'2 3')+dot(x(d.best.f),y(d.best.peak),'#fff',5.4,ink);
+  if(mode==='inspect'&&Math.abs(x(inspected.f)-x(d.best.f))>1){
+   const ix=x(inspected.f);
+   svg+=line(ix,T,ix,D,muted,1.1,'3 3')+dot(ix,y(inspected.M),teal,4,'#fff')+dot(ix,y(inspected.Z),red,4,'#fff');
+  }
+  plot.style.height=H+'px';plot.setAttribute('viewBox','0 0 '+W+' '+H);plot.innerHTML=svg;
+  plot.setAttribute('aria-label','Forward motion and trial stress as fractions of their limits versus frequency. '+$('vbStatus').textContent);
+ }
+ function inspect(f,choice='inspect',write=true){
+  mode=choice;
+  if(write)f=displayFrequency12(d,f);
+  inspected=d.evaluate(f);
+  const bar=$('vbSlider'),input=$('vbInspect');
+  if(write)input.value=f;
+  input.setAttribute('aria-invalid','false');
+  bar.value=Math.round(position(f)*10000);
+  bar.style.setProperty('--pos',(position(f)*100)+'%');
+  bar.setAttribute('aria-valuetext',f+' Hz');
+  const {M,Z,Qy,peak}=inspected;
+  const good=meets12(inspected);
+  $('vbReading').dataset.met=String(good);
+  const state=good?'Both limits met':!motionOk12(M)&&!belowYield12(Z)?'Motion too large and yield threshold reached':!motionOk12(M)?'Motion limit exceeded':'Yield threshold reached or exceeded';
+  $('vbReading').innerHTML='Reference at '+f+' Hz. <strong>'+state+'</strong>. Forward motion is '+fmt(M*p.eps*p.h)+' µm (M = '+statusRatio12(M)+'). Trial stress is '+fmt(Z*p.Y)+' kPa (Z = '+statusRatio12(Z)+').';
+  const cycles=f*d.time;
+  $('vbTime').hidden=!d.time;
+  if(d.time){
+   const concerns=cycles<1||d.settling<1;
+   $('vbTime').dataset.met=String(!concerns);
+   set('Time',fmt(d.time)+' s under load gives '+fmt(cycles)+' cycles and '+fmt(d.settling)+' forward retardation times. A point spends '+fmt(2*p.a*f/(1000*p.U))+' cycles inside the narrower strip of width 2a. '+(concerns?'The steady response is unlikely to develop.':'Use only if many cycles occur and the displacement has settled.'));
+  }
+  set('Loads','At b = '+fmt(d.b)+' µm the normal load alone gives B = '+fmt(d.B)+'. The lateral line load amplitude is '+fmt(d.Q0)+' N/m at low frequency and '+fmt(Qy)+' N/m at this setting.');
+  compare();renew();draw();
+ }
+ function refresh(){
+  if($('vibration').hidden)return;
+  p={};let error='';
+  for(const el of fields){
+   const key=el.dataset.vb;
+   p[key]=el.value===''?null:Number(el.value);
+   const ok=el.validity.valid&&(p[key]===null||Number.isFinite(p[key]));
+   el.setAttribute('aria-invalid',String(!ok));
+   if(!ok&&!error)error='Enter a value from '+el.min+' to '+el.max+' for the highlighted field.';
+  }
+  if(!error&&((p.ell===null)!==(p.U===null)))error='Enter both the feed and loading distance, or clear both to omit the time check.';
+  if(!error)try{d=vibrationDesign(p)}catch(e){error=e.message}
+  $('vbResult').hidden=Boolean(error);
+  $('vbWarn').hidden=!error;set('Warn',error);
+  if(error){d=null;return}
+  const {best,possible,start,end,flat,crossed}=d;
+  const shown=d.evaluate(displayFrequency12(d,best.f));
+  $('vbBest').innerHTML=shown.f+'<span class="unit"> Hz</span>';
+  set('M',statusRatio12(shown.M));set('Z',statusRatio12(shown.Z));
+  for(const [id,str] of [['vbBest',String(shown.f)],['vbM',statusRatio12(shown.M)],['vbZ',statusRatio12(shown.Z)]])$(id).dataset.long=String(str.length>7);
+  $('vbM').dataset.met=String(motionOk12(shown.M));$('vbZ').dataset.met=String(belowYield12(shown.Z));
+  const range=displayInterval12(d);
+  const windowText=!possible?'No frequency meets both limits.':start===end?'Both limits are met only near '+start+' Hz.':'Both limits are met from '+range[0]+' to '+range[1]+' Hz (rounded inward).';
+  const increment=$('vbIncrement'),warning=$('vbResolution');
+  const narrow=possible&&increment.value!==''&&end-start<increment.valueAsNumber;
+  increment.setAttribute('aria-invalid',String(!increment.validity.valid));
+  warning.hidden=increment.validity.valid&&!narrow;
+  warning.textContent=!increment.validity.valid?'Enter a positive machine increment in Hz or leave this field blank.':narrow?'The continuous interval is narrower than one machine increment. A reachable setting may not exist. Check the actual frequency in the inspection field.':'';
+  const why=flat?'All frequencies give the same limiting ratio.':crossed?'The curves cross at the best setting.':best===d.left?'The low end minimizes the limiting ratio.':'The high end minimizes the limiting ratio.';
+  const reason=possible||flat?'':!belowYield12(d.B)?' The normal pressure alone reaches or exceeds yield at this depth.':!belowYield12(d.left.Z)?' Even at the lowest frequency the trial stress reaches yield.':!motionOk12(d.right.M)?' Even at the highest frequency the forward motion exceeds its limit.':' The acceptable ranges do not overlap.';
+  $('vbStatus').innerHTML='<strong>'+windowText+'</strong> '+why+reason+' The reference assumes unchanged transfer and continued cutting. The motion criterion is M ≤ 1. Excluding yield requires Z &lt; 1.';
+  $('vbStatus').dataset.met=String(possible);
+  const ceiling=factor=>{
+    const x=strokeCeiling(p,factor);
+    return x===null?'no feasible stroke':x===Infinity?'no shear constraint':ceiling12(x)+' µm';
+  };
+  set('StrokeMargin','Full stroke limit at fixed loads, optimized over frequency, is '+ceiling(1)+'. With 5% higher forward load, normal load and lateral stiffness it becomes '+ceiling(1.05)+'. Finite limits round down. The stroke must remain strictly below the threshold and sustain separation.');
+  set('Detail','The reference optimum minimizes the larger of M and Z at fixed stroke. At constant mean lateral speed 2Sf, the stroke falls as frequency rises. The trial stress alone cannot establish permanent damage.');
+  $('vbInspect').min=p.fmin;$('vbInspect').max=p.fmax;
+  // Keep an explicitly inspected frequency fixed while varying the feed.
+  if(mode==='inspect'&&inspected&&inspected.f>=p.fmin&&inspected.f<=p.fmax)inspect(inspected.f);
+  else inspect(best.f,'best');
+ }
+ $('vbInspect').addEventListener('input',e=>{
+  const el=e.target;
+  if(el.validity.valid)inspect(el.valueAsNumber,'inspect',false);
+  else{
+   el.setAttribute('aria-invalid','true');
+   set('Reading','Enter a frequency between '+p.fmin+' and '+p.fmax+' Hz.');
+   set('Loads','');$('vbTime').hidden=true;
+   $('vbCompare').hidden=true;
+   mode='best';renew();draw();
+  }
+ });
+ $('vbSlider').addEventListener('input',e=>inspect(freq(e.target.valueAsNumber/10000)));
+ plot.addEventListener('click',e=>inspect(fromPixel(e.clientX-plot.getBoundingClientRect().left)));
+ $('vbReturn').addEventListener('click',()=>inspect(d.best.f,'best'));
+ $('vbReset').addEventListener('click',()=>{
+  mode='best';
+  for(const id of ['vbGauge','vbPhi','vbZeta','vbLayer','vbBL','vbIncrement'])$(id).value=$(id).defaultValue;
+  for(const f of fields)f.value=f.tagName==='SELECT'?f.options[0].value:f.defaultValue;
+  refresh();
+ });
+ $('vbIncrement').addEventListener('input',refresh);
+ for(const f of fields)f.addEventListener('input',refresh);
+ $('vbCSV').addEventListener('click',()=>{
+  const inputs='h_um,a_um,epsilon,alpha,fmin_Hz,fmax_Hz,C,E_rel_kPa,qbar_N_m,beta,j,tau_x_ms,rho_x,qn_N_m,Y_kPa,S_mm,K0_Pa,tau_y_ms,rho_y,U_mm_s,ell_um';
+  const data=[inputs+',b_um,B,Q0_N_m,R0,minimum_Hz,maximum_Hz,best_Hz,f_Hz,Hx,Hy,Qy_N_m,M,Z,max_ratio,motion_um,trial_kPa,cycles,settling_ratio,meets_limits'];
+  const fixed=[...Object.values(p),d.b,d.B,d.Q0,d.R0,d.start,d.end,d.best.f];
+  const sample=new Set(Array.from({length:251},(_,i)=>freq(i/250)));
+  for(const f of [d.start,d.end,d.best.f,inspected.f])if(f!==null)sample.add(f);
+  for(const f of [...sample].sort((a,b)=>a-b)){
+   const v=d.evaluate(f);
+   data.push([...fixed,f,v.hx,v.hy,v.Qy,v.M,v.Z,v.peak,v.M*p.eps*p.h,v.Z*p.Y,d.time?f*d.time:null,d.settling,+meets12(v)].join(','));
+  }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([data.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
+  a.download='blade-frequency.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ });
+ $('showVibration').addEventListener('click',()=>{if(!d||!$('vbWarn').hidden)refresh();else draw()});
+ for(const e of ['resize','beforeprint','afterprint'])window.addEventListener(e,()=>{if(!$('vibration').hidden&&d)draw()});
+ refresh();
+})();
+</script>
+<script>
+(()=>{
+ const list=['vb_h','coatT','coatM','coatD','coatF'].map(id=>document.getElementById(id));
+ function update(){
+  const put=(id,s)=>document.getElementById('coat'+id).textContent=s;
+  if(list.some(x=>!x.validity.valid||!x.value)){
+   put('Free','Check the section thickness and coating inputs.');put('Flat','');put('Limit','');return;
+  }
+  const [h,t,m,d,L]=list.map(x=>+x.value),q=coatResponse(h,t,m,d,L);
+  const fmt=x=>(x>0?'+':'')+Number(x.toPrecision(3)).toString().replace('-','−')+'%';
+  put('Free','For a '+h+' µm free section, the bonded face changes by '+fmt(q.front)+' and the opposite face by '+fmt(q.back)+'.');
+  put('Flat','Held flat but free to extend, both faces change by '+fmt(q.flat)+'.');
+  put('Limit',(t===0?'No layer is present.':(Math.abs(q.front)<=L?'Within':'Outside')+' the free strip limit. The limiting mismatch magnitude is '+Number(q.limit.toPrecision(3))+'%.')+((Math.abs(d)>5||q.limit>5)&&t>0?' Check the small-strain assumption before using a large mismatch.':''));
+ }
+ for(const f of list)f.addEventListener('input',update);
+ document.getElementById('coatReset').addEventListener('click',()=>{for(const f of list.slice(1))f.value=f.defaultValue;update()});
+ document.getElementById('vbReset').addEventListener('click',update);
+ update();
+})();
+</script>
+<script>
+
+// Keep links to individual calculators stable across reloads and local copies.
+(()=>{
+ const routes={speed:'showRates',thickness:'showThickness',vibration:'showVibration',conditioning:'showCondition',recovery:'showSection'};
+ const anchors={power:'vpTitle',coating:'coatCalc8'};
+ const byId=id=>document.getElementById(id);
+ let routing=false;
+ function openRoute(){
+   const name=location.hash.slice(1),anchor=Object.hasOwn(anchors,name)?byId(anchors[name]):null;
+   routing=true;
+   byId(anchor?routes.vibration:Object.hasOwn(routes,name)?routes[name]:routes.speed).click();
+   routing=false;
+   if(anchor){
+     if(anchor.tagName==='DETAILS')anchor.open=true;
+     requestAnimationFrame(()=>anchor.scrollIntoView({block:'start'}));
+   }else window.scrollTo(0,0);
+ }
+ function jumpButton(label,target){
+   const b=document.createElement('button');
+   b.type='button';b.className='labjump';b.textContent=label;
+   b.addEventListener('click',()=>{
+     if(target.hidden) return;
+     target.tabIndex=-1;
+     target.focus({preventScroll:true});
+     target.scrollIntoView({block:'start'});
+   });
+   return b;
+ }
+ for(const [name,id] of Object.entries(routes)){
+   const button=byId(id),panel=byId(button.getAttribute('aria-controls'));
+   const inputs=panel.querySelector('.workspace aside'),results=panel.querySelector('.workspace .visual');
+   if(inputs&&results){
+      panel.querySelector('header').append(jumpButton('Edit inputs ↓',inputs));
+      inputs.append(jumpButton('View results ↑',results));
+   }
+   button.addEventListener('click',()=>{
+     if(routing)return;
+     if(location.hash!=='#'+name){
+       try{history.replaceState(null,'','#'+name)}catch{location.hash=name}
+     }
+     window.scrollTo(0,0);
+   });
+ }
+ addEventListener('hashchange',openRoute);
+ openRoute();
+})();
+</script>
+</body>
+</html>

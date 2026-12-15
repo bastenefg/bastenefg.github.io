@@ -1,7 +1,132 @@
 <!doctype html>
-<html>
-  <head><meta charset="utf-8"><title>Bastien Aymon</title></head>
-  <body>
-    <h1>It works 🎉</h1>
-  </body>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fafaf7">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Explore the mechanics of microtomy. Compare orientation, speed, embedding media and vibratome settings against the distances you need to preserve.">
+<meta property="og:title" content="Sectioning Lab | Mechanics of tissue sectioning">
+<meta property="og:description" content="Interactive models and a section planner for quantitative histology, by Bastien F. G. Aymon.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://bastenefg.github.io/sectioning/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sectioning Lab. Illustration showing a tissue section curling over a microtome blade.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://bastenefg.github.io/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Sectioning Lab · Mechanics of tissue sectioning</title>
+<link rel="icon" type="image/svg+xml" href="sectioning/mark.svg">
+<link rel="stylesheet" href="sectioning/home.css">
+<script defer src="sectioning/math.js"></script>
+<script defer src="sectioning/pass.js"></script>
+<script defer src="sectioning/explore.js"></script>
+</head>
+<body>
+<a href="#explore" class="skip">Skip to equations</a>
+<header id="top"><div class="wrap head">
+  <a href="#top" class="brand"><img src="sectioning/mark.svg" alt="" width="38" height="38">Sectioning Lab</a>
+  <nav aria-label="Main"><a href="#explore">Equations</a><a href="#tools">Tools</a><a href="#sources">Sources</a><a href="sq-histology/">Histology atlas <span class="ne">↗</span></a></nav>
+  <a class="cta" href="sectioning/index.html">Open planner <span>↗</span></a>
+</div></header>
+<main>
+  <section class="hero wrap" aria-labelledby="heading">
+    <div class="intro">
+      <p class="eyebrow"><i></i> Quantitative histology</p>
+      <h1 id="heading">Mechanics of<br>tissue <em>sectioning</em></h1>
+      <p class="lead">Each pass of the blade releases one section and deforms the next. We relate this deformation to the accuracy of distances measured on a slide.</p>
+      <div class="hero-actions"><a class="cta" href="#explore">Explore the equations <span>↓</span></a><a class="text-link" href="#tools">All tools <span>→</span></a></div>
+      <p class="credit"><strong>Bastien F. G. Aymon</strong><span>MIT Mechanical Engineering</span></p>
+    </div>
+    <figure class="cut">
+      <div class="drawing"><canvas width="1300" height="860" id="scene" role="img" aria-label="Oblique view of an embedded tissue block. As a wedge moves to the left, a thin section bends over its upper face. The tissue just beneath the blade will become the next section."></canvas></div>
+      <figcaption>
+        <button id="play" class="circle" aria-label="Play cutting pass" title="Play cutting pass"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M6 3v18l15-9z"/></svg></button>
+        <label for="pass">Cutting pass</label>
+        <input id="pass" type="range" min="0" max="1000" value="600" aria-label="Blade position during an illustrative cutting pass">
+        <button class="replay" id="restart" type="button" aria-label="Replay from start" title="Replay from start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+      </figcaption>
+    </figure>
+  </section>
+  <section class="findings" aria-label="Three model predictions">
+    <div class="wrap">
+      <a href="#explore?model=orientation&amp;sample=0&amp;angle=45">
+        <span>Block orientation <b>↘</b></span><strong>35°–55°</strong>
+        <p>Predicted range for keeping two perpendicular 20&nbsp;µm distances within 1&nbsp;µm in 5&nbsp;µm rat testis sections.</p>
+      </a>
+      <a href="#explore?model=stiffness&amp;E=0.4&amp;load=2">
+        <span>Embedding medium <b>↘</b></span><strong>2× modulus</strong>
+        <p>Doubling the modulus halves the spacing error bound but raises peak pressure by 41% at fixed loads.</p>
+      </a>
+      <a href="#explore?model=vibration&amp;freq=85&amp;stroke=1">
+        <span>Vibratome settings <b>↘</b></span><strong>42% faster</strong>
+        <p>At fixed advance per cycle and lateral speed, raising the frequency from 60 to 85&nbsp;Hz cuts lateral work per area by at least 29% in the model.</p>
+      </a>
+    </div>
+  </section>
+  <section id="explore" class="explorer">
+    <div class="wrap">
+      <div class="section-head"><h2>From the block to the slide</h2><div class="actions">
+        <button id="reset" class="linkbtn"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>Reset</button>
+        <button class="outlined" id="copy"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M7.5 10l-3 3a4.6 4.6 0 0 0 6.5 6.5l3-3M16.5 14l3-3A4.6 4.6 0 0 0 13 4.5l-3 3"/></svg>Copy link</button></div>
+      </div>
+      <div id="notice" role="status"></div>
+      <div class="topics" role="tablist" aria-label="Choose an example"></div>
+      <article id="example" role="tabpanel">
+        <div class="explain">
+          <div class="kicker" id="label"></div>
+          <h3 id="claim"></h3>
+          <p id="why"></p>
+          <div id="eq"></div>
+          <p id="definitions"></p>
+          <details id="details"><summary>Model and assumptions</summary><div id="limits"></div></details>
+          <a id="continue" class="text-link" href="sectioning/index.html"></a>
+        </div>
+        <div class="simulation">
+          <div id="settings"></div>
+          <div id="chart"></div>
+          <div id="answers" aria-live="polite" aria-atomic="true"></div>
+        </div>
+      </article>
+      <noscript>Enable JavaScript for interactive calculations. The <a href="#sources">experimental sources</a> are listed below.</noscript>
+    </div>
+  </section>
+  <section id="tools" class="wrap tools">
+    <div class="section-head"><h2>Work with your data</h2><a class="text-link download" href="sectioning/Sectioning-Lab.zip" download>Offline tools <span>↓</span></a></div>
+    <p>Calculations run in your browser. You can export results as a CSV or share a planner link with the values you enter.</p>
+    <div class="directory">
+      <a href="sectioning/index.html">
+        <svg viewBox="0 0 92 72" aria-hidden="true"><g transform="translate(46 36) rotate(-26)"><rect x="-34" y="-19" width="68" height="38" rx="2" fill="#e6f1ed"/><path d="M-29-13h58v26h-58zM-2-13v26" stroke-dasharray="3 3"/><path d="M-17 0H15" stroke="#bd4554"/><circle cx="-17" r="4" fill="#eb7583"/><circle cx="15" r="4" fill="#eb7583"/></g></svg>
+        <h3>Section planner <span>↗</span></h3>
+        <p>Compare blade settings, check mounted sections and estimate collection time. Animate each step of the cut.</p>
+      </a>
+      <a href="sectioning/materials.html">
+        <svg viewBox="0 0 92 72" aria-hidden="true"><path d="M9 39 48 25 82 39 43 55z" fill="#9cccc4"/><path d="M9 39v8l34 16 39-16v-8L43 55zm34 16v8" fill="#bfdfd4"/><path d="M9 22 48 8 82 22 43 37z" fill="#f9d0d2"/><path d="M9 22v7l34 16 39-16v-7L43 37zm34 15v8" fill="#f8a8ae"/><ellipse cx="46" cy="22" rx="14" ry="6" fill="#eb7583"/></svg>
+        <h3>Material selector <span>↗</span></h3>
+        <p>Compare wax and agarose, or load a table of candidate media. Rank them against your measurement tolerance.</p>
+      </a>
+      <a href="sectioning/models.html">
+        <svg viewBox="0 0 92 72" aria-hidden="true"><path d="M12 8v51h70M12 30h70" stroke-dasharray="0"/><path d="M12 16C38 17 30 50 78 50" stroke="#bd4554" stroke-width="2.5"/><path d="M12 51C39 51 43 16 78 16" stroke-width="2.5"/><circle cx="35" cy="34" r="3" fill="#fff"/></svg>
+        <h3>Advanced models <span>↗</span></h3>
+        <p>Calculate the effects of creep, temperature and recovery. Examine stresses under a moving or vibrating blade.</p>
+      </a>
+    </div>
+    <p class="fine">For research use. Check the assumptions of each model for your specimen and instrument. Shared links include numerical inputs, so share only values you intend others to see.</p>
+  </section>
+  <section id="sources" class="sources"><div class="wrap refs">
+    <div><h2>Experimental sources</h2><p>The examples combine reported measurements with model calculations. The diagrams are schematic.</p></div>
+    <ol>
+      <li id="ref-x"><a href="https://doi.org/10.5566/ias.1868">Xiang et al. (2018)<span>↗</span></a><span>Directional shortening in rat testis sections</span></li>
+      <li id="ref-s"><a href="https://doi.org/10.11522/pscjspe.2022S.0_503">Satoh et al. (2022)<span>↗</span></a><span>Cutting forces in paraffin-embedded liver</span></li>
+      <li id="ref-k"><a href="https://doi.org/10.1038/s41592-020-0823-y">Ku et al. (2020)<span>↗</span></a><span>Vibratome settings for fixed human brain</span></li>
+      <li id="ref-o"><a href="https://www.jstage.jst.go.jp/article/pscjspe/2018S/0/2018S_937/_pdf/-char/ja">Omura et al. (2018)<span>↗</span></a><span>Blade angles in paraffin sectioning</span></li>
+      <li id="ref-v"><a href="https://doi.org/10.1016/j.actaastro.2018.07.042">Veale et al. (2018)<span>↗</span></a><span>Tensile failure strains of microcrystalline wax</span></li>
+    </ol>
+  </div></section>
+</main>
+<footer><div class="wrap"><div><strong>Bastien F. G. Aymon</strong><br>Department of Mechanical Engineering, MIT</div>
+  <a href="mailto:baymon@mit.edu">baymon@mit.edu</a><a href="sq-histology/">Histology atlas ↗</a><a href="#top">Back to top ↑</a>
+</div></footer>
+</body>
 </html>

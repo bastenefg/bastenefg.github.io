@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Choose a block orientation, compare measured sections, and estimate the effect of feed, vibration and blade geometry on tissue sectioning.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline' file:; script-src 'self' file:; img-src 'self' file:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Section planner · Sectioning Lab</title>
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="../" aria-label="Sectioning Lab home"><img width="38" height="38" src="mark.svg" alt="">Sectioning Lab</a>
+<nav id="links" aria-label="Research tools"><a id="overview" href="../">Overview</a><a href="./materials.html">Material selector</a><a href="./models.html">Advanced models</a><button id="help" class="plain">Guide</button></nav>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><h1>Section planner</h1><p>Explore a worked example or enter your own measurements.</p></div><div class="tools"><button id="share" aria-label="Copy link including inputs for this calculation" title="Copy a link containing this tab’s inputs">Copy link</button><button id="export">Export CSV</button><button id="print" class="plain">Print</button></div></div>
+<div id="feedback" role="status" aria-live="polite"></div>
+<noscript>Enable JavaScript to enter values and calculate the results on your device.</noscript>
+<nav class="tabs" aria-label="Calculations"></nav>
+<button id="edit" aria-expanded="false" aria-controls="entry" class="edit-bar"><span>Edit inputs</span><b></b></button>
+<div id="work" class="grid">
+<section class="entry sheet" id="entry"><div class="entry-head"><h2 id="task"></h2><button id="reset" class="link">Reset</button></div><div id="inputs"></div><button id="showResult" class="primary">View results</button></section>
+<div class="report">
+<label class="mobile-angle">Angle to travel<input id="quickAngle" type="range" min="0" max="90" step="0.1" value="45"><output for="quickAngle" id="quickValue">45°</output></label>
+<section class="sheet result" id="result" aria-label="Calculated results"></section>
+<div id="more"></div></div></div>
+<div id="method"></div>
+<footer><span>Bastien F. G. Aymon · Calculations run on your device. A copied link includes this tab’s inputs.</span><div><a id="offline" href="Sectioning-Lab.zip" download>Download offline tools</a><button class="link" id="clear">Clear my entries</button></div></footer>
+</main>
+<dialog id="guide"><button id="close" class="plain" autofocus>Close</button><h2>Start with the measurement</h2>
+<p>Use Play or drag the timeline to inspect a calculation. The schematics use slowed or illustrative motion. On a phone, tap Edit inputs to change the example.</p><p>Use the smallest distance you need to resolve and the largest change that would still let you interpret it. Compare sections at the same stage of processing.</p>
+<ol><li><b>Check sections</b> compares the actual thickness and spacing of collected sections against your targets. Missing observations stay blank.</li><li><b>Block orientation</b> uses directional changes in length to place one axis or two equally important axes.</li><li><b>Cutting time</b> compares serial passes and the time spent returning and collecting. The force comparison is optional.</li><li><b>Vibratome</b> transfers a setting between frequencies. Enter the full travel from one extreme of the blade to the other.</li><li><b>Blade clearance</b> compares the required stretch with the tensile limit for the material carrying the load.</li></ol>
+<p>For a full table of candidate materials and cutting conditions, open the <a href="materials.html">material selector</a>. Explore creep, cooling, cyclic motion and slip in <a href="models.html">advanced models</a>.</p>
+<p>Calculations run locally. Your edits stay in memory until you leave the planner. Choose <b>Copy link</b> to share the current tab, including any measurements you entered in it, or <b>Export CSV</b> to save inputs and results. Anyone with the link can read the values.</p>
+<p>These examples are for research. Check the assumptions below each result before applying it to a new preparation.</p></dialog>
+<dialog id="manual"><h2>Share this calculation</h2><p>Select and copy the link below. Anyone with the link can read the values in this tab.</p><label for="url">Link with inputs</label><input type="text" id="url" readonly><button id="dismiss" class="primary">Done</button></dialog>
+<script src="math.js"></script><script src="motion.js"></script><script src="planner.js"></script>
+</body></html>

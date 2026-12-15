@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<meta name="description" content="Compare wax and agarose measurements or rank embedding media by thickness, motion, bending and yield at your cutting settings.">
+<title>Compare materials | Sectioning Lab</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#15232b;--muted:#455965;--teal:#086078;--accent:#14768a;--line:#becbd0;--paper:#fff;--pale:#eef7f8;--red:#a83447}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.42 Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1340px;padding:23px 4vw 35px;margin:auto}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:clamp(24px,2.35vw,32px);letter-spacing:-.65px;line-height:1.15}
+h2{font-size:18px;line-height:1.3}
+h3{font-size:15px;margin:10px 0 4px}
+header small,.kicker{font-size:11px;line-height:1.5;text-transform:uppercase;letter-spacing:1.35px;font-weight:bold;color:var(--muted);display:block;margin-bottom:5px}
+section,header,footer,.row,div,details{min-width:0}
+.row,.line,.group{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.row{justify-content:space-between}
+.line{gap:6px}
+.sub,.info,footer,summary,.key{font-size:13px;color:var(--muted)}
+.sub{display:block;font-weight:normal;margin-top:2px;line-height:1.34}
+button,input,select{color:var(--ink);background:#fff;font:inherit;border:1px solid #96aab3;border-radius:4px;padding:6px 9px;min-height:33px;max-width:100%;accent-color:var(--teal)}
+button,select,input[type=checkbox],summary{cursor:pointer}
+button,select{font-size:13px}button{font-weight:500}
+button:hover,button[aria-pressed=true]{background:#edf8f4;border-color:var(--teal);color:var(--teal)}
+button[aria-pressed=true]{font-weight:bold;box-shadow:0 0 0 1px var(--teal) inset}
+button.major{background:var(--teal);color:white;border-color:var(--teal);font-weight:600}
+button.major:hover{background:#044a5e}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #167d75;outline-offset:2px}
+button.link{padding:0;border:none;min-height:22px;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+input[type=number]{width:99px;min-width:58px;padding:5px 6px}
+input:invalid{border-color:var(--red)}
+input[type=checkbox]{width:16px;min-height:16px;margin:0;flex-shrink:0}
+#dataset{margin:13px 0 9px}
+#filename{font-size:14px;overflow-wrap:anywhere}
+#filename b{font-weight:600}
+#criteria{border-top:1.7px solid var(--ink);padding-top:13px}
+#criteria .row:first-child{margin-bottom:10px}
+.fields{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.field label,.label{display:block;font-size:13px;color:#324751;margin-bottom:4px}
+.field .line{font-size:14px;flex-wrap:nowrap}
+#settings{display:flex;flex-wrap:wrap;align-items:center;font-size:13px;gap:8px 22px;padding:12px 0}
+#settings label{display:flex;align-items:center;gap:6px}
+#settings input[type=number]{font-size:14px;width:83px}
+#settings span{white-space:nowrap}
+#budget{font-size:14px;border-top:1px solid var(--line);display:grid;grid-template-columns:1.3fr 1fr;gap:14px 25px;padding:10px 0}
+#budget p{font-size:13px;margin-top:3px;color:var(--muted)}
+#budget strong{color:var(--teal)}
+#budget span{font-weight:600}
+#budget #warning{color:#8b4040;font-weight:500}
+#illustration{border:0;margin:0 0 10px;padding:0}
+#illustration p{max-width:1060px}
+#papers{margin:0 0 11px;padding:8px 0 0}
+#papers summary{font-size:14px}
+#papers[open]{border-bottom:1px solid var(--line);padding-bottom:12px}
+#papers .comparisons{display:grid;grid-template-columns:1fr 1.22fr;gap:10px 26px}
+#papers .field{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}
+#papers input[type=number]{width:86px}
+#papers label{margin:0}
+#papers p{font-size:13px}
+#papers .reading{font-size:14px;margin:10px 0}
+#papers table{margin-top:9px;display:table;font-size:13px;table-layout:auto}
+#papers table thead{display:table-header-group}
+#papers table tbody{display:table-row-group}
+#papers table tr{display:table-row}
+#papers table tbody tr:first-child{border-top:0}
+#papers table td,#papers table th{display:table-cell;padding:6px 3px;text-align:right;overflow-wrap:normal}
+#papers table tr>:first-child{text-align:left}
+#papers td~td{overflow-wrap:anywhere}
+#papers td:first-child{width:32%}
+#papers th{overflow-wrap:normal}
+#papers .beyond{font-weight:bold;color:var(--red)}
+@media(max-width:930px){#papers .comparisons{grid-template-columns:1fr}}
+@media(max-width:560px){#papers table{font-size:12px}#papers table th,#papers table td{padding:5px 2px}#papers td:first-child{width:23%}#papers table th{font-size:11.5px}}
+#verdict{padding:12px 16px;background:var(--pale);border-left:3px solid var(--accent);margin:3px 0 13px;overflow-wrap:anywhere}
+#verdict[data-empty=true]{background:#f4f6f7;border-color:#647983}
+#verdict p{font-size:14px;margin-top:4px}
+#verdict .kicker{margin-bottom:3px;color:var(--teal)}
+#verdict[data-empty=true] .kicker{color:var(--muted)}
+#summary{font-size:14px;font-weight:600}
+#results{margin-top:6px}
+#results h2{font-size:16px}
+#results .sub{margin:5px 0 8px}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13px}
+th,td{padding:9px 7px;vertical-align:top;overflow-wrap:anywhere;text-align:left}
+thead{border-top:1.5px solid #435963;border-bottom:1px solid #879ba5}
+th{font-size:13px;font-weight:bold;line-height:1.3;vertical-align:bottom}
+tr{border-bottom:1px solid #d2dce0}
+tr:first-child:last-child{border-bottom:0}
+.numeric{text-align:right}
+td.numeric{white-space:nowrap}
+th span{font-weight:400;color:var(--muted);display:block}
+th.selected{background:var(--pale);color:var(--teal);border-bottom:2px solid var(--teal)}
+td.selected{font-weight:600}
+td .sub{font-size:12px}
+.material{font-size:14px}
+td:first-child,th:first-child{padding-left:3px}
+td:last-child,th:last-child{padding-right:3px}
+.setting{font-size:13px}
+.flag{font-weight:600}
+.eligible{color:#00617a}
+.excluded,.above{color:var(--red)}
+.unresolved{color:#4d5960}
+.tright{text-align:right}
+tr.first{background:#f0f8f9}
+tr.first td:first-child{padding-left:7px;box-shadow:inset 3px 0 var(--accent)}
+#pager{padding:10px 0}
+#pager button{min-height:28px;font-size:12px}
+#why{font-size:13px;color:var(--muted);margin-top:8px}
+code{font:12.5px/1.5 Consolas,monospace;overflow-wrap:anywhere;color:#233943}
+details{border-top:1px solid var(--line);padding-top:10px;margin-top:14px;font-size:14px}
+details p{margin-top:7px}
+summary{font-weight:bold;color:var(--teal)}
+.scenario{border-top:none;padding-top:0;margin-top:3px;font-size:12px;color:var(--muted)}
+.scenario summary{font-size:12px;font-weight:400}
+.scenario p{margin-top:5px}
+dl{display:grid;grid-template-columns:minmax(165px,.8fr) 2.4fr;gap:8px 25px;margin-top:11px;font-size:13px}
+dt,dd{padding-top:6px;border-top:1px solid #dbe3e6}
+dt{font-weight:600}
+dd{overflow-wrap:anywhere}
+footer{margin-top:15px;padding-top:10px;border-top:1px solid var(--line)}
+.alert:not(:empty){margin:8px 0;padding:8px 10px;color:#8e2435;background:#fff0ef;font-size:14px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+.nowrap{white-space:nowrap}
+.visuallyhidden{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+@media(min-width:1400px){main{padding-left:55px;padding-right:55px}}
+@media(max-width:1040px){main{padding:18px 20px}#budget{gap:12px}th,td{padding:8px 5px}th,.setting{font-size:12px}#settings{gap:9px 15px}.sub{font-size:12px}}
+@media(max-width:865px){
+.fields{grid-template-columns:repeat(3,minmax(0,1fr))}#budget{grid-template-columns:1fr}
+}
+@media screen and (max-width:1150px){
+table,tbody{display:block}thead,colgroup{display:none}
+table tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:10px 0}
+table tr:first-child{border-top:1.5px solid var(--ink)}
+td{display:block;padding:0 4px}
+td.numeric{text-align:left;white-space:normal}
+td.numeric:before{content:attr(data-title);display:block;font-size:12px;color:var(--muted);font-weight:400}
+td.selected:before{color:var(--teal);font-weight:bold}
+td:first-child,td:nth-child(2){grid-column:span 3}
+td:last-child{grid-column:span 6}
+td:last-child .sub{display:inline;font-size:13px;margin-left:7px}
+td:first-child,.setting,td:last-child{padding-left:4px}
+td:first-child .sub,.setting .sub{font-size:13px}
+#verdict h2{font-size:17px}
+}
+@media(max-width:560px){
+main{padding:16px 13px 25px}
+.fields{grid-template-columns:1fr 1fr;gap:10px}
+.fields .field:last-child{grid-column:span 2}
+#settings{align-items:stretch;flex-direction:column}
+#settings label{flex-wrap:wrap}
+#settings .check{flex-wrap:nowrap}
+#budget{gap:8px}
+#verdict{padding:10px 12px}
+.group{gap:7px 10px}
+dl{display:block}
+dd{border:0;padding-top:0;margin:3px 0 8px}
+#criteria .row:first-child .line{gap:4px}
+table tr{gap:8px 3px}td{padding:0 2px}
+td.numeric{font-size:13px;grid-column:span 2}
+td.numeric:before{font-size:12px}
+}
+@media print{
+*{print-color-adjust:exact}main{max-width:none;padding:0}
+body,table,td,th{font-size:11px}
+button,details,#pager,#showGroup,.actions,.noprint{display:none}
+input,select{border:0;appearance:none!important}
+input[type=checkbox]{appearance:auto!important}
+tr,#budget,#verdict{break-inside:avoid}
+}
+
+/* Sectioning Lab */
+:root{--ink:#122f39;--muted:#51676d;--teal:#006c67;--accent:#006c67;--line:#d7e1df;--pale:#eaf6f2;--soft:#eaf6f2;--red:#9d3344;background:#f6f8f7;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+body{background:#f6f8f7;color:var(--ink);padding:0 0 40px}
+body>main,.labbar{width:min(1280px,93%);margin:auto}
+body>main{margin-top:24px;padding:clamp(20px,2.55vw,36px);background:white;border:1px solid var(--line);border-radius:14px}
+.labtop{background:#fff;border-bottom:1px solid var(--line)}
+.labbar,.labbrand,.labnav,.labnav>*{display:flex;align-items:center}
+.labbar{min-height:71px;justify-content:space-between;gap:12px}
+.labbar a{text-decoration:none}
+.labbrand{font:700 21px/1.2 Arial,Helvetica,sans-serif;color:var(--ink);letter-spacing:-.8px;gap:10px;white-space:nowrap}
+.labnav{gap:25px}
+.labnav>*{min-height:42px;font:500 14px/1.2 Arial,Helvetica,sans-serif;color:#36565b}
+.labnav a:hover{color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+.labnav [aria-current]{font-weight:700;color:var(--teal)}
+.labnav .short{display:none}
+h1{margin:0 0 7px;font-weight:600;font-size:clamp(25px,2.55vw,32px);line-height:1.13;letter-spacing:-.035em;text-wrap:balance}
+h2,h3{letter-spacing:-.02em}
+h2{font-size:18px}
+.note,.explain,.info,.caption,details p{line-height:1.5}
+header .note,header .info{max-width:72ch;font-size:14px;color:var(--muted);margin:0}
+input[type=number],select{color:var(--ink);border-color:#b8c7c0;border-radius:6px;min-height:35px;background:white}
+button{border-radius:7px;min-height:36px;font-weight:600}
+a,summary{color:var(--teal)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #168d87;outline-offset:2px}
+button:hover:not([aria-pressed=true]):not(.major){background:#eaf6f2}
+:where(main,section,header,aside,details,summary,div,p){min-width:0}
+@media(max-width:860px){
+ body{padding-bottom:24px}
+ body>main,.labbar{width:calc(100% - 30px)}
+ body>main{padding:18px;margin-top:16px}
+ .labbar{min-height:62px}
+ .labbrand{font-size:19px;gap:7px}
+ .labnav{gap:18px}
+ .labnav>*{font-size:13px}
+}
+@media(max-width:750px){
+ .labnav .short{display:inline}
+ .labnav .wide{display:none}
+}
+@media(max-width:580px){
+ body{padding:0}
+ .labbar{display:block;padding:9px 0 0}
+ .labbrand{width:max-content}
+ .labbrand img{width:30px;height:30px}
+ .labnav{justify-content:space-between;gap:4px}
+ body>main{width:100%;margin-top:0;padding:20px 15px 26px;border-radius:0;border:0}
+ body>main input[type=number],select{font-size:16px;min-height:39px}
+ button{min-height:40px}
+}
+@media(max-width:365px){
+ .labnav>*{font-size:12px}
+}
+@media print{
+ body,body>main{width:100%;background:white;border:none;padding:0;margin:0}
+ .labtop,.labjump,.lablinks{display:none!important}
+}
+
+header.row{gap:16px;align-items:center}
+header.row>div:first-child{flex:1 1 390px}
+header .actions{gap:8px}
+#dataset{padding:10px 14px;margin:19px 0 23px;border:1px solid #e0e7e3;border-radius:9px;background:#f7f9f7}
+#dataset .link{background:transparent}
+button.major:hover{background:#005450}
+#criteria{padding:0;border:0}
+#criteria .row:first-child{margin-bottom:17px}
+.fields label,#settings label,#papers label{color:var(--ink);font-weight:500}
+.fields input[type=number]{flex:1 1 80px}
+#settings{padding:5px 0}
+#budget{margin:16px 0}
+#budget>div{border-radius:9px;background:#f2f6f4;padding:13px 16px}
+#budget strong{color:var(--teal)}
+#verdict{margin:23px 0 18px;border:0;background:var(--pale);border-radius:10px;padding:16px 18px}
+#verdict[data-empty=true]{background:#f4f6f5}
+#papers,#illustration{border-top:1px solid var(--line);padding-top:12px;margin:10px 0}
+#papers .comparisons{margin:6px 0 0}
+#papers section{overflow-x:auto}
+#papers .field{margin:12px 0}
+#papers .field input{margin-left:4px}
+#papers table tr{padding:0}
+#papers summary,#illustration summary,#guide summary,main>details summary{font-size:14px;line-height:1.45;padding:4px 0}
+#results h2{font-size:18px}
+#results .sub{line-height:1.5}
+#results table{margin-top:14px}
+.eligible{color:var(--teal)}
+tr.first{background:#f3faf7}
+thead{border-color:var(--line);background:#f5f7f6}
+#guide,#criteria,#papers,#results,#live{scroll-margin:20px}
+.lablinks{display:flex;gap:7px 18px;flex-wrap:wrap;margin-top:10px;font-size:13px;font-weight:600}
+.lablinks a{text-underline-offset:3px}
+@media(max-width:990px){#papers .comparisons{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ #dataset{margin:15px 0 18px;padding:10px 12px}
+ #dataset .group{justify-content:space-between;width:100%}
+ #dataset .info{font-size:12px}
+ #criteria .row:first-child{margin-bottom:12px}
+ #budget>div,#verdict{padding:12px}
+ header.row .actions{display:flex;width:100%;gap:6px}
+ header.row .actions button{flex:1 1 min-content;font-size:13px;padding:7px 4px}
+ .fields .field{display:flex;flex-direction:column;justify-content:space-between}
+ .fields .line input{width:72px;max-width:130px}
+ #settings select{font-size:16px;max-width:calc(100% - 60px)}
+ #showGroup{gap:7px}
+ #showGroup #show{font-size:16px}
+ #papers table th{white-space:normal;font-size:12px}
+ #papers table th,#papers table td{overflow-wrap:break-word}
+ #papers table tr:first-child{border-top:none}
+ #papers .field input{margin-left:0}
+ #verdict{margin-top:15px}
+}
+</style>
+</head>
+<body>
+<nav class="labtop" aria-label="Research tools">
+ <div class="labbar">
+  <a class="labbrand" href="../" aria-label="Sectioning Lab home"><img src="mark.svg" width="34" height="34" alt="">Sectioning Lab</a>
+  <div class="labnav">
+   <a href="../" class="overview">Overview</a>
+   <a href="./index.html"><span class="wide">Section planner</span><span class="short">Planner</span></a>
+   <span aria-current="page"><span class="wide">Material selector</span><span class="short">Materials</span></span>
+   <a href="./models.html"><span class="wide">Advanced models</span><span class="short">Models</span></a>
+  </div>
+ </div>
+</nav>
+<script>
+if (location.protocol === 'file:') {
+  document.querySelector('.labbrand').href = './index.html';
+  document.querySelector('.labbrand').setAttribute('aria-label', 'Open section planner');
+  document.querySelector('.overview').href = 'https://bastenefg.github.io/';
+}
+</script>
+<main>
+<header class="row">
+<div><h1>Compare materials</h1>
+<p class="info">Rank embedding media for a given section thickness. Use the example data or open a CSV of your own measurements.</p>
+<nav class="lablinks" aria-label="Comparison shortcuts"><a href="#papers">Wax and agarose data</a><a href="#live">Ranking</a><a href="#guide">CSV guide</a></nav></div>
+<div class="group actions">
+<input id="file" type="file" accept=".csv,text/csv" hidden>
+<button id="open" class="major" type="button">Open CSV</button>
+<button id="template" type="button">CSV template</button>
+<button id="examples" type="button">Download example</button>
+</div>
+</header>
+<section aria-label="Data source">
+ <div class="row" id="dataset">
+  <div id="filename" aria-live="polite"></div>
+  <div class="group"><span class="info">Your data stay in this browser.</span><button class="link" id="restore" type="button">Reset example</button></div>
+ </div>
+ <p id="fileError" class="alert" role="alert"></p>
+</section>
+<noscript>Enable JavaScript to compare materials on your device.</noscript>
+<section id="criteria" aria-labelledby="criteriaHeading">
+ <div class="row">
+  <h2 id="criteriaHeading">Imaging and cutting requirements</h2>
+  <div class="line noprint" role="group" aria-label="Set thickness only">
+   <span class="info">Thickness</span>
+   <button type="button" data-thick="5">5 µm</button>
+   <button type="button" data-thick="50">50 µm</button>
+   <button type="button" data-thick="2000">2 mm</button>
+  </div>
+ </div>
+ <div class="fields">
+  <div class="field"><label for="h">Section thickness <i>h</i></label><div class="line"><input type="number" id="h" step="any" min="0" required value="5" list="thicknessList">µm</div><datalist id="thicknessList"></datalist></div>
+  <div class="field"><label for="spacing">Landmark spacing</label><div class="line"><input type="number" id="spacing" step="any" min="0" required value="20">µm</div></div>
+  <div class="field"><label for="error_pct">Allowed spacing error</label><div class="line"><input type="number" id="error_pct" step="any" min="0" required value="5">%</div></div>
+  <div class="field"><label for="b">Protected depth <i>b</i></label><div class="line"><input type="number" id="b" step="any" min="0" required value="1">µm</div></div>
+  <div class="field"><label for="min_speed">Minimum feed speed</label><div class="line"><input type="number" id="min_speed" min="0" required step="any" value="0.2">mm/s</div></div>
+ </div>
+ <div id="settings">
+  <label for="objective">Minimize <select id="objective"><option value="spacing">Spacing error bound</option><option value="peak">Peak forward motion</option></select></label>
+  <label for="peak_cap">Optional peak limit <input type="number" id="peak_cap" min="0" step="any" placeholder="None">µm</label>
+  <label class="check"><input id="require_depth" type="checkbox">Require measured depth of permanent deformation</label>
+ </div>
+ <p id="error" role="alert" class="alert"></p>
+ <div id="budget">
+  <div><div id="limit"></div><p id="example"></p></div>
+  <div><div id="depth"></div><p id="depthNote"></p></div>
+ </div>
+ <details id="papers">
+  <summary>Published data for paraffin and agarose</summary>
+  <p>Bending depends on the section thickness. The spacing estimate uses the imaging tolerance. The two sets of measurements concern different preparations and are kept separate from the ranking.</p>
+  <div class="comparisons">
+   <section aria-labelledby="bendTitle">
+    <h3 id="bendTitle">Bending over a 15° bevel</h3>
+    <div class="field"><label for="refLead">Crack lead <i>d</i></label><input type="number" min="0" step="any" value="2" id="refLead" required>mm</div>
+    <p class="info">The crack tip lies <i>d</i> ahead of the blade. The projected bevel length is 1 mm. The mid-plane keeps its length.</p>
+    <p class="reading" id="bendReading" aria-live="polite"></p>
+    <table>
+     <caption class="visuallyhidden">Minimum lead at the mean tensile failure strain</caption>
+     <thead><tr><th scope="col">Material</th><th scope="col">Failure strain</th><th scope="col">Critical lead</th><th scope="col">Current lead</th></tr></thead>
+     <tbody id="bendSamples"></tbody>
+    </table>
+    <p class="info">Above the critical lead, the minimum strain falls below the mean tensile failure strain. The actual strain can be larger. Data from Veale et al. (2018, unfilled wax, 1 mm/min) and Buckley et al. (2009, agarose).</p>
+   </section>
+   <section aria-labelledby="spacingTitle">
+    <h3 id="spacingTitle">Landmark spacing after recovery</h3>
+    <div class="field"><label for="refFactor">Assumed product α<i>r</i><sub>I</sub></label><input type="number" min="0" step="any" value="0.10" id="refFactor" required></div>
+    <p class="info">Peak forward motion is αΓ/E, where α = (Cq/Γ)(E/E<sub>eff</sub>). The ratio <i>r</i><sub>I</sub> bounds residual motion at imaging relative to the larger peak. For comparison, all materials use the same assumed product.</p>
+    <div class="field"><span class="info">Optional material</span>
+      <label for="refE">Modulus <i>E</i> (kPa) <input type="number" min="0" step="any" id="refE" placeholder="kPa"></label>
+      <label for="refGamma">Fracture energy Γ (J/m²) <input type="number" min="0" step="any" id="refGamma" placeholder="J/m²"></label>
+    </div>
+    <p class="alert" id="pairNotice" role="status"></p>
+    <p class="reading" id="spacingReading" aria-live="polite"></p>
+    <table>
+     <caption class="visuallyhidden">Spacing bound and largest admissible product of load transfer and recovery</caption>
+     <thead><tr><th scope="col">Material</th><th scope="col">Γ/E<span>µm</span></th><th scope="col">Bound<span>µm</span></th><th scope="col">Max α<i>r</i><sub>I</sub><span>central</span></th><th scope="col">Max α<i>r</i><sub>I</sub><span>shifted</span></th></tr></thead>
+     <tbody id="spacingSamples"></tbody>
+    </table>
+    <p class="info">Red bounds exceed the spacing budget. The last column tests sensitivity to the reported spreads. For Muir’s agarose (2021) we use (Γ + ΔΓ)/(E − ΔE). These combinations need not occur in the measurements.</p>
+    <p class="info">Wax I uses Akono and Ulm (2014). Wax II pairs a literature estimate of Γ = 469 J/m² with E = 47.7 ± 13.7 MPa from Koppaka et al. (2025). Only E varies in the last column for Wax II. A dash indicates that no spread was entered.</p>
+   </section>
+  </div>
+ </details>
+ <details id="illustration">
+  <summary>How a motion limit can misclassify yielding</summary>
+  <p>For synthetic medium B at 1 mm/s, the adverse scenario uses a yield strength of 45.9 kPa. At <i>b</i> = 1 µm the Hertz trial stress reaches this strength at a normal line load of 0.145 N/m. With the normal-to-forward load ratio held fixed, that corresponds to about 0.83 µm of peak forward motion.</p>
+  <p>At a thickness of <b>5 µm</b>, the peak is 0.717 µm, or 14.3% of the thickness. The elastic trial stress stays below yield. At <b>50 µm</b>, the peak is 0.882 µm, or just 1.76%. The trial stress exceeds yield. A cutoff at 10% of thickness would give the wrong outcome in both cases.</p>
+  <p>This example holds the protected depth fixed. Plastic redistribution can change the observed depth of damage. If each point retains 10% of its peak displacement, a 1 µm spacing budget allows 5 µm of peak motion at any section thickness. This recovery assumption has no role in calculating yield.</p>
+ </details>
+</section>
+<div id="live">
+<section id="verdict" role="status" aria-atomic="true">
+ <div class="kicker" id="vtitle"></div>
+ <h2 id="best"></h2>
+ <p id="interpret"></p>
+</section>
+<section id="results" aria-labelledby="resultsHeading">
+ <div class="row">
+  <h2 id="resultsHeading">Candidate settings</h2>
+  <div class="group" id="showGroup">
+   <label for="show" class="info">Show</label>
+   <select id="show"><option value="all">All settings</option><option value="eligible">Eligible</option><option value="unresolved">Unresolved</option><option value="excluded">Excluded</option></select>
+   <button id="export" type="button">Export all results</button>
+  </div>
+ </div>
+ <p id="summary"></p>
+ <p class="sub">Peak is forward motion during cutting. Error bounds the change in landmark spacing after recovery. Each scenario needs a yield strength <i>Y</i> above its own trial stress. The largest required and smallest supplied strengths can come from different scenarios.</p>
+ <table id="table">
+  <caption class="visuallyhidden">All material and setting pairs at the requested thickness, ranked by the chosen objective</caption>
+  <colgroup><col style="width:14%"><col style="width:15%"><col style="width:7.5%"><col style="width:7.5%"><col style="width:7%"><col style="width:9%"><col style="width:9%"><col style="width:7%"><col style="width:24%"></colgroup>
+  <thead><tr><th scope="col">Material<span>Setting ID</span></th><th scope="col">Feed <span>Vibration if used</span></th><th class="numeric" scope="col" id="peakHead">Peak<span>µm</span></th><th class="numeric" scope="col" id="spacingHead">Error<span>µm</span></th><th class="numeric" scope="col">Stress<span>ratio</span></th><th class="numeric" scope="col">Required <i>Y</i><span>max, kPa</span></th><th class="numeric" scope="col">Supplied <i>Y</i><span>min, kPa</span></th><th class="numeric" scope="col">Bend<span>ratio</span></th><th scope="col">Outcome<span>Across supplied scenarios</span></th></tr></thead>
+  <tbody id="tbody"></tbody>
+ </table>
+ <div id="pager" class="row" hidden><span id="range" class="info"></span><div class="line"><button id="prev" type="button">Previous</button><button id="next" type="button">Next</button></div></div>
+ <p id="why">Stress and bend are demand-to-limit ratios. Both must be below 1. A dash marks an unavailable value. Calculations use unrounded values. An inconclusive upper bound leaves the outcome unresolved. Eligibility does not establish undamaged tissue.</p>
+</section>
+</div>
+
+<details id="guide">
+ <summary>CSV guide and column definitions</summary>
+ <p>The example CSV contains synthetic records. The blank template provides the same column names. Use a comma-separated UTF-8 file with decimal points. Column order can change. Keep unavailable values blank. A zero means a known zero. Each row describes one material, preparation and operating point under one scenario.</p>
+ <p>Batch, temperature, hydration, support and tissue state can all matter. Use a new setting ID when any of these conditions change. Avoid combining property measurements from unrelated preparations. The selector compares the thicknesses and settings in the file directly. It does not interpolate between them.</p>
+ <dl>
+  <dt>Identity and evidence</dt>
+  <dd><code>id</code> identifies one setting. <code>material</code> names the formulation and preparation. Repeat an ID under different <code>scenario</code> labels such as base and adverse. Blank means base. Use the same set of labels at each thickness. A missing scenario leaves a comparison incomplete. Record the data origin in <code>source</code>.</dd>
+  <dt>Operating point</dt>
+  <dd><code>mode</code> is steady or vibration. <code>h_um</code> is section thickness in µm. <code>speed_mm_s</code> is forward speed in mm/s. For vibration, <code>f_Hz</code> is frequency and <code>stroke_mm</code> is full peak-to-peak travel in mm. <code>separates</code> is yes for demonstrated sustained cutting at this setting, no for failed separation or blank if unknown.</dd>
+  <dt>Peak motion</dt>
+  <dd><code>Cq_N_m</code> is the calibrated load driving forward displacement, multiplied by the compliance geometry factor. If using fracture energy <code>gamma_J_m2</code>, supply the calibrated multiplier <code>Cq_over_gamma</code> as well. <code>Eeff_kPa</code> is the effective modulus for this load duration. For one retardation time, the alternative uses relaxed modulus <code>Er_kPa</code>, relaxed-to-instantaneous compliance ratio <code>rho</code> ≥ 1, retardation time <code>tau_ms</code> and approach distance <code>ell_um</code>.</dd>
+  <dt>Recovery and damage</dt>
+  <dd><code>r</code> bounds the magnitude of each landmark’s residual displacement at imaging divided by the larger of the two peak forward displacements. This ratio can exceed one and has no default. <code>depth_um</code> is the deepest measured permanent deformation below the cut. When supplied it must be less than <i>b</i>. Use the same detection threshold across candidates.</dd>
+  <dt>Yielding and steady contact</dt>
+  <dd><code>Y_kPa</code> is the yield stress at the cutting rate and temperature. The steady Hertz calculation uses normal line load <code>qn_N_m</code>, local profile radius <code>R_um</code> and contact modulus <code>Econtact_kPa</code> (Young’s modulus in indentation). If omitted, the calculation approximates it by the effective modulus from motion. It assumes a frictionless parabolic profile and incompressible half-space. The scenario details convert the limiting normal load to a motion only at a fixed ratio of forward to normal load, with all properties held constant.</dd>
+  <dt>Vibrating contact</dt>
+  <dd><code>a_um</code> is the half-width of the contact and <code>L_um</code> is the thickness of the bonded layer. <code>inplane_kPa</code> bounds the in-plane equivalent stress in that same layer from depth <code>bound_from_um</code> onward. Zero depth means the whole layer. <code>zeta_Pas_m</code> is the linear slip resistance in Pa s/m.</dd>
+  <dt>Optional power measurement</dt>
+  <dd>Relaxed shear modulus <code>Grel_kPa</code> and reference settings <code>ref_f_Hz</code>, <code>ref_speed_mm_s</code>, <code>ref_stroke_mm</code> permit a tighter shear bound. <code>ref_power_W_m</code> bounds the mean lateral power on the retained side per unit edge length. It excludes power lost elsewhere. The reference must share the material, support and contact geometry. Without these measurements the selector uses the unit bound on normalized traction.</dd>
+  <dt>Clearance</dt>
+  <dd><code>lead_mm</code> is the projected distance from the blade tip to the separation front. <code>span_mm</code> is the horizontal length of the bevel. <code>angle_deg</code> is the angle to the cutting plane, strictly between 0° and 45°. <code>failure_pct</code> is tensile engineering strain at failure in percent. For example, enter 4.2 for 4.2%.</dd>
+ </dl>
+</details>
+<details>
+ <summary>Image accuracy, local yield and bending</summary>
+ <p><b>Image accuracy.</b> The larger peak forward displacement is δ = 1000 <i>Cq</i>/<i>E</i><sub>eff</sub> in µm for line load in N/m and modulus in kPa. If the final displacement of each point is bounded by <i>r</i>δ, the triangle inequality bounds the spacing change by 2<i>r</i>δ. This estimate permits opposite residual motions. A rigid translation leaves spacing unchanged. At <i>r</i> = 0, recovery removes the spacing restriction. Any independently specified peak limit still applies.</p>
+ <p><b>Local yielding.</b> Required <i>Y</i> is the maximum equivalent stress in the elastic trial field from depth <i>b</i> onward, or an upper bound for a vibrating blade. The stress ratio compares this demand with the supplied yield stress. Plastic flow closer to the surface can redistribute stress to greater depths. Requiring measured deformation depth adds an independent check.</p>
+ <p><b>Bending.</b> The minimum tensile strain needed to clear the bevel is divided by the failure strain. The model assumes an unstretched mid-plane and cross sections that remain normal to it. The actual curvature can be larger. The separation front can also advance as conditions change.</p>
+ <p><b>Selection.</b> The selected objective is minimized over eligible settings using the worst supplied scenario for each ID. Stress and bending limits, sustained separation, throughput, the spacing target and any peak limit constrain the choice. Results apply to the settings and assumptions supplied. The export includes all settings at the selected thickness, even when the table is filtered.</p>
+</details>
+<footer>Sectioning Lab &nbsp;·&nbsp; <a href="./index.html">Back to planner</a></footer>
+</main>
+<script>/* Mechanics of tissue sectioning for histology. Same library in Node and in the offline selector.
+   All stress and power computations use SI internally. No fitted properties or implicit ten-percent limit. */
+'use strict';
+var Engine=(()=>{
+  const fields=('id material scenario mode h_um speed_mm_s f_Hz stroke_mm separates Cq_N_m Eeff_kPa Er_kPa rho tau_ms ell_um r depth_um Y_kPa qn_N_m R_um a_um L_um inplane_kPa bound_from_um zeta_Pas_m Grel_kPa ref_f_Hz ref_speed_mm_s ref_stroke_mm ref_power_W_m lead_mm span_mm angle_deg failure_pct source gamma_J_m2 Cq_over_gamma').split(' ');
+  fields.push('Econtact_kPa');
+  const strings=new Set('id material scenario mode separates source'.split(' '));
+  const zero=new Set('r depth_um inplane_kPa bound_from_um ref_speed_mm_s f_Hz stroke_mm'.split(' '));
+  const defaults={h:5,spacing:20,error_pct:5,b:1,min_speed:.2,peak_cap:null,objective:'spacing',require_depth:false};
+  const {PI,sqrt,hypot,abs,expm1,log,min,max}=Math;
+  const tstar=sqrt((sqrt(5)-1)/2),cstar=2*tstar*(1-tstar/hypot(1,tstar));
+  const blank=v=>v==null||String(v).trim()==='';
+  const bad=msg=>{throw new Error(msg)};
+  function num(x,key,allowZero=false){
+    if(blank(x)||!/^[-+]?(?:\d+\.?\d*|\.\d+)(?:[Ee][+-]?\d+)?$/.test(String(x).trim()))bad('Expected a number for '+key);
+    const n=Number(x);
+    if(!Number.isFinite(n)||n<0||(!allowZero&&n===0)||n>1e30||(n>0&&n<1e-30))bad('Invalid range for '+key);
+    return n;
+  }
+  const close=(x,y)=>x===y||abs(x-y)<=4e-13*max(abs(x),abs(y));
+  const above=(x,y)=>x>y&&!close(x,y), ge=(x,y)=>x>y||close(x,y);
+  function clean(x,i){
+    const row='row '+(i+2)+' ',p={};
+    for(const k of Object.keys(x))if(!fields.includes(k))bad(row+'unknown column '+k);
+    for(const k of fields)p[k]=strings.has(k)?String(x[k]??'').trim():blank(x[k])?null:num(x[k],row+k,zero.has(k));
+    p.scenario=p.scenario||'base';
+    p.mode=p.mode.toLowerCase();p.separates=p.separates.toLowerCase();
+    if(!p.id||!p.material||!p.h_um||!p.speed_mm_s||!['vibration','steady'].includes(p.mode))bad(row+'requires id, material, mode (steady or vibration), h_um and speed_mm_s');
+    if(!['yes','no',''].includes(p.separates))bad(row+'separates must be yes, no or blank');
+    if(p.mode==='steady'&&(p.f_Hz||p.stroke_mm))bad(row+'steady rows have no vibration');
+    if(p.mode==='vibration'&&!(p.f_Hz&&p.stroke_mm))bad(row+'vibration requires positive f_Hz and stroke_mm');
+    if(p.rho!=null&&p.rho<1)bad(row+'rho must be at least 1');
+    if(p.angle_deg>=45||p.failure_pct>=100)bad(row+'requires angle_deg below 45 and failure_pct below 100');
+    if(p.Cq_N_m!=null&&p.Cq_over_gamma!=null)bad(row+'specify Cq_N_m or the product of gamma_J_m2 and Cq_over_gamma');
+    if(p.Eeff_kPa!=null&&p.Er_kPa!=null)bad(row+'specify Eeff_kPa or the creep model with Er_kPa');
+    if(p.mode==='steady'){p.f_Hz=null;p.stroke_mm=null}
+    return p;
+  }
+  // Incompressible elastic half-space, E is Young’s modulus.
+  function hertz(E,q,R,b){
+    const s=sqrt(3*q*R/(PI*E))/b,k=hypot(1,s);
+    return sqrt(3)*q/(PI*b)*(s*tstar<=1?2/(k*(1+k)):cstar/s);
+  }
+  // Invert the Hertz stress threshold holding E, Y, b and R fixed. SI inputs and output in N/m.
+  function qLimit(E,Y,R,b){
+    const p=sqrt(3)*R*Y/(E*b);
+    return p<=cstar/tstar?PI*E*b*b/(3*R)*(p*(1-p/4)/(1-p/2)**2):PI*R*Y**2/(E*cstar*cstar);
+  }
+  // Closed stress kernel valid at every 0 < b <= L, including b < a.
+  function kernel(a,b,L){
+    const A=PI*b/(2*L),sn=Math.sin(A),cs=Math.cos(A),T=Math.tanh(PI*a/(2*L)),x=T*cs/sn;
+    const j=(x===0?1:Math.atan(x)/x)*T/(sn*sn);
+    return sqrt((j+T/(sn*sn+(T*cs)**2))/(2*PI*L));
+  }
+  function Leff(a,L){
+    // Positive tail omitted from the subtracted series gives an upper bound.
+    // For small a/L integrate log(x coth x) <= x^2/3 to avoid cancellation.
+    if(a/L<.01)return 2*a/PI*(1+log(4*L/(PI*a))+(PI*a/(4*L))**2/9);
+    let sum=0;
+    for(let n=1;n<4096;n+=2){
+      const term=Math.exp(-PI*n*a/(2*L))/(n*n);
+      sum+=term;if(term<1e-21)break;
+    }
+    return L*(1-8*sum/(PI*PI));
+  }
+  function vibration(p,b){
+    const a=p.a_um*1e-6,L=p.L_um*1e-6,z=p.zeta_Pas_m,V=PI*p.stroke_mm*1e-3*p.f_Hz;
+    let r2=1,gamma=null,ubar=null;
+    if(['ref_stroke_mm','ref_f_Hz','ref_speed_mm_s','ref_power_W_m'].every(k=>p[k]!=null)){
+      const ref=PI*p.ref_stroke_mm*.001*p.ref_f_Hz;
+      ubar=min(1,p.ref_power_W_m/(a*z*ref**2));
+      const df=abs(p.f_Hz-p.ref_f_Hz),dv=.001*abs(p.speed_mm_s-p.ref_speed_mm_s);
+      if(p.Grel_kPa||!(df||dv)){
+        gamma=(df||dv)?z/(1000*p.Grel_kPa)*(2*PI*Leff(a,L)*df+dv):0;
+        r2=min(1,sqrt(ubar)*(hypot(1,gamma/2)+gamma/2));
+      }
+    }
+    const ys=hypot(p.inplane_kPa,sqrt(6*a)*kernel(a,b,L)*z*V*r2/1000);
+    return {ys,r2,gamma,ubar};
+  }
+  function evaluate(p,c){
+    const miss=[],out=[],note=[],b=c.b*1e-6;
+    const need=ks=>{const m=ks.filter(k=>p[k]==null);if(m.length)miss.push('missing '+m.join(', '));return !m.length};
+    if(above(c.min_speed,p.speed_mm_s))out.push('below minimum feed');
+    if(p.separates==='no')out.push('no sustained separation');
+    if(!p.separates)miss.push('separation unconfirmed');
+    if(p.depth_um==null){if(c.require_depth)miss.push('permanent depth unknown');else note.push('trial only')}
+    else if(ge(p.depth_um,c.b))out.push('permanent deformation reaches protected depth');
+    const Cq=p.Cq_N_m??(p.gamma_J_m2&&p.Cq_over_gamma?p.gamma_J_m2*p.Cq_over_gamma:null);
+    if(Cq==null)miss.push('missing coupled load');
+    let E=p.Eeff_kPa;
+    if(!E&&need(['Er_kPa','rho','tau_ms','ell_um'])){
+      const y=p.ell_um/(p.speed_mm_s*p.tau_ms);
+      E=p.Er_kPa/(1/p.rho+(1-1/p.rho)*(-expm1(-y)));
+    }
+    const peak=Cq&&E?1000*Cq/E:null;
+    if(c.peak_cap!=null&&peak!=null&&above(peak,c.peak_cap))out.push('peak cap exceeded');
+    const err=need(['r'])&&peak!=null?2*p.r*peak:null;
+    if(err!=null&&above(err,c.spacing*c.error_pct/100))miss.push('spacing bound exceeds budget');
+    let req=null,bend=null,shear=null,qcrit=null;
+    if(p.mode==='steady'){
+      const Ec=p.Econtact_kPa??E;
+      if(need(['qn_N_m','R_um'])&&Ec){
+        req=hertz(Ec*1e3,p.qn_N_m,p.R_um*1e-6,b)/1e3;
+        if(p.Y_kPa)qcrit=qLimit(Ec*1e3,p.Y_kPa*1e3,p.R_um*1e-6,b);
+      }
+    }else if(need(['a_um','L_um','inplane_kPa','bound_from_um','zeta_Pas_m'])){
+      if(c.b>p.L_um||c.b<p.bound_from_um)miss.push('depth outside layer or calibrated range');
+      else{
+        shear=vibration(p,b);req=shear.ys;
+        if(shear.r2===1)note.push('unit shear bound');
+      }
+    }
+    const stress=need(['Y_kPa'])&&req!=null?req/p.Y_kPa:null;
+    if(stress!=null&&ge(stress,1)){
+      if(p.mode==='steady')out.push('Hertz trial reaches yield');
+      else miss.push('combined stress bound reaches yield');
+    }
+    if(need(['lead_mm','span_mm','angle_deg','failure_pct'])){
+      const t=p.angle_deg*PI/180,d=p.lead_mm,k=min(p.span_mm,d*Math.cos(t)),z=k*Math.tan(t);
+      const hk=.001*p.h_um*2*z/((d+k)**2+z*z);
+      if(ge(hk,1))out.push('irregular inner surface');
+      else{
+        bend=100*hk/((2-hk)*p.failure_pct);
+        if(ge(bend,1))out.push('required bend reaches failure strain');
+      }
+    }
+    const v={peak_um:peak,error_um:err,stress,bend,Yreq_kPa:req,Ymin_kPa:p.Y_kPa,Eeff_used:E,qn_limit_N_m:qcrit,r2:shear?.r2??null,gamma:shear?.gamma??null,ubar:shear?.ubar??null};
+    v.yield_peak_um=qcrit!=null&&peak!=null?peak*qcrit/p.qn_N_m:null;
+    for(const [name,x] of Object.entries(v))if(x!=null&&!Number.isFinite(x))bad('Out of numerical range for '+p.id+' '+name);
+    return {...v,out,miss,note};
+  }
+  function run(rows,config={}){
+    const c={...defaults,...config};
+    for(const k in c)if(!Object.hasOwn(defaults,k))bad('Unknown setting '+k);
+    for(const k of ['h','spacing','error_pct','b','min_speed'])c[k]=num(c[k],k,k==='min_speed'||k==='error_pct');
+    c.peak_cap=blank(c.peak_cap)?null:num(c.peak_cap,'peak_cap',true);
+    if(typeof c.require_depth!=='boolean'||!['spacing','peak'].includes(c.objective))bad('Invalid objective or depth setting');
+    const groups=new Map(),labels=new Set(),answers=[];
+    for(const [i,x] of rows.entries()){
+      const p=clean(x,i),id=p.id;
+      if(!groups.has(id))groups.set(id,new Map());
+      const g=groups.get(id),base=g.values().next().value;
+      if(base&&['material','mode','h_um','speed_mm_s','f_Hz','stroke_mm'].some(k=>p[k]!==base[k]))bad('Each id must describe one setting at one thickness. Check '+id);
+      if(g.has(p.scenario))bad('Repeated scenario for '+id);
+      g.set(p.scenario,p);
+      if(p.h_um===c.h)labels.add(p.scenario);
+    }
+    for(const [id,g] of groups){
+      const {material,mode,h_um,speed_mm_s,f_Hz,stroke_mm}=g.values().next().value;
+      if(h_um!==c.h)continue;
+      const details=[...g].map(([scenario,p])=>({scenario,...evaluate(p,c)}));
+      const why=field=>[...new Set(details.flatMap(x=>x[field]))];
+      const out=why('out'),miss=why('miss'),note=why('note');
+      if(labels.size!==g.size)miss.push('incomplete scenario set');
+      const status=out.length?'excluded':miss.length?'unresolved':'eligible';
+      const worst=(k,agg=max)=>details.some(v=>v[k]==null)||labels.size!==g.size?null:details.reduce((a,v)=>agg(a,v[k]),details[0][k]);
+      const peak_um=worst('peak_um'),error_um=worst('error_um');
+      const score=c.objective==='spacing'?error_um:peak_um;
+      answers.push({id,material,h_um,mode,speed_mm_s,f_Hz,stroke_mm,status,rank:null,score,peak_um,error_um,
+        stress:worst('stress'),bend:worst('bend'),Yreq_kPa:worst('Yreq_kPa'),Ymin_kPa:worst('Ymin_kPa',min),
+        reason:[...out,...miss,...note].join(' / ')||'Meets specified screens',scenarios:g.size,details});
+    }
+    const order={eligible:0,unresolved:1,excluded:2};
+    answers.sort((a,b)=>order[a.status]-order[b.status]||((a.score??Infinity)-(b.score??Infinity))||(a.id<b.id?-1:a.id>b.id?1:0));
+    let prev=null,rank=0;
+    answers.forEach((v,i)=>{
+      if(v.status!=='eligible')return;
+      if(v.score==null)bad('Missing objective for '+v.id);
+      if(prev==null||!close(v.score,prev)){rank=i+1;prev=v.score}
+      v.rank=rank;
+    });
+    return answers;
+  }
+  return {fields,defaults,run,hertz,qLimit,kernel,Leff,vibration};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=Engine;
+
+</script>
+<script>var demo=[{"id":"A-5-1-0","material":"Medium A","scenario":"base","mode":"steady","h_um":"5","speed_mm_s":"1","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"0.89622203000989","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.1924","depth_um":"","Y_kPa":"80","qn_N_m":"0.088669419140858","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-5-1-0","material":"Medium A","scenario":"adverse","mode":"steady","h_um":"5","speed_mm_s":"1","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"0.98584423301088","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.21164","depth_um":"","Y_kPa":"72","qn_N_m":"0.097536361054944","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-5-2-0","material":"Medium A","scenario":"base","mode":"steady","h_um":"5","speed_mm_s":"2","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.0584316404532","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.2262","depth_um":"","Y_kPa":"80","qn_N_m":"0.10185441590565","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-5-2-0","material":"Medium A","scenario":"adverse","mode":"steady","h_um":"5","speed_mm_s":"2","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.1642748044985","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.24882","depth_um":"","Y_kPa":"72","qn_N_m":"0.11203985749621","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-5-4-0","material":"Medium A","scenario":"base","mode":"steady","h_um":"5","speed_mm_s":"4","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.25","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.26","depth_um":"","Y_kPa":"80","qn_N_m":"0.117","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-5-4-0","material":"Medium A","scenario":"adverse","mode":"steady","h_um":"5","speed_mm_s":"4","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.375","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.286","depth_um":"","Y_kPa":"72","qn_N_m":"0.1287","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-5-8-0","material":"Medium A","scenario":"base","mode":"steady","h_um":"5","speed_mm_s":"8","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.4762408267869","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.2938","depth_um":"","Y_kPa":"80","qn_N_m":"0.13439770753465","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-5-8-0","material":"Medium A","scenario":"adverse","mode":"steady","h_um":"5","speed_mm_s":"8","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.6238649094656","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.32318","depth_um":"","Y_kPa":"72","qn_N_m":"0.14783747828812","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-5-1-0","material":"Medium B","scenario":"base","mode":"steady","h_um":"5","speed_mm_s":"1","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"0.8603731488095","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.0444","depth_um":"","Y_kPa":"51","qn_N_m":"0.11367874248828","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-5-1-0","material":"Medium B","scenario":"adverse","mode":"steady","h_um":"5","speed_mm_s":"1","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"0.94641046369045","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.04884","depth_um":"","Y_kPa":"45.9","qn_N_m":"0.12504661673711","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-5-2-0","material":"Medium B","scenario":"base","mode":"steady","h_um":"5","speed_mm_s":"2","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.016094374835","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.0522","depth_um":"","Y_kPa":"51","qn_N_m":"0.13058258449442","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-5-2-0","material":"Medium B","scenario":"adverse","mode":"steady","h_um":"5","speed_mm_s":"2","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.1177038123185","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.05742","depth_um":"","Y_kPa":"45.9","qn_N_m":"0.14364084294386","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-5-4-0","material":"Medium B","scenario":"base","mode":"steady","h_um":"5","speed_mm_s":"4","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.2","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.06","depth_um":"","Y_kPa":"51","qn_N_m":"0.15","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-5-4-0","material":"Medium B","scenario":"adverse","mode":"steady","h_um":"5","speed_mm_s":"4","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.32","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.066","depth_um":"","Y_kPa":"45.9","qn_N_m":"0.165","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-5-8-0","material":"Medium B","scenario":"base","mode":"steady","h_um":"5","speed_mm_s":"8","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.4171911937154","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.0678","depth_um":"","Y_kPa":"51","qn_N_m":"0.17230475324956","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-5-8-0","material":"Medium B","scenario":"adverse","mode":"steady","h_um":"5","speed_mm_s":"8","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.558910313087","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.07458","depth_um":"","Y_kPa":"45.9","qn_N_m":"0.18953522857451","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-5-1-0","material":"Medium C","scenario":"base","mode":"steady","h_um":"5","speed_mm_s":"1","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"0.48754478432538","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.0259","depth_um":"","Y_kPa":"22","qn_N_m":"0.045471496995312","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-5-1-0","material":"Medium C","scenario":"adverse","mode":"steady","h_um":"5","speed_mm_s":"1","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"0.53629926275792","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.02849","depth_um":"","Y_kPa":"19.8","qn_N_m":"0.050018646694843","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-5-2-0","material":"Medium C","scenario":"base","mode":"steady","h_um":"5","speed_mm_s":"2","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"0.57578681240652","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.03045","depth_um":"","Y_kPa":"22","qn_N_m":"0.052233033797767","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-5-2-0","material":"Medium C","scenario":"adverse","mode":"steady","h_um":"5","speed_mm_s":"2","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"0.63336549364717","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.033495","depth_um":"","Y_kPa":"19.8","qn_N_m":"0.057456337177544","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-5-4-0","material":"Medium C","scenario":"base","mode":"steady","h_um":"5","speed_mm_s":"4","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"0.68","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.035","depth_um":"","Y_kPa":"22","qn_N_m":"0.06","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-5-4-0","material":"Medium C","scenario":"adverse","mode":"steady","h_um":"5","speed_mm_s":"4","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"0.748","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.0385","depth_um":"","Y_kPa":"19.8","qn_N_m":"0.066","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-5-8-0","material":"Medium C","scenario":"base","mode":"steady","h_um":"5","speed_mm_s":"8","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"0.80307500977208","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.03955","depth_um":"","Y_kPa":"22","qn_N_m":"0.068921901299822","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-5-8-0","material":"Medium C","scenario":"adverse","mode":"steady","h_um":"5","speed_mm_s":"8","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"0.88338251074929","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.043505","depth_um":"","Y_kPa":"19.8","qn_N_m":"0.075814091429804","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-50-1-0","material":"Medium A","scenario":"base","mode":"steady","h_um":"50","speed_mm_s":"1","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.1025939752352","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.1924","depth_um":"","Y_kPa":"80","qn_N_m":"0.10908721729507","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-50-1-0","material":"Medium A","scenario":"adverse","mode":"steady","h_um":"50","speed_mm_s":"1","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.2128533727588","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.21164","depth_um":"","Y_kPa":"72","qn_N_m":"0.11999593902458","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-50-2-0","material":"Medium A","scenario":"base","mode":"steady","h_um":"50","speed_mm_s":"2","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.3021553932892","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.2262","depth_um":"","Y_kPa":"80","qn_N_m":"0.12530830705805","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-50-2-0","material":"Medium A","scenario":"adverse","mode":"steady","h_um":"50","speed_mm_s":"2","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.4323709326182","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.24882","depth_um":"","Y_kPa":"72","qn_N_m":"0.13783913776386","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-50-4-0","material":"Medium A","scenario":"base","mode":"steady","h_um":"50","speed_mm_s":"4","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.5378359635155","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.26","depth_um":"","Y_kPa":"80","qn_N_m":"0.14394144618505","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-50-4-0","material":"Medium A","scenario":"adverse","mode":"steady","h_um":"50","speed_mm_s":"4","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.691619559867","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.286","depth_um":"","Y_kPa":"72","qn_N_m":"0.15833559080355","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-50-8-0","material":"Medium A","scenario":"base","mode":"steady","h_um":"50","speed_mm_s":"8","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.8161729873942","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.2938","depth_um":"","Y_kPa":"80","qn_N_m":"0.16534530244866","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-50-8-0","material":"Medium A","scenario":"adverse","mode":"steady","h_um":"50","speed_mm_s":"8","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.9977902861336","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.32318","depth_um":"","Y_kPa":"72","qn_N_m":"0.18187983269353","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-50-1-0","material":"Medium B","scenario":"base","mode":"steady","h_um":"50","speed_mm_s":"1","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.0584902162258","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.0444","depth_um":"","Y_kPa":"51","qn_N_m":"0.13985540678855","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-50-1-0","material":"Medium B","scenario":"adverse","mode":"steady","h_um":"50","speed_mm_s":"1","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.1643392378484","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.04884","depth_um":"","Y_kPa":"45.9","qn_N_m":"0.15384094746741","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-50-2-0","material":"Medium B","scenario":"base","mode":"steady","h_um":"50","speed_mm_s":"2","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.2500691775577","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.0522","depth_um":"","Y_kPa":"51","qn_N_m":"0.16065167571545","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-50-2-0","material":"Medium B","scenario":"adverse","mode":"steady","h_um":"50","speed_mm_s":"2","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.3750760953134","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.05742","depth_um":"","Y_kPa":"45.9","qn_N_m":"0.176716843287","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-50-4-0","material":"Medium B","scenario":"base","mode":"steady","h_um":"50","speed_mm_s":"4","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.4763225249749","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.06","depth_um":"","Y_kPa":"51","qn_N_m":"0.18454031562186","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-50-4-0","material":"Medium B","scenario":"adverse","mode":"steady","h_um":"50","speed_mm_s":"4","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.6239547774723","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.066","depth_um":"","Y_kPa":"45.9","qn_N_m":"0.20299434718404","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-50-8-0","material":"Medium B","scenario":"base","mode":"steady","h_um":"50","speed_mm_s":"8","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.7435260678984","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.0678","depth_um":"","Y_kPa":"51","qn_N_m":"0.21198115698546","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-50-8-0","material":"Medium B","scenario":"adverse","mode":"steady","h_um":"50","speed_mm_s":"8","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.9178786746883","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.07458","depth_um":"","Y_kPa":"45.9","qn_N_m":"0.23317927268401","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-50-1-0","material":"Medium C","scenario":"base","mode":"steady","h_um":"50","speed_mm_s":"1","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"0.59981112252797","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.0259","depth_um":"","Y_kPa":"22","qn_N_m":"0.055942162715421","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-50-1-0","material":"Medium C","scenario":"adverse","mode":"steady","h_um":"50","speed_mm_s":"1","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"0.65979223478077","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.02849","depth_um":"","Y_kPa":"19.8","qn_N_m":"0.061536378986963","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-50-2-0","material":"Medium C","scenario":"base","mode":"steady","h_um":"50","speed_mm_s":"2","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"0.70837253394935","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.03045","depth_um":"","Y_kPa":"22","qn_N_m":"0.064260670286181","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-50-2-0","material":"Medium C","scenario":"adverse","mode":"steady","h_um":"50","speed_mm_s":"2","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"0.77920978734428","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.033495","depth_um":"","Y_kPa":"19.8","qn_N_m":"0.070686737314799","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-50-4-0","material":"Medium C","scenario":"base","mode":"steady","h_um":"50","speed_mm_s":"4","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"0.83658276415242","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.035","depth_um":"","Y_kPa":"22","qn_N_m":"0.073816126248743","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-50-4-0","material":"Medium C","scenario":"adverse","mode":"steady","h_um":"50","speed_mm_s":"4","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"0.92024104056766","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.0385","depth_um":"","Y_kPa":"19.8","qn_N_m":"0.081197738873617","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-50-8-0","material":"Medium C","scenario":"base","mode":"steady","h_um":"50","speed_mm_s":"8","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"0.98799810514244","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.03955","depth_um":"","Y_kPa":"22","qn_N_m":"0.084792462794184","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-50-8-0","material":"Medium C","scenario":"adverse","mode":"steady","h_um":"50","speed_mm_s":"8","f_Hz":"","stroke_mm":"","separates":"yes","Cq_N_m":"1.0867979156567","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.043505","depth_um":"","Y_kPa":"19.8","qn_N_m":"0.093271709073603","R_um":"10","a_um":"","L_um":"","inplane_kPa":"","bound_from_um":"","zeta_Pas_m":"","Grel_kPa":"","ref_f_Hz":"","ref_speed_mm_s":"","ref_stroke_mm":"","ref_power_W_m":"","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-2000-0.2-60","material":"Medium A","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.2","f_Hz":"60","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.865904504327","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.2262","depth_um":"","Y_kPa":"80","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"50.610320784368","bound_from_um":"0","zeta_Pas_m":"310000","Grel_kPa":"1500","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0023405766837183","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-2000-0.2-60","material":"Medium A","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.2","f_Hz":"60","stroke_mm":"0.5","separates":"yes","Cq_N_m":"2.0524949547597","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.24882","depth_um":"","Y_kPa":"72","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"53.140836823587","bound_from_um":"0","zeta_Pas_m":"310000","Grel_kPa":"1500","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0023405766837183","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-2000-0.2-85","material":"Medium A","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.2","f_Hz":"85","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.5676733496643","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.2262","depth_um":"","Y_kPa":"80","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"50.610320784368","bound_from_um":"0","zeta_Pas_m":"310000","Grel_kPa":"1500","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0023405766837183","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-2000-0.2-85","material":"Medium A","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.2","f_Hz":"85","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.7244406846308","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.24882","depth_um":"","Y_kPa":"72","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"53.140836823587","bound_from_um":"0","zeta_Pas_m":"310000","Grel_kPa":"1500","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0023405766837183","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-2000-0.2-110","material":"Medium A","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.2","f_Hz":"110","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.378061804776","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.2262","depth_um":"","Y_kPa":"80","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"50.610320784368","bound_from_um":"0","zeta_Pas_m":"310000","Grel_kPa":"1500","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0023405766837183","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-2000-0.2-110","material":"Medium A","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.2","f_Hz":"110","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.5158679852536","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.24882","depth_um":"","Y_kPa":"72","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"53.140836823587","bound_from_um":"0","zeta_Pas_m":"310000","Grel_kPa":"1500","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0023405766837183","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-2000-0.4-60","material":"Medium A","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.4","f_Hz":"60","stroke_mm":"0.5","separates":"yes","Cq_N_m":"2.143361434702","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.26","depth_um":"","Y_kPa":"80","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"55","bound_from_um":"0","zeta_Pas_m":"310000","Grel_kPa":"1500","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0023405766837183","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-2000-0.4-60","material":"Medium A","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.4","f_Hz":"60","stroke_mm":"0.5","separates":"yes","Cq_N_m":"2.3576975781722","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.286","depth_um":"","Y_kPa":"72","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"57.75","bound_from_um":"0","zeta_Pas_m":"310000","Grel_kPa":"1500","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0023405766837183","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-2000-0.4-85","material":"Medium A","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.4","f_Hz":"85","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.8007837979321","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.26","depth_um":"","Y_kPa":"80","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"55","bound_from_um":"0","zeta_Pas_m":"310000","Grel_kPa":"1500","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0023405766837183","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-2000-0.4-85","material":"Medium A","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.4","f_Hz":"85","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.9808621777253","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.286","depth_um":"","Y_kPa":"72","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"57.75","bound_from_um":"0","zeta_Pas_m":"310000","Grel_kPa":"1500","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0023405766837183","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-2000-0.4-110","material":"Medium A","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.4","f_Hz":"110","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.5829773282304","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.26","depth_um":"","Y_kPa":"80","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"55","bound_from_um":"0","zeta_Pas_m":"310000","Grel_kPa":"1500","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0023405766837183","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-2000-0.4-110","material":"Medium A","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.4","f_Hz":"110","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.7412750610534","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.286","depth_um":"","Y_kPa":"72","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"57.75","bound_from_um":"0","zeta_Pas_m":"310000","Grel_kPa":"1500","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0023405766837183","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-2000-0.8-60","material":"Medium A","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.8","f_Hz":"60","stroke_mm":"0.5","separates":"no","Cq_N_m":"2.4620757542062","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.2938","depth_um":"","Y_kPa":"80","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"59.770417438933","bound_from_um":"0","zeta_Pas_m":"310000","Grel_kPa":"1500","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0023405766837183","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-2000-0.8-60","material":"Medium A","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.8","f_Hz":"60","stroke_mm":"0.5","separates":"no","Cq_N_m":"2.7082833296269","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.32318","depth_um":"","Y_kPa":"72","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"62.75893831088","bound_from_um":"0","zeta_Pas_m":"310000","Grel_kPa":"1500","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0023405766837183","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-2000-0.8-85","material":"Medium A","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.8","f_Hz":"85","stroke_mm":"0.5","separates":"yes","Cq_N_m":"2.0685573863899","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.2938","depth_um":"","Y_kPa":"80","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"59.770417438933","bound_from_um":"0","zeta_Pas_m":"310000","Grel_kPa":"1500","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0023405766837183","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-2000-0.8-85","material":"Medium A","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.8","f_Hz":"85","stroke_mm":"0.5","separates":"yes","Cq_N_m":"2.2754131250289","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.32318","depth_um":"","Y_kPa":"72","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"62.75893831088","bound_from_um":"0","zeta_Pas_m":"310000","Grel_kPa":"1500","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0023405766837183","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-2000-0.8-110","material":"Medium A","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.8","f_Hz":"110","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.8183634529359","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.2938","depth_um":"","Y_kPa":"80","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"59.770417438933","bound_from_um":"0","zeta_Pas_m":"310000","Grel_kPa":"1500","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0023405766837183","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"A-2000-0.8-110","material":"Medium A","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.8","f_Hz":"110","stroke_mm":"0.5","separates":"yes","Cq_N_m":"2.0001997982294","Eeff_kPa":"","Er_kPa":"4500","rho":"3","tau_ms":"4","ell_um":"6","r":"0.32318","depth_um":"","Y_kPa":"72","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"62.75893831088","bound_from_um":"0","zeta_Pas_m":"310000","Grel_kPa":"1500","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0023405766837183","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"2","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-2000-0.2-60","material":"Medium B","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.2","f_Hz":"60","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.7912683241539","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.0522","depth_um":"","Y_kPa":"51","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"28.525817169371","bound_from_um":"0","zeta_Pas_m":"215000","Grel_kPa":"300","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0016233031838692","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-2000-0.2-60","material":"Medium B","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.2","f_Hz":"60","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.9703951565693","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.05742","depth_um":"","Y_kPa":"45.9","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"29.95210802784","bound_from_um":"0","zeta_Pas_m":"215000","Grel_kPa":"300","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0016233031838692","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-2000-0.2-85","material":"Medium B","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.2","f_Hz":"85","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.5049664156778","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.0522","depth_um":"","Y_kPa":"51","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"28.525817169371","bound_from_um":"0","zeta_Pas_m":"215000","Grel_kPa":"300","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0016233031838692","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-2000-0.2-85","material":"Medium B","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.2","f_Hz":"85","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.6554630572455","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.05742","depth_um":"","Y_kPa":"45.9","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"29.95210802784","bound_from_um":"0","zeta_Pas_m":"215000","Grel_kPa":"300","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0016233031838692","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-2000-0.2-110","material":"Medium B","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.2","f_Hz":"110","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.3229393325849","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.0522","depth_um":"","Y_kPa":"51","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"28.525817169371","bound_from_um":"0","zeta_Pas_m":"215000","Grel_kPa":"300","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0016233031838692","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-2000-0.2-110","material":"Medium B","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.2","f_Hz":"110","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.4552332658434","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.05742","depth_um":"","Y_kPa":"45.9","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"29.95210802784","bound_from_um":"0","zeta_Pas_m":"215000","Grel_kPa":"300","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0016233031838692","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-2000-0.4-60","material":"Medium B","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.4","f_Hz":"60","stroke_mm":"0.5","separates":"yes","Cq_N_m":"2.0576269773139","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.06","depth_um":"","Y_kPa":"51","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"31","bound_from_um":"0","zeta_Pas_m":"215000","Grel_kPa":"300","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0016233031838692","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-2000-0.4-60","material":"Medium B","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.4","f_Hz":"60","stroke_mm":"0.5","separates":"yes","Cq_N_m":"2.2633896750453","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.066","depth_um":"","Y_kPa":"45.9","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"32.55","bound_from_um":"0","zeta_Pas_m":"215000","Grel_kPa":"300","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0016233031838692","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-2000-0.4-85","material":"Medium B","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.4","f_Hz":"85","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.7287524460148","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.06","depth_um":"","Y_kPa":"51","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"31","bound_from_um":"0","zeta_Pas_m":"215000","Grel_kPa":"300","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0016233031838692","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-2000-0.4-85","material":"Medium B","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.4","f_Hz":"85","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.9016276906163","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.066","depth_um":"","Y_kPa":"45.9","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"32.55","bound_from_um":"0","zeta_Pas_m":"215000","Grel_kPa":"300","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0016233031838692","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-2000-0.4-110","material":"Medium B","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.4","f_Hz":"110","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.5196582351012","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.06","depth_um":"","Y_kPa":"51","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"31","bound_from_um":"0","zeta_Pas_m":"215000","Grel_kPa":"300","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0016233031838692","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-2000-0.4-110","material":"Medium B","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.4","f_Hz":"110","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.6716240586113","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.066","depth_um":"","Y_kPa":"45.9","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"32.55","bound_from_um":"0","zeta_Pas_m":"215000","Grel_kPa":"300","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0016233031838692","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-2000-0.8-60","material":"Medium B","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.8","f_Hz":"60","stroke_mm":"0.5","separates":"no","Cq_N_m":"2.363592724038","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.0678","depth_um":"","Y_kPa":"51","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"33.688780738308","bound_from_um":"0","zeta_Pas_m":"215000","Grel_kPa":"300","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0016233031838692","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-2000-0.8-60","material":"Medium B","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.8","f_Hz":"60","stroke_mm":"0.5","separates":"no","Cq_N_m":"2.5999519964418","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.07458","depth_um":"","Y_kPa":"45.9","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"35.373219775223","bound_from_um":"0","zeta_Pas_m":"215000","Grel_kPa":"300","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0016233031838692","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-2000-0.8-85","material":"Medium B","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.8","f_Hz":"85","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.9858150909343","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.0678","depth_um":"","Y_kPa":"51","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"33.688780738308","bound_from_um":"0","zeta_Pas_m":"215000","Grel_kPa":"300","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0016233031838692","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-2000-0.8-85","material":"Medium B","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.8","f_Hz":"85","stroke_mm":"0.5","separates":"yes","Cq_N_m":"2.1843966000278","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.07458","depth_um":"","Y_kPa":"45.9","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"35.373219775223","bound_from_um":"0","zeta_Pas_m":"215000","Grel_kPa":"300","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0016233031838692","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-2000-0.8-110","material":"Medium B","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.8","f_Hz":"110","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.7456289148184","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.0678","depth_um":"","Y_kPa":"51","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"33.688780738308","bound_from_um":"0","zeta_Pas_m":"215000","Grel_kPa":"300","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0016233031838692","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"B-2000-0.8-110","material":"Medium B","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.8","f_Hz":"110","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.9201918063003","Eeff_kPa":"","Er_kPa":"900","rho":"4","tau_ms":"7","ell_um":"6","r":"0.07458","depth_um":"","Y_kPa":"45.9","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"35.373219775223","bound_from_um":"0","zeta_Pas_m":"215000","Grel_kPa":"300","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.0016233031838692","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"9","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-2000-0.2-60","material":"Medium C","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.2","f_Hz":"60","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.0150520503539","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.03045","depth_um":"","Y_kPa":"22","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"12.882627108748","bound_from_um":"0","zeta_Pas_m":"95000","Grel_kPa":"60","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.00071727349984917","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-2000-0.2-60","material":"Medium C","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.2","f_Hz":"60","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.1165572553893","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.033495","depth_um":"","Y_kPa":"19.8","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"13.526758464186","bound_from_um":"0","zeta_Pas_m":"95000","Grel_kPa":"60","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.00071727349984917","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-2000-0.2-85","material":"Medium C","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.2","f_Hz":"85","stroke_mm":"0.5","separates":"yes","Cq_N_m":"0.8528143022174","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.03045","depth_um":"","Y_kPa":"22","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"12.882627108748","bound_from_um":"0","zeta_Pas_m":"95000","Grel_kPa":"60","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.00071727349984917","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-2000-0.2-85","material":"Medium C","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.2","f_Hz":"85","stroke_mm":"0.5","separates":"yes","Cq_N_m":"0.93809573243914","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.033495","depth_um":"","Y_kPa":"19.8","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"13.526758464186","bound_from_um":"0","zeta_Pas_m":"95000","Grel_kPa":"60","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.00071727349984917","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-2000-0.2-110","material":"Medium C","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.2","f_Hz":"110","stroke_mm":"0.5","separates":"yes","Cq_N_m":"0.74966562179813","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.03045","depth_um":"","Y_kPa":"22","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"12.882627108748","bound_from_um":"0","zeta_Pas_m":"95000","Grel_kPa":"60","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.00071727349984917","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-2000-0.2-110","material":"Medium C","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.2","f_Hz":"110","stroke_mm":"0.5","separates":"yes","Cq_N_m":"0.82463218397794","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.033495","depth_um":"","Y_kPa":"19.8","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"13.526758464186","bound_from_um":"0","zeta_Pas_m":"95000","Grel_kPa":"60","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.00071727349984917","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-2000-0.4-60","material":"Medium C","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.4","f_Hz":"60","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.1659886204779","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.035","depth_um":"","Y_kPa":"22","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"14","bound_from_um":"0","zeta_Pas_m":"95000","Grel_kPa":"60","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.00071727349984917","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-2000-0.4-60","material":"Medium C","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.4","f_Hz":"60","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.2825874825257","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.0385","depth_um":"","Y_kPa":"19.8","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"14.7","bound_from_um":"0","zeta_Pas_m":"95000","Grel_kPa":"60","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.00071727349984917","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-2000-0.4-85","material":"Medium C","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.4","f_Hz":"85","stroke_mm":"0.5","separates":"yes","Cq_N_m":"0.97962638607507","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.035","depth_um":"","Y_kPa":"22","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"14","bound_from_um":"0","zeta_Pas_m":"95000","Grel_kPa":"60","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.00071727349984917","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-2000-0.4-85","material":"Medium C","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.4","f_Hz":"85","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.0775890246826","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.0385","depth_um":"","Y_kPa":"19.8","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"14.7","bound_from_um":"0","zeta_Pas_m":"95000","Grel_kPa":"60","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.00071727349984917","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-2000-0.4-110","material":"Medium C","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.4","f_Hz":"110","stroke_mm":"0.5","separates":"yes","Cq_N_m":"0.86113966655734","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.035","depth_um":"","Y_kPa":"22","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"14","bound_from_um":"0","zeta_Pas_m":"95000","Grel_kPa":"60","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.00071727349984917","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-2000-0.4-110","material":"Medium C","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.4","f_Hz":"110","stroke_mm":"0.5","separates":"yes","Cq_N_m":"0.94725363321307","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.0385","depth_um":"","Y_kPa":"19.8","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"14.7","bound_from_um":"0","zeta_Pas_m":"95000","Grel_kPa":"60","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.00071727349984917","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-2000-0.8-60","material":"Medium C","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.8","f_Hz":"60","stroke_mm":"0.5","separates":"no","Cq_N_m":"1.3393692102882","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.03955","depth_um":"","Y_kPa":"22","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"15.214288075365","bound_from_um":"0","zeta_Pas_m":"95000","Grel_kPa":"60","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.00071727349984917","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-2000-0.8-60","material":"Medium C","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.8","f_Hz":"60","stroke_mm":"0.5","separates":"no","Cq_N_m":"1.473306131317","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.043505","depth_um":"","Y_kPa":"19.8","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"15.975002479133","bound_from_um":"0","zeta_Pas_m":"95000","Grel_kPa":"60","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.00071727349984917","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-2000-0.8-85","material":"Medium C","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.8","f_Hz":"85","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.1252952181961","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.03955","depth_um":"","Y_kPa":"22","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"15.214288075365","bound_from_um":"0","zeta_Pas_m":"95000","Grel_kPa":"60","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.00071727349984917","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-2000-0.8-85","material":"Medium C","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.8","f_Hz":"85","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.2378247400157","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.043505","depth_um":"","Y_kPa":"19.8","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"15.975002479133","bound_from_um":"0","zeta_Pas_m":"95000","Grel_kPa":"60","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.00071727349984917","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-2000-0.8-110","material":"Medium C","scenario":"base","mode":"vibration","h_um":"2000","speed_mm_s":"0.8","f_Hz":"110","stroke_mm":"0.5","separates":"yes","Cq_N_m":"0.98918971839711","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.03955","depth_um":"","Y_kPa":"22","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"15.214288075365","bound_from_um":"0","zeta_Pas_m":"95000","Grel_kPa":"60","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.00071727349984917","lead_mm":"2","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""},{"id":"C-2000-0.8-110","material":"Medium C","scenario":"adverse","mode":"vibration","h_um":"2000","speed_mm_s":"0.8","f_Hz":"110","stroke_mm":"0.5","separates":"yes","Cq_N_m":"1.0881086902368","Eeff_kPa":"","Er_kPa":"180","rho":"3","tau_ms":"9","ell_um":"6","r":"0.043505","depth_um":"","Y_kPa":"19.8","qn_N_m":"","R_um":"","a_um":"2.5","L_um":"50","inplane_kPa":"15.975002479133","bound_from_um":"0","zeta_Pas_m":"95000","Grel_kPa":"60","ref_f_Hz":"60","ref_speed_mm_s":"0.4","ref_stroke_mm":"0.5","ref_power_W_m":"0.00071727349984917","lead_mm":"1.8","span_mm":"1","angle_deg":"15","failure_pct":"22","source":"Synthetic numerical example","gamma_J_m2":"","Cq_over_gamma":""}];</script>
+<script>
+'use strict';
+
+
+/* CSV and export helpers. Only the selected local file is read. */
+function readCSV(source,fields) {
+  const text=String(source).replace(/^\uFEFF/,'');
+  const records=[];
+  let item='',cells=[],quoted=false,ended=false,line=1,row=1;
+  const push=()=>{cells.push(item);item='';ended=false};
+  const fail=cause=>{throw new Error('Line '+line+' — '+cause)};
+  const next=()=>{
+    push();
+    if(cells.some(c=>c.trim().length>0))records.push({row,cells});
+    cells=[];row=line+1;
+  };
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(quoted){
+      if(c==='"'){
+        if(text[i+1]==='"'){item+='"';i++}
+        else {quoted=false;ended=true}
+      } else {
+        if(c==='\n'||(c==='\r'&&text[i+1]!=='\n'))line++;
+        item+=c;
+      }
+    } else if(c===',')push();
+    else if(c==='\r'||c==='\n'){
+      next();
+      if(c==='\r'&&text[i+1]==='\n')i++;
+      line++;
+    } else if(ended&&c.trim())fail('Unexpected character after a closing quote.');
+    else if(c==='"'){
+      if(item!=='')fail('Unexpected quote inside an unquoted field.');
+      quoted=true;
+    } else if(!ended)item+=c;
+  }
+  if(quoted)fail('A quoted field is missing its closing quote.');
+  next();
+  if(!records.length)throw new Error('The file is empty.');
+  const headers=records[0].cells.map(s=>s.trim());
+  if(headers.length===1&&/[;\t]/.test(headers[0]))throw new Error('This file needs comma separators and decimal points.');
+  const seen=new Set();
+  for(const h of headers){
+    if(!h)throw new Error('One of the column names is blank.');
+    if(seen.has(h))throw new Error('Repeated column name “'+h+'”.');
+    seen.add(h);
+  }
+  const unknown=headers.filter(h=>!fields.includes(h));
+  if(unknown.length)throw new Error('Unrecognized column name “'+unknown[0]+'”. Compare the header with the template.');
+  if(records.length===1)throw new Error('The file has a header but no data rows.');
+  return records.slice(1).map(({cells,row})=>{
+    if(cells.length!==headers.length)throw new Error('Line '+row+' contains '+cells.length+' fields. The header has '+headers.length+'.');
+    return Object.fromEntries(headers.map((h,i)=>[h,cells[i].trim()]));
+  });
+}
+function asCSV(items,fields){
+  const encode=x=>{
+    if(x===null||x===undefined)return '';
+    let s=String(x);
+    if(typeof x==='string'&&/^[\s\u0000-\u001f]*[=@+\-]/.test(s)&&!/^[-+]?(?:\d+\.?\d*|\.\d+)(?:[Ee][\-+]?\d+)?$/.test(s.trim()))s="'"+s;
+    return /[",\r\n]|^\s|\s$/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+  };
+  return '\uFEFF'+[fields.map(encode).join(','),...items.map(o=>fields.map(k=>encode(o[k])).join(','))].join('\r\n')+'\r\n';
+}
+function saveCSV(filename,items,fields) {
+  const url=URL.createObjectURL(new Blob([asCSV(items,fields)],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');
+  link.href=url;link.download=filename;
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+
+const el=id=>document.getElementById(id);
+const fmt=(x,n=4)=>x==null?'—':Number(x.toPrecision(n)).toString();
+const pct=x=>fmt(x,4)+'%';
+const node=(tag,text,cls)=>{
+  const n=document.createElement(tag);
+  if(text!=null)n.textContent=text;
+  if(cls)n.className=cls;
+  return n;
+};
+function config(){
+  const c={};
+  for(const k of ['h','spacing','error_pct','b','min_speed','peak_cap']){
+    const e=el(k);
+    if(e.validity.badInput||!e.checkValidity())throw new Error('Check the field “'+(e.labels?.[0]?.textContent?.trim()||k)+'”.');
+    c[k]=e.value===''?null:e.valueAsNumber;
+  }
+  if(!(c.h>0&&c.spacing>0&&c.b>0))throw new Error('Thickness, landmark spacing and protected depth must all be positive.');
+  c.objective=el('objective').value;
+  c.require_depth=el('require_depth').checked;
+  return c;
+}
+function updateBudget(c){
+  const tol=c.spacing*c.error_pct/100;
+  el('limit').replaceChildren('Allowed change in spacing ',node('strong',fmt(tol)+' µm'),' across ',node('span',fmt(c.spacing)+' µm'),'.');
+  el('example').textContent='Keeping each landmark within '+fmt(tol/2)+' µm of its initial position at imaging is sufficient. The allowable peak depends on recovery in each row.';
+  el('depth').replaceChildren('Test for yielding at depths ',node('strong','≥ '+fmt(c.b)+' µm'),'.');
+  el('depthNote').textContent='The trial stress must stay below the yield strength. '+(c.b>=c.h?'Here the protected depth starts at or beyond one full section thickness.':'The application sets the protected depth independently of thickness.');
+}
+// The Muir rows use kPa, J/m² and the respective reported spreads.
+// The wax values combine literature estimates. Do not merge these with tensile data.
+const spacingSources=[
+  ['1.5% agarose',26,.23,2,.05],
+  ['2% agarose',60,.42,6,.15],
+  ['3% agarose',114,.48,3,.19],
+  ['4% agarose',172,.72,5,.16],
+  ['5% agarose',221,1.49,7,.36],
+  ['Wax I',133000,.91*(.082e6)**2/133e6,null,null],
+  ['Wax II',47700,469,13700,0]
+];
+const tensileSources=[
+  ['Wax, 23 °C',.0105],['Wax, 30 °C',.026],['Wax, 40 °C',.042],['2% agarose',.179]
+];
+function bendReference(h_um,d){
+  // Analytical inverse evaluated at the mean failure strain.
+  const h=h_um/1000,t=Math.PI/12,c=1,span=Math.min(c,d*Math.cos(t)),z=span*Math.tan(t);
+  const hk=h*2*z/((d+span)**2+z*z);
+  const strain=hk>=1-4e-13?null:hk/(2-hk);
+  const limits=tensileSources.map(([name,e])=>{
+    const k=2*e/((1+e)*h),x=Math.tan(t/2)/k,tip=c*Math.tan(t);
+    const critical=x*Math.cos(t)<=c?x:Math.sqrt(tip*(2/k-tip))-c;
+    return {name,e,critical,above:d>critical*(1+4e-13)};
+  });
+  return {strain,limits};
+}
+function spacingReference(budget,product,pair=null){
+  const rows=pair?[...spacingSources,['Your material',...pair,null,null]]:spacingSources;
+  return rows.map(([name,E,G,dE,dG])=>{
+    const length=1000*G/E,upper=dE===null?null:1000*(G+dG)/(E-dE);
+    return {name,length,bound:2*product*length,max:budget/(2*length),adverse:upper===null?null:budget/(2*upper)};
+  });
+}
+function updatePapers(){
+  const lead=el('refLead'),factor=el('refFactor'),d=lead.valueAsNumber,z=factor.valueAsNumber;
+  const lhs=el('bendSamples'),rhs=el('spacingSamples'),left=el('bendReading'),right=el('spacingReading');
+  const unit=v=>v<.1?fmt(v*1000)+' µm':fmt(v)+' mm';
+  lhs.replaceChildren();rhs.replaceChildren();el('pairNotice').textContent='';
+  if(!cfg){
+    left.textContent=right.textContent='Check the imaging and cutting requirements above.';
+    return;
+  }
+  if(!lead.checkValidity()||!(d>0&&d<=1e30)){
+    left.textContent='Enter a positive separation lead.';
+  }else{
+    const {strain,limits}=bendReference(cfg.h,d);
+    left.replaceChildren('At '+fmt(cfg.h,7)+' µm thickness, ',strain===null?
+      node('strong','the parallel faces cannot clear this bevel.'):
+      node('strong','minimum tensile strain is '+pct(100*strain)+'.'));
+    for(const {name,e,critical,above} of limits){
+      const tr=node('tr');
+      tr.append(node('td',name),node('td',pct(100*e)),node('td',unit(critical)),node('td',above?'Above':'At or below'));
+      lhs.append(tr);
+    }
+  }
+  if(!factor.checkValidity()||!(z>=0&&z<=1e30)){
+    right.textContent='Enter a nonnegative product.';
+  }else{
+    const budget=cfg.spacing*cfg.error_pct/100;
+    right.replaceChildren('Compare 2αr',node('sub','I'),'Γ/E with the ',node('strong',fmt(budget)+' µm spacing budget.'));
+    const inputs=[el('refE'),el('refGamma')];
+    let pair=null;
+    if(inputs.some(x=>x.value!==''||x.validity.badInput)){
+      if(inputs.every(x=>x.checkValidity()&&x.valueAsNumber>=1e-30&&x.valueAsNumber<=1e30)){
+        pair=inputs.map(x=>x.valueAsNumber);
+      }else{
+        el('pairNotice').textContent='Enter both positive values for the same material to add a comparison row.';
+      }
+    }
+    for(const {name,length,bound,max,adverse} of spacingReference(budget,z,pair)){
+      const tr=node('tr'),over=bound>budget*(1+4e-13);
+      const val=node('td',fmt(bound),over?'beyond':'');
+      if(over)val.setAttribute('aria-label',fmt(bound)+' µm exceeds budget');
+      tr.append(node('td',name),node('td',fmt(length)),val,node('td',fmt(max)),node('td',fmt(adverse)));
+      rhs.append(tr);
+    }
+  }
+}
+let dataset=demo,source='',results=[],cfg=null,page=0,available=[],generation=0;
+const perPage=24;
+const presets=[...document.querySelectorAll('[data-thick]')];
+function setData(rows,name){
+  dataset=rows;source=name;
+  el('illustration').hidden=Boolean(source);
+  el('filename').replaceChildren(node('b',name||'Synthetic example'),'  ·  '+rows.length+' rows');
+  available=[...new Set(rows.map(row=>Number(row.h_um)))].sort((a,b)=>a-b);
+  el('thicknessList').replaceChildren(...available.slice(0,250).map(t=>{const n=node('option');n.value=String(t);return n}));
+  el('fileError').textContent='';
+  el('show').value='all';
+  update();
+}
+function setting(v){
+  return fmt(v.speed_mm_s,6)+' mm/s'+(v.mode==='vibration'?' · '+fmt(v.f_Hz,6)+' Hz · '+fmt(v.stroke_mm,6)+' mm stroke':' · steady');
+}
+const singular=(n,label)=>n+' '+label+(n===1?'':'s');
+function renderSummary(){
+  const count=s=>results.filter(v=>v.status===s).length;
+  const hits=results.filter(v=>v.rank===1);
+  const v=hits[0],isSpacing=cfg.objective==='spacing';
+  const objective=isSpacing?'spacing error bound':'peak motion';
+  const n=count('eligible'),u=count('unresolved'),e=count('excluded');
+  el('summary').textContent=n+' eligible  ·  '+u+' unresolved  ·  '+e+' excluded';
+  el('verdict').dataset.empty=String(!v);
+  el('peakHead').classList.toggle('selected',!isSpacing);
+  el('spacingHead').classList.toggle('selected',isSpacing);
+  if(!results.length){
+    el('vtitle').textContent='No matching rows';
+    el('best').textContent='No settings at '+fmt(cfg.h,7)+' µm';
+    el('interpret').textContent='Available thicknesses in µm include '+available.slice(0,12).join(', ')+(available.length>12?' …':'.')+' Only matching rows are compared.';
+  }else if(!v){
+    el('vtitle').textContent='No selection';
+    el('best').textContent='No setting meets every requirement with the available data.';
+    el('interpret').textContent=u?'Open the unresolved rows to see which inputs are missing or which bounds exceed the target.':'Every candidate is excluded under the current requirements and model assumptions.';
+  }else{
+    el('vtitle').textContent=(source?'Imported data':'Synthetic example')+'  ·  '+(hits.length>1?'Tied minimum':'Lowest '+objective);
+    el('best').textContent=hits.length>1?hits.length+' equally ranked settings  ·  '+fmt(v.score)+' µm '+objective:v.material+'  ·  '+setting(v);
+    const other=isSpacing?'peak_um':'error_um',opposite=results.filter(s=>s.status==='eligible').reduce((a,b)=>a[other]<=b[other]?a:b);
+    const alt=hits.every(t=>t[other]>opposite[other])?' '+opposite.id+' gives the smallest '+(isSpacing?'peak motion':'spacing error bound')+'.':'';
+    el('interpret').textContent=(hits.length>1?'All tied IDs carry rank 1.':'Setting '+v.id+' has a worst-case '+objective+' of '+fmt(v.score)+' µm over '+singular(v.scenarios,'scenario')+'.')+alt+' '+(source?'The ranking covers only the supplied settings.':'The example illustrates selection with synthetic data.');
+  }
+  el('export').disabled=!results.length;
+  renderRows();
+}
+function datum(label,val,n,cls){
+  const cell=node('td',fmt(val,n),'numeric'+(cls?' '+cls:''));
+  cell.dataset.title=label;
+  if(val!=null)cell.title=label+'  '+String(val);
+  return cell;
+}
+function detail(v){
+  const exp=node('details',null,'scenario');
+  exp.append(node('summary',singular(v.scenarios,'scenario')));
+  for(const info of v.details||[]){
+    const p=node('p');p.append(node('b',info.scenario));
+    const values=['Required Y '+fmt(info.Yreq_kPa)+' kPa','Supplied Y '+fmt(info.Ymin_kPa)+' kPa','Peak '+fmt(info.peak_um)+' µm','Error '+fmt(info.error_um)+' µm'];
+    if(info.qn_limit_N_m!=null)values.push('Normal load limit '+fmt(info.qn_limit_N_m)+' N/m');
+    if(info.yield_peak_um!=null)values.push('Motion at trial yield for proportional loads '+fmt(info.yield_peak_um)+' µm');
+    if(info.r2!=null)values.push('Normalized shear bound '+fmt(info.r2));
+    const notes=[...info.out,...info.miss,...info.note].join(' / ');
+    p.append(' · '+values.join(' · ')+(notes?' · '+notes:''));
+    exp.append(p);
+  }
+  return exp;
+}
+function candidate(v){
+  const tr=node('tr');
+  if(v.rank===1)tr.className='first';
+  const material=node('td');
+  material.append(node('b',v.material,'material'),node('span',v.id,'sub'));
+  const speed=node('td',fmt(v.speed_mm_s,6)+' mm/s','setting');
+  speed.append(node('span',v.mode==='vibration'?fmt(v.f_Hz,6)+' Hz · '+fmt(v.stroke_mm,6)+' mm stroke':'Steady','sub'));
+  const why=node('td');
+  const status=(v.rank?'#'+v.rank+'  ':'')+v.status.charAt(0).toUpperCase()+v.status.slice(1);
+  why.append(node('span',status,'flag '+v.status),node('span',v.reason,'sub'));
+  if(v.details?.length)why.append(detail(v));
+  const error=datum('Error (µm)',v.error_um,4,cfg.objective==='spacing'?'selected':'');
+  const peak=datum('Peak (µm)',v.peak_um,4,cfg.objective==='peak'?'selected':'');
+  tr.append(material,speed,peak,error,datum('Stress ratio',v.stress,4,v.stress>=1?'above':''),datum('Req. Y (kPa)',v.Yreq_kPa,4),datum('Min. Y (kPa)',v.Ymin_kPa,4),datum('Bend ratio',v.bend,4,v.bend>=1?'above':''),why);
+  return tr;
+}
+function renderRows(){
+  const filter=el('show').value;
+  const selected=filter==='all'?results:results.filter(v=>v.status===filter);
+  const total=selected.length;
+  page=Math.max(0,Math.min(page,Math.ceil(total/perPage)-1));
+  const start=page*perPage,finish=Math.min(start+perPage,total);
+  const body=el('tbody');
+  body.replaceChildren(...selected.slice(start,finish).map(candidate));
+  if(!total){
+    const tr=node('tr'),cell=node('td',results.length?'No settings match this filter.':'No matching settings.');
+    cell.colSpan=9;tr.append(cell);body.append(tr);
+  }
+  el('pager').hidden=total<=perPage;
+  el('range').textContent=(start+1)+'–'+finish+' of '+total;
+  el('prev').disabled=page===0;
+  el('next').disabled=finish>=total;
+}
+function update(){
+  for(const a of presets)a.setAttribute('aria-pressed',String(+a.dataset.thick===el('h').valueAsNumber));
+  const feedback=el('error');
+  try{
+    const s=config(),r=Engine.run(dataset,s);
+    cfg=s;results=r;page=0;
+    feedback.textContent='';
+    el('budget').hidden=false;el('live').hidden=false;
+    updateBudget(s);renderSummary();
+  }catch(error){
+    el('live').hidden=true;el('budget').hidden=true;results=[];cfg=null;
+    feedback.textContent=error.message;
+  }
+  updatePapers();
+}
+function reset(){
+  generation++;
+  for(const [key,value] of Object.entries(Engine.defaults)){
+    if(key==='require_depth')el(key).checked=value;
+    else el(key).value=value??'';
+  }
+  el('h').value='5';
+  el('refLead').value='2';
+  el('refFactor').value='0.10';
+  el('refE').value='';el('refGamma').value='';
+  setData(demo,'');
+}
+async function openCSV(file){
+  if(!file)return;
+  const request=++generation;
+  try{
+    const t=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    if(request!==generation)return;
+    const rows=readCSV(t,Engine.fields);
+    Engine.run(rows,cfg||Engine.defaults);
+    setData(rows,file.name);
+  }catch(error){
+    if(request===generation)el('fileError').textContent='Could not load '+file.name+'. '+error.message+' The previous database remains selected.';
+  }
+}
+function downloadResults(){
+  if(!cfg||!results.length)return;
+  const fields=['database','h_um','spacing_um','allowed_error_pct','b_um','min_speed_mm_s','peak_cap_um','objective','require_depth','id','material','mode','speed_mm_s','f_Hz','stroke_mm','status','rank','score','peak_um','error_um','stress','Yreq_kPa','Ymin_kPa','bend','scenarios','reason'];
+  const items=results.map(v=>({...v,database:source||'Synthetic example',h_um:cfg.h,spacing_um:cfg.spacing,allowed_error_pct:cfg.error_pct,b_um:cfg.b,min_speed_mm_s:cfg.min_speed,peak_cap_um:cfg.peak_cap,objective:cfg.objective,require_depth:cfg.require_depth}));
+  saveCSV('Sectioning-results-'+cfg.h+'um.csv',items,fields);
+}
+for(const a of presets)a.onclick=()=>{el('h').value=a.dataset.thick;update()};
+for(const k of Object.keys(Engine.defaults))el(k).addEventListener('input',update);
+for(const k of ['refLead','refFactor','refE','refGamma'])el(k).addEventListener('input',updatePapers);
+el('show').onchange=()=>{page=0;renderRows()};
+el('prev').onclick=()=>{page--;renderRows()};
+el('next').onclick=()=>{page++;renderRows()};
+el('restore').onclick=reset;
+el('template').onclick=()=>saveCSV('Sectioning-template.csv',[],Engine.fields);
+el('examples').onclick=()=>saveCSV('Sectioning-example.csv',demo,Engine.fields);
+el('export').onclick=downloadResults;
+el('open').onclick=()=>el('file').click();
+el('file').onchange=()=>{const file=el('file').files[0];el('file').value='';openCSV(file)};
+reset();
+
+// Open linked comparisons and instructions, including links within this page.
+function revealSection() {
+  const target=document.getElementById(location.hash.slice(1));
+  if (!target || !['papers','guide','criteria','illustration','results','live','bendTitle','spacingTitle'].includes(target.id)) return;
+  const panel=target.closest('details');
+  if (panel) panel.open=true;
+  requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
+}
+window.addEventListener('hashchange',revealSection);
+document.querySelectorAll('.lablinks a').forEach(a=>a.addEventListener('click',()=>{
+  if(location.hash===a.hash) revealSection();
+}));
+revealSection();
+
+</script>
+</body></html>
