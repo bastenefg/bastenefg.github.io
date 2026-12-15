@@ -14,17 +14,17 @@ jobs:
           import io, urllib.request, urllib.error, zipfile, re, concurrent.futures
           urls = {
             '': b'Mechanics of',
-            '?v=7b1822e': b'Mechanics of',
+            '?v=d074a54': b'explore.js?v=3',
             'index.html': b'Sectioning Lab',
             'sectioning/': b'Section planner',
             'sectioning/index.html': b'Section planner',
             'sectioning/materials.html': b'Compare materials',
             'sectioning/models.html': b'Sectioning models',
-            'sectioning/planner.js': b'orientation',
-            'sectioning/math.js': b'function bevel',
+            'sectioning/planner.js?v=3': b'Governing absolute strain',
+            'sectioning/math.js?v=3': b'first:strain(angle)',
             'sectioning/motion.js': b'Motion',
             'sectioning/pass.js': b'canvas',
-            'sectioning/explore.js': b'orientation',
+            'sectioning/explore.js?v=3': b'Strain along an anatomical axis',
             'sectioning/home.css': b'.hero',
             'sectioning/styles.css': b'.brand',
             'sectioning/Sectioning-Lab.zip': b'PK',
@@ -40,6 +40,7 @@ jobs:
                       if path.endswith('.zip'):
                           archive=zipfile.ZipFile(io.BytesIO(data))
                           ok=ok and archive.testzip() is None and len(archive.namelist())==8
+                          ok=ok and b'Governing absolute strain' in archive.read('planner.js')
                       title=re.search(b'<title>(.*?)</title>',data[:40000],re.S)
                       print('CHECK',url,response.status,len(data),'OK' if ok else 'UNEXPECTED CONTENT', title.group(1).decode('utf-8')[:86] if title else '',response.headers.get('Cache-Control',''),flush=True)
                       return ok
@@ -58,9 +59,12 @@ jobs:
           chrome=shutil.which('google-chrome') or shutil.which('chromium')
           assert chrome
           checks=[
-              ('','One orientation can preserve two distances'),
+              ('','−3.88% along both axes'),
+              ('?v=d074a54#explore?model=orientation&sample=1&angle=45','−5.22% along both axes'),
               ('#explore?model=vibration&freq=85&stroke=1','41.7% faster feed'),
-              ('sectioning/','0.78 µm at 45°'),
+              ('sectioning/','3.88% at 45°'),
+              ('sectioning/?v=d074a54#orientation?preset=2&pair=1&angle=45&eta=5','5.22% at 45°'),
+              ('sectioning/#orientation?preset=0&pair=1&angle=45&s=20&tol=1','3.88% at 45°'),
               ('sectioning/index.html#bevel?preset=2&micro=1&h=0.005&theta=23&d=0.05','1.03% minimum tensile strain')]
           results=[]
           for path,marker in checks:

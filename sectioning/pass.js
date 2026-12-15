@@ -7,8 +7,6 @@
  const W=346,D=210,H=87, base=222, ix=52, u=.70, v=-.411, slope=.263;
  const pt=(x,y=0,z=0)=>[ix+x+y*u,base+slope*x+v*y-z];
  const far=p=>[p[0]+D*u,p[1]+D*v], down=(p,y)=>[p[0],p[1]+y];
- let seed=46791;
- const rand=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
  const PI=Math.PI;
  function path(points,fill,stroke='#504b50',w=1){
    c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
@@ -16,71 +14,53 @@
    if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}
  }
  function grad(a,b,stops){let g=c.createLinearGradient(...a,...b);stops.forEach(([x,t])=>g.addColorStop(x,t));return g}
- function field(w,h,face=false){
-   let el=document.createElement('canvas'), k=el.getContext('2d'),res=4;
-   el.width=res*w;el.height=res*h;k.scale(res,res);k.fillStyle=face?'#efd6bb':'#fff0d8';k.fillRect(0,0,w,h);
-   function spot(x,y,a,b,r,col,stroke,l=.65){
-      k.beginPath();k.ellipse(x,y,a,b,r,0,PI*2);
-      if(col){k.fillStyle=col;k.fill()}
-      if(stroke){k.lineWidth=l;k.strokeStyle=stroke;k.stroke()}
-   }
-   for(let i=0;i<11500;i++){
-     k.fillStyle=i%2?'rgba(129,84,71,.067)':'rgba(255,255,255,.42)';
-     k.fillRect(rand()*w,rand()*h,rand()+.15,rand()+.15);
-   }
-   let n=96; k.save();k.beginPath();
-   for(let i=0;i<n;i++){
-     let a=i*PI*2/n,b=1+.06*Math.cos(3*a)+.042*Math.sin(6*a)+.032*Math.cos(8*a+1.1)+.022*Math.sin(15*a)+rand()*.026;
-     let x=w*(.467+.406*Math.cos(a)*b),y=h*(.505+.407*Math.sin(a)*b);
-     if(i===0)k.moveTo(x,y);else k.lineTo(x,y);
-   }
-   k.closePath();k.fillStyle=face?'#df8884':'#ec9dad';k.fill();k.strokeStyle='#ba6972';k.lineWidth=1.2;k.stroke();k.clip();
-   for(let i=0;i<1600;i++){
-     let x=rand()*w,y=rand()*h,r=2+rand()*16;
-     spot(x,y,r,r*(.35+rand()*.7),rand()*PI,i%2?'#ffd2c549':'#c74a7831');
-   }
-   // Lobules, small lumina and nuclei on a single texture shared by all strips.
-   let sites=[];
-   for(let i=0;i<700;i++){
-     let x=rand()*w,y=rand()*h,r=3.5+rand()*12;
-     if(sites.some(p=>Math.hypot(p[0]-x,p[1]-y)<(r+p[2])*1.05))continue;
-     sites.push([x,y,r]);k.save();k.translate(x,y);k.rotate(rand()*PI);k.scale(1,.51+rand()*.49);
-     const pale=rand()>.29;
-     spot(0,0,r*1.2,r*1.2,0,pale?'#f9b0b8ab':'#bc5c869d','#f6c2bf',1);
-     spot(0,0,r*.85,r*.83,0,pale?'#ea8fa6da':'#c56285','#b05a79',.6);
-     for(let j=0;j<r*3.2;j++){
-       let a=j/(r*3.2)*2*PI,rr=r*(.57+rand()*.42);
-       spot(Math.cos(a)*rr,Math.sin(a)*rr,.47+rand()*.38,.45+rand()*.94,a,rand()>.4?'#73376fb0':'#a1476cb3');
-     }
-     if(pale){
-       spot(0,0,r*.47,r*.42,0,'#f6b7bf','#c7718a',.6);
-       spot(r*.04,0,r*.33,r*.26,.1,'#ffe3cfd9');
-     }
-     k.restore();
-   }
-   for(let i=0;i<7200;i++){
-     let x=rand()*w,y=rand()*h,t=rand();
-     spot(x,y,.32+rand()*.6,.19+rand()*.43,rand()*PI,t<.45?'#fff1ec77':t<.7?'#b5427777':'#70346787');
-   }
-   if(face){k.fillStyle='#92445138';k.fillRect(0,0,w,h)}
-   k.restore();return el;
+ // The slice and the embedded specimen share a single, smooth outline.
+ const outline=new Path2D(
+   'M26 111 C23 82 46 67 62 53 C82 35 105 39 134 30 '+
+   'C174 17 192 21 226 32 C248 39 275 29 295 47 '+
+   'C312 63 323 88 316 113 C309 138 294 157 267 161 '+
+   'C236 166 222 184 183 182 C144 180 132 164 95 167 '+
+   'C58 169 31 148 26 111Z');
+ function section(){
+   const image=document.createElement('canvas'), k=image.getContext('2d');
+   image.width=W*4;image.height=D*4;
+   k.scale(4,4);
+   k.fillStyle='#fff1df';k.fillRect(0,0,W,D);
+   const rose=k.createLinearGradient(48,180,245,8);
+   rose.addColorStop(0,'#e59094');rose.addColorStop(.55,'#efa3a1');rose.addColorStop(1,'#f4b3ae');
+   k.fillStyle=rose;k.fill(outline);
+   k.strokeStyle='#ce767a';k.lineWidth=1.1;k.stroke(outline);
+   return image;
  }
- const tissue=field(W,D),side=field(W,H,true),end=field(D,H,true);
- function panel(el,o,w,h,b,d){
-   c.save(); c.transform((b[0]-o[0])/w,(b[1]-o[1])/w,(d[0]-o[0])/h,(d[1]-o[1])/h,...o);
-   c.drawImage(el,0,0,w,h);c.restore();
+ const tissue=section();
+ // The wax is translucent. Project the same specimen through both faces.
+ function embedded(){
+   const image=document.createElement('canvas'), k=image.getContext('2d');
+   image.width=1300;image.height=860;k.scale(2,2);
+   const g=k.createLinearGradient(100,200,90,347);
+   g.addColorStop(0,'#b85d66');g.addColorStop(1,'#cf7475');
+   k.fillStyle=g;
+   for(let z=70;z>=0;z--){
+     const taper=1-.14*(z/70)**4;
+     k.save();k.transform(1,slope,u,v,...pt(0,0,-z));
+     k.translate(W*(1-taper)/2,D*(1-taper)/2);k.scale(taper,taper);
+     k.fill(outline);k.restore();
+   }
+   return image;
  }
+ const insert=embedded();
  function block(){
    let a=pt(0),b=pt(W),d=pt(0,D),e=pt(W,D),f=down(a,H),g=down(b,H),j=down(e,H);
    c.save();c.shadowBlur=42;c.shadowOffsetY=23;c.shadowColor='#12353736';
    path([f,g,j,down(d,H)],'#bcb6a6',null);c.restore();
    const edge='#835652';
-   panel(tissue,a,W,D,b,d);path([a,b,e,d,a],null,edge);
-   panel(side,a,W,H,b,f);
-   path([a,b,g,f],grad(a,f,[[0,'#9d655335'],[.25,'#f7ceac16'],[1,'#b7786e44']]),edge);
-   panel(end,b,D,H,e,g);
-   path([b,e,j,g],grad(e,g,[[0,'#843b4b36'],[1,'#522f3f63']]),edge);
-   path([down(a,6),down(b,6),down(e,6)],null,'#6d343972',1.15);
+   path([a,d,e,j,g,f],'#efdac4',edge);
+   c.drawImage(insert,0,0,650,430);
+   c.save();c.transform(1,slope,u,v,...a);c.drawImage(tissue,0,0,W,D);c.restore();
+   path([a,b,e,d,a],null,edge);
+   path([a,b,g,f],grad(a,f,[[0,'#ffe6ce54'],[1,'#e5bda3b5']]),edge);
+   path([b,e,j,g],grad(e,g,[[0,'#b8908166'],[1,'#bf8e7ca8']]),edge);
+   path([down(a,6),down(b,6),down(e,6)],null,'#6d343954',1.15);
    path([a,b,e],null,'#fff3ed',1.6);
  }
  function steel(x){
@@ -151,7 +131,7 @@
    let a=[s[0]+u*84,s[1]+v*84];
    label("Section",a,[a[0]-42,52],[123,52],'right');
    label("Blade",pt(x+158,87,33),[516,327],[544,327]);
-   label("Tissue block",pt(113,0,-52),[156,381],[canvas.clientWidth<460?137:117,381],'right');
+   label("Tissue block",pt(151,0,-34),[156,381],[canvas.clientWidth<460?137:117,381],'right');
  }
  let frame=0,active=false,stamp=0;
  function set(x){bar.value=Math.round(x);bar.style.setProperty('--p',bar.value/10+'%');bar.setAttribute('aria-valuetext',Math.round(bar.value/10)+'% through pass');draw(bar.value/1000)}

@@ -11,7 +11,7 @@ if(location.protocol==="file:"){
 }
 const teal="#006c67", coral="#c7494e", ink="#3f595b",gold="#ae742a",blue="#526699";
 const names={orientation:"Block orientation",measured:"Check sections",time:"Cutting time",vibration:"Vibratome",bevel:"Blade clearance"};
-const titles={orientation:"Orient the block",measured:"Compare collected sections",time:"Compare cutting times",vibration:"Transfer a setting",bevel:"Check the bevel geometry"};
+const titles={orientation:"Directional strain",measured:"Compare collected sections",time:"Compare cutting times",vibration:"Transfer a setting",bevel:"Check the bevel geometry"};
 const paths={
 orientation:"M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20M17 7l-3 7-7 3 3-7z",
 measured:"M4 4h10M4 10h7M4 16h5M12 17l3 3 6-8",
@@ -30,11 +30,13 @@ const sections=[
  ["10 µm · Series 2, coverslipped",.949*.993,.997*.995],
  ["5 µm · Series 1, before staining",.934,.994],
  ["5 µm · Series 2, before staining",.944,.996],
+ ["10 µm · Series 1, before staining",.928,.987],
+ ["10 µm · Series 2, before staining",.949,.997],
  ["My own measurements"]];
 const gels=[["2% agarose · Buckley",17.9],["2% agarose · Normand, 10 °C",23.24],["Wax · Veale, 23 °C",1.05],["Wax · Veale, 40 °C",4.20],["My material"]];
 function initial(){
   return {
-    orientation:{preset:0,mode:0,ba:null,bb:null,ia:null,ib:null,along:sections[0][1],across:sections[0][2],s:20,tol:1,pair:0,angle:45},
+    orientation:{preset:0,mode:0,ba:null,bb:null,ia:null,ib:null,along:sections[0][1],across:sections[0][2],eta:5,pair:1,angle:45},
     measured:{s:20,thick:5,space:5,rows:[1.68,3.03,3.97,4.91,5.90].map((mount,i)=>({mount,set:i+2,image:null}))},
     time:{h1:5,h2:3,v1:4,v2:8,depth:.3,travel:40,overhead:1,include:1,fref:1.043,fbase:.787,force:null,rho:4},
     vibration:{u1:.30,f1:60,s1:1,u2:.42,f2:85,s2:.6,feedErr:10,freqErr:10,z:1},
@@ -44,6 +46,7 @@ function initial(){
 let state=initial(),key,values,meta,report=[];
 const fmt=(value,n=2)=>value==null?"—":Math.abs(value)>=1e6||(value!==0&&Math.abs(value)<.5*10**(-n))?value.toExponential(2):Number(value.toFixed(n)).toString();
 const sign=(v,n=1)=>v==null?"—":(v>0?"+":"")+fmt(v,n)+"%";
+const strainPct=e=>Math.abs(e)<1e-10?"0%":sign(e,2).replace("-","−");
 const um=(v,n)=>v==null?"—":fmt(v,n)+" µm";
 const mm=(v,n)=>fmt(v,n)+" mm";
 const dim=(v,micro)=>micro?um(v*1000,2):mm(v,3);
@@ -66,11 +69,12 @@ function seg(k,opts){
 function inputs(){
  meta={};const v=values;
  switch(key){
- case "orientation":return select("Directional length ratios",sections)+
-   (v.preset===sections.length-1?seg("mode",["Ratios","Measured lengths"])+(v.mode?group(num("ba","Along in block","mm"),num("ia","Along at imaging","mm"),num("bb","Across in block","mm"),num("ib","Across at imaging","mm"))+note("Use matched dimensions at the two stages. The tool divides each final length by its block length."):group(num("along","Along cut","×"),num("across","Across cut","×"))+note("Divide the final length by the block length along each axis. A ratio below one indicates shortening.")):
-   note("Rat testis in paraffin · Xiang et al.<br>Along the cut <b>"+fmt(v.along,4)+"</b> × &nbsp; Across <b>"+fmt(v.across,4)+"</b> ×"))+
-   sub("Landmarks",seg("pair",["One axis","Two perpendicular axes"])+group(num("s","Block spacing","µm"),num("tol","Allowed change","µm",0,1e6,true)))+
-   sub("Angle to blade travel",'<div class="lrow"><label for="angle">Anatomical axis</label><output id="angleValue" for="angle">'+v.angle+'°</output></div><input id="angle" data-id="angle" type="range" min="0" max="90" step="0.01" value="'+v.angle+'"><div class="ticks"><span>0° · Along</span><span>45°</span><span>90° · Across</span></div><div class="rowbtn">'+link("opt","Use best angle")+link("middle","Set 45°")+'</div>');
+ case "orientation":return select("Directional stretches",sections)+
+   (v.preset===sections.length-1?seg("mode",["Stretches","Measured lengths"])+(v.mode?group(num("ba","Along in block","mm"),num("ia","Along at imaging","mm"),num("bb","Across in block","mm"),num("ib","Across at imaging","mm"))+note("Use the same dimensions in the block and at imaging. Each stretch is the final length divided by its initial length."):group(num("along","Along cut","×"),num("across","Across cut","×"))+note("Divide the final length by the initial length along each direction. A stretch below one indicates shortening.")):
+   note("Rat testis in paraffin · Xiang et al.<br>Strain along the cut <b>"+strainPct(100*(v.along-1))+"</b> · Across <b>"+strainPct(100*(v.across-1))+"</b>"))+
+   sub("Anatomical directions",seg("pair",["One axis","Two perpendicular axes"])+
+      '<div style="margin-top:13px">'+num("eta","Maximum allowed absolute strain","%",0,1e6,true)+'</div>')+
+   sub("Angle to blade travel",'<div class="lrow"><label for="angle">'+(v.pair?"First axis":"Anatomical axis")+'</label><output id="angleValue" for="angle">'+v.angle+'°</output></div><input id="angle" data-id="angle" type="range" min="0" max="90" step="0.01" value="'+v.angle+'"><div class="ticks"><span>0° · Along</span><span>45°</span><span>90° · Across</span></div><div class="rowbtn">'+link("opt","Use best angle")+link("middle","Set 45°")+'</div>');
  case "measured":return note("The example uses Satoh’s mean mounted liver thicknesses. Replace these rows with your own measurements.")+
  group(num("thick","Thickness tolerance","%",0,100,true),num("space","Spacing tolerance","%",0,100,true))+
  '<div style="margin-top:13px">'+num("s","Reference landmark spacing in block","µm")+'</div>'+
@@ -165,20 +169,24 @@ const callout=(h,s,warn=false)=>'<div class="callout '+(warn?'warn':'')+'">'+ico
 const extra=(h,s)=>'<div class="extra sheet"><h3>'+h+'</h3>'+s+'</div>';
 const canvas=(chart,keys)=>'<div class="canvas">'+chart+legend(keys)+'</div>';
 function orientation(v,r){
+ const pct=x=>fmt(Math.abs(x)<1e-10?0:x,2)+"%";
  const range=r.min==null?"No angle meets the tolerance":r.min===0&&r.max===90?"Every angle meets the tolerance":
    Math.abs(r.min-r.max)<1e-7?"Only "+fmt(r.min,2)+"° meets the tolerance":
    "Angles from about "+fmt(r.min,1)+"° to "+fmt(r.max,1)+"° meet the tolerance";
- const change=r.image-v.s;
- const body=v.pair?"The two "+um(v.s)+" distances become "+um(r.image)+" and "+um(r.other)+". The larger absolute change is shown.":
-   "The "+um(v.s)+" distance "+(Math.abs(change)<1e-12?"is unchanged.":(change<0?"shortens":"lengthens")+" to "+um(r.image)+".")+" The angle is measured from the direction of blade travel.";
- const chart='<div class="chart-layout">'+slide(v)+plot(r.worst,0,90,v.angle,v.tol,"Angle to blade travel (°)","Absolute change (µm)",365,r.min==null?null:[r.min,r.max])+'</div>';
- const keys=[[teal,"Spacing change"],[coral,"Allowed change"]];if(v.pair)keys.push([blue,"Second axis"]);if(r.min!=null)keys.push(["#95cdb7","Within tolerance"]);
- show("Estimated spacing change",r.pass?badge("Within tolerance"):badge("Outside tolerance","bad"),
-   "<em>"+um(r.error)+"</em> at "+fmt(v.angle,1)+"°",body,canvas(chart,keys),
-   [["Allowed change",um(v.tol),fmt(100*v.tol/v.s,1)+"% of spacing"],["Best angle",v.along===v.across?"Any":fmt(r.optimum,1)+"°",v.pair?"Two equal axes":"One axis"],["Smallest change",um(r.best),"At the best angle"]],
-   callout(range,r.min==null?"The smallest possible change is "+um(r.best)+". Rotating the block alone cannot meet this target.":v.pair?"With equally important perpendicular axes, 45° balances their errors. Rotating toward one axis increases the change along the other for a contracting section.":"Align the anatomical axis with the chosen angle. The green interval uses the entered length ratios at the selected stage of processing.",r.min==null),
-   "For an initial distance s at angle φ to blade travel, the predicted image distance is s × √(a² cos²φ + b² sin²φ). The length ratios a and b are measured along and across the cut. We compare the absolute change with the allowed change. For two perpendicular axes, we repeat the calculation at 90° − φ and retain the larger change.</p><p>We assume uniform deformation without shear and unchanged stretches upon rotation of the block. For the coverslipped examples we multiply the mean ratios measured at successive stages in rat testis by <a href='https://doi.org/10.5566/ias.1868' target='_blank' rel='noopener noreferrer'>Xiang et al. (2018)</a>, Tables 1–3.",
-   "This estimate applies to the section outline. Individual nuclei can deform differently.");
+ const body=(v.pair?"The strain is <b>"+strainPct(r.first)+"</b> along the first axis and <b>"+strainPct(r.second)+"</b> along the perpendicular axis. ":"The angle is measured from the direction of blade travel. ")+
+    "Negative strain indicates shortening and positive strain indicates extension.";
+ const chart='<div class="chart-layout">'+slide(v)+plot(r.worst,0,90,v.angle,v.eta,"Angle to blade travel (°)",v.pair?"Larger absolute strain (%)":"Absolute strain (%)",365,r.min==null?null:[r.min,r.max])+'</div>';
+ const keys=v.pair?[[teal,"First axis"],[blue,"Second axis"]]:[[teal,"Selected axis"]];
+ keys.push([coral,"Strain tolerance"]);if(r.min!=null)keys.push(["#95cdb7","Within tolerance"]);
+ const guidance=v.along===v.across?"The stretches along and across the cut are equal. Rotation leaves the strain unchanged.":
+   v.pair?"At 45°, both axes undergo the same strain, minimizing the larger magnitude. Rotating the block changes the strains along the anatomical axes while leaving the principal strains unchanged.":
+   "The best angle minimizes the absolute strain along the selected axis. The perpendicular direction may undergo a larger strain.";
+ show(v.pair?"Larger absolute strain":"Directional strain",r.pass?badge("Within tolerance"):badge("Outside tolerance","bad"),
+   "<em>"+(v.pair?pct(r.error):strainPct(r.first))+"</em> at "+fmt(v.angle,2)+"°",body,canvas(chart,keys),
+   [["Tolerance",pct(v.eta),"On absolute strain"],["Best angle",v.along===v.across?"Any":fmt(r.optimum,2)+"°",v.pair?"Both axes":"Selected axis"],["Minimum |ε|",pct(r.best),v.pair?"Larger of the two":"At the best angle"]],
+   callout(range,guidance,r.min==null),
+   "At an angle φ to blade travel, the engineering strain is ε(φ) = √(λ∥² cos²φ + λ⊥² sin²φ) − 1. The stretches λ∥ and λ⊥ are the ratios of final to initial length along and across the cut. We display 100ε in percent. For perpendicular axes, we compare the larger of |ε(φ)| and |ε(90° − φ)| with the tolerance.</p><p>We assume uniform deformation without shear along the cutting and transverse directions, with the same stretches at each block orientation. These strains include both cutting and subsequent processing. For coverslipped sections, we multiply the mean stretches at successive stages reported for rat testis by <a href='https://doi.org/10.5566/ias.1868' target='_blank' rel='noopener noreferrer'>Xiang et al. (2018)</a>, Tables 1–3.",
+   "The stretches describe the section outline. Individual nuclei can deform differently.");
 }
 function measured(v,r){
  const classify=(pass)=>pass===null?badge("Incomplete","neutral"):pass?badge("Both pass"):badge("Outside","bad");
@@ -282,7 +290,7 @@ function update(){
  if(key==="orientation"&&values.mode&&values.preset===sections.length-1){values.along=values.ia/values.ba;values.across=values.ib/values.bb;}
  if(key==="orientation"){
    $("#quickAngle").value=values.angle;
-   $("#quickValue").textContent=$("#angleValue").textContent=fmt(values.angle,1)+"°";
+   $("#quickValue").textContent=$("#angleValue").textContent=fmt(values.angle,2)+"°";
  }
  const x=key==="time"&&!values.include?{...values,force:null,fref:null,fbase:null,rho:null}:values;
  const r=Calc[key](x);
@@ -293,10 +301,10 @@ function update(){
  report=[["Task",names[key]],["Source","Sectioning Lab · Bastien F. G. Aymon"],["Inputs","Value","Unit"]];
  if(x.preset!=null) report.push(["Example",(key==="orientation"?sections:gels)[x.preset][0]]);
  for(const [k,m] of Object.entries(meta))report.push([m.name,x[k]==null?null:x[k]*m.scale,m.unit]);
- if(key==="orientation")report.push(["Along",x.along,"ratio"],["Across",x.across,"ratio"],["Angle",x.angle,"degrees"],["Axes",1+x.pair]);
+ if(key==="orientation")report.push(["Stretch along cut",x.along,"ratio"],["Stretch across cut",x.across,"ratio"],["Angle to blade travel",x.angle,"degrees"],["Axes",1+x.pair]);
  if(key==="time")report.push(["Include force",!!x.include]);
  const aliases={
-   orientation:{min:"Lowest allowed angle (deg)",max:"Highest allowed angle (deg)",optimum:"Best angle (deg)",best:"Minimum absolute change (µm)",image:"Image spacing (µm)",other:"Second image spacing (µm)",error:"Largest change (µm)",pass:"Within tolerance"},
+   orientation:{min:"Lowest allowed angle (deg)",max:"Highest allowed angle (deg)",optimum:"Best angle (deg)",best:"Minimum achievable absolute strain (%)",first:"Strain along selected axis (%)",second:"Strain along perpendicular axis (%)",error:"Governing absolute strain (%)",pass:"Within tolerance"},
    measured:{thinnest:"Thinnest within thickness tolerance (µm)",joint:"Thinnest meeting both (µm)"},
    time:{n1:"Original passes",n2:"New passes",cut1:"Original travel time (s)",cut2:"New travel time (s)",t1:"Original total (s)",t2:"New total (s)",crossover:"Break-even handling time (s)",percent:"Time change (%)",headroom:"Guaranteed allowance (%)",limit:"Necessary force limit (N)",forceRatio:"Upper spacing ratio"},
    vibration:{pitch:"Reference advance (µm)",low:"Minimum advance (µm)",high:"Maximum advance (µm)",target:"Matched feed (mm/s)",stroke:"Matched stroke (mm)",cap:"Maximum stroke for traction bound (mm)",speed:"Traction bound ratio",setCap:"Feed cap for advance (mm/s)",work:"Upper work ratio",gamma:"Gamma",dev:"Scaled feed difference (mm/s)",ul:"Lowest feed (mm/s)",uh:"Highest feed (mm/s)",fl:"Lowest frequency (Hz)",fh:"Highest frequency (Hz)"},
@@ -347,6 +355,12 @@ function matchMotion(v){
 function readLink(query){
  if(query.length>8000)throw Error("Too many inputs");
  const d=initial()[key],v={...d},q=new URLSearchParams(query),seen=new Set();
+ // Older shared links encoded a spacing s and a maximum change tol, both in µm.
+ const legacy=key==="orientation"&&(q.has("s")||q.has("tol"));
+ if(legacy){
+   if(q.has("eta"))throw Error("Mixed tolerance units");
+   v.pair=0;
+ }
  const maxima={angle:90,thick:100,space:100,eps:100,theta:89.99,feedErr:99.99,freqErr:99.99};
  for(const [k,s] of q){
    if(seen.has(k)||s.length>30)throw Error("Duplicate or oversized field");
@@ -355,18 +369,24 @@ function readLink(query){
    if(x!==null&&(!/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(s)||!Number.isFinite(x)||x>1e6||(x!==0&&x<1e-9)))throw Error("Invalid number");
    if(key==="measured"&&/^(set|mount|image)\d{1,3}$/.test(k))continue;
    if(key==="vibration"&&k==="match"&&x===1)continue;
-   if(!Object.hasOwn(d,k))throw Error("Unknown input");
+   if(!Object.hasOwn(d,k)&&!(legacy&&(k==="s"||k==="tol")))throw Error("Unknown input");
    if(["pair","mode","micro","include","preset","rows"].includes(k)){
      const cap=k==="preset"?(key==="bevel"?gels:sections).length-1:k==="rows"?200:1;
      if(!Number.isInteger(x)||x>cap||x<(k==="rows"?1:0))throw Error("Invalid index");
    }else if(x===null){
      if(!["fref","fbase","force","z"].includes(k))throw Error("Missing input");
-   }else if((x===0&&!["tol","angle","thick","space","overhead","feedErr","freqErr"].includes(k))||
+   }else if((x===0&&!["eta","tol","angle","thick","space","overhead","feedErr","freqErr"].includes(k))||
        (Object.hasOwn(maxima,k)&&x>maxima[k])||
        (k==="rho"&&x<1))throw Error("Input outside domain");
    v[k]=x;
  }
  if(key==="orientation"){
+   if(legacy){
+     v.eta=100*(v.tol??1)/(v.s??20);
+     delete v.s;delete v.tol;
+   }
+   // Before the 10 µm pre-staining examples were added, custom measurements used index 6.
+   if(v.preset===6&&["along","across","ba","bb","ia","ib"].some(k=>q.has(k)))v.preset=sections.length-1;
    if(v.preset===sections.length-1){
      if(!(v.mode?["ba","bb","ia","ib"]:["along","across"]).every(k=>q.has(k)))throw Error("Missing ratio data");
    }else{
