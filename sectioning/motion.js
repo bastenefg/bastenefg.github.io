@@ -76,9 +76,11 @@ const Motion=(()=>{
      attr(bar,"opacity",Math.min(clamp(sweep*8),clamp((1-sweep)*8)));
      attr(original,"opacity",p*.86);
      const label=t<.06?"Block":t<.38?"Cut":p<1?"Mount":"Image";
-     stage.firstChild.textContent=p===1?"At imaging":p===0?"Block spacing":"Illustrative transition";
-     const distance=angle=>v.s*Math.hypot(a*Math.cos(angle*Math.PI/180),b*Math.sin(angle*Math.PI/180));
-     stage.lastChild.textContent=fmt(distance(v.angle),2)+(v.pair?" / "+fmt(distance(90-v.angle),2):"")+" µm";
+     stage.firstChild.textContent=p===1?"Final strain":p===0?"Initial strain":"Illustrative strain";
+     const strain=angle=>100*(Math.hypot(a*Math.cos(angle*Math.PI/180),b*Math.sin(angle*Math.PI/180))-1);
+     const signed=e=>Math.abs(e)<1e-10?"0%":(e>0?"+":"−")+fmt(Math.abs(e),2)+"%";
+     const first=signed(p===1?r.first:strain(v.angle));
+     stage.lastChild.textContent=v.pair?"ε₁ "+first+" · ε₂ "+signed(p===1?r.second:strain(90-v.angle)):first;
      return label;
    },6.3,initial);
    // Keep the graph and the selected direction synchronized on small screens.

@@ -1,27 +1,33 @@
 "use strict";
-// Distances in µm (orientation, measurements) or mm (bevel).
+// Orientation strains and tolerance in percent. Measured spacings in µm, bevel lengths in mm.
 // Feed in mm/s, stroke in mm, frequency in Hz. Angles in degrees.
 const Calc = (() => {
   const rad = Math.PI / 180;
-  function orientation({along:a,across:b,angle,s,tol,pair}) {
-    const A=a*a, B=b*b, eta=tol/s, diff=B-A;
+  function orientation({along:a,across:b,angle,eta,pair}) {
+    const A=a*a, B=b*b, tolerance=eta/100, diff=B-A;
     const toAngle=t=>Math.asin(Math.sqrt(Math.max(0,Math.min(1,t))))/rad;
-    const ratio=x=>Math.hypot(a*Math.cos(x*rad),b*Math.sin(x*rad));
-    const loss=x=>s*Math.abs(1-ratio(x));
+    // The reference angle is measured in the block. Negative strain is shortening.
+    const strain=x=>{
+      const stretch=a===b?a:Math.hypot(a*Math.cos(x*rad),b*Math.sin(x*rad));
+      return Math.abs(stretch-1)<1e-14?0:100*(stretch-1);
+    };
+    const loss=x=>Math.abs(strain(x));
     const worst=x=>pair?Math.max(loss(x),loss(90-x)):loss(x);
+    // Intersect the admissible range of sin²(angle) with its reflection for a second axis.
     let low=0,high=1;
     if (diff===0) {
-      if (Math.abs(1-a)>eta+1e-14) low=2;
+      if (Math.abs(1-a)>tolerance+1e-14) low=2;
     } else {
-      const ends=[(Math.max(0,1-eta)**2-A)/diff,((1+eta)**2-A)/diff];
+      const ends=[(Math.max(0,1-tolerance)**2-A)/diff,((1+tolerance)**2-A)/diff];
       low=Math.max(0,Math.min(...ends));
       high=Math.min(1,Math.max(...ends));
       if(pair) [low,high]=[Math.max(low,1-high),Math.min(high,1-low)];
     }
+    if(low>high && low-high<1e-12)low=high=(low+high)/2;
     const optimum=pair?45:diff===0?angle:toAngle((1-A)/diff);
-    return {min:low<=high+1e-12?toAngle(low):null,max:low<=high+1e-12?toAngle(high):null,
-      optimum,best:worst(optimum),image:s*ratio(angle),other:pair?s*ratio(90-angle):null,
-      error:worst(angle),pass:worst(angle)<=tol+1e-13*s,loss,worst};
+    return {min:low<=high?toAngle(low):null,max:low<=high?toAngle(high):null,
+      optimum,best:worst(optimum),first:strain(angle),second:pair?strain(90-angle):null,
+      error:worst(angle),pass:worst(angle)<=eta+1e-11,strain,loss,worst};
   }
   function measured({rows,s,thick,space}) {
     const results=rows.map(({set,mount,image})=>{

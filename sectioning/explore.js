@@ -11,19 +11,21 @@ const cases={
  orientation:{
    title:"Orientation",icon:"M4 9l12-6 5 12-12 6zM5 18l14-12M13 7l6-1-2 6",
    label:"Paraffin sections · Rat testis",
-   claim:"One orientation can preserve two distances",
-   why:"Sections often shorten more along the cut than across it. Using the directional changes measured by "+ref("x","Xiang et al.")+", we calculate how to orient two perpendicular distances of 20 µm so that each changes by at most 1 µm.",
-   eq:'<math aria-label="Image spacing divided by block spacing equals the square root of the sum of the squared projected stretches"><mfrac><msub><mi>s</mi><mi>I</mi></msub><msub><mi>s</mi><mi>B</mi></msub></mfrac><mo>=</mo><msqrt><msubsup><mi>λ</mi><mo>∥</mo><mn>2</mn></msubsup><msup><mi>cos</mi><mn>2</mn></msup><mi>φ</mi><mo>+</mo><msubsup><mi>λ</mi><mo>⊥</mo><mn>2</mn></msubsup><msup><mi>sin</mi><mn>2</mn></msup><mi>φ</mi></msqrt></math>',
-   defs:"The ratio of image spacing <i>s</i><sub>I</sub> to block spacing <i>s</i><sub>B</sub> depends on the stretches λ<sub>∥</sub> and λ<sub>⊥</sub> along and across the cut. The first distance makes an angle φ with blade travel. The other makes an angle of 90° − φ.",
-   detail:"<p>We use the mean stretches from the first series of coverslipped sections. At the 5 µm setting, the along-cut and across-cut stretches are 0.9282 and 0.9930. For 10 µm, they are 0.9112 and 0.9830.</p><p>For each direction we compare the block spacing <i>s</i><sub>B</sub> with the image spacing <i>s</i><sub>I</sub>. The calculation assumes uniform stretches without shear, independent of block orientation. Both processing and cutting contribute to the measured change.</p>",
+   claim:"Strain along an anatomical axis",
+   why:"In the first series of 5 µm sections studied by "+ref("x","Xiang et al.")+", we estimate 7.2% shortening along the cut and 0.7% across it after coverslipping. Rotating the block changes how much a structure shortens along its length and width.",
+   eq:'<math aria-label="Engineering strain along an axis at angle phi equals the stretch along that axis minus one"><mi>ε</mi><mo stretchy="false">(</mo><mi>φ</mi><mo stretchy="false">)</mo><mo>=</mo><msqrt><msubsup><mi>λ</mi><mo>∥</mo><mn>2</mn></msubsup><msup><mi>cos</mi><mn>2</mn></msup><mi>φ</mi><mo>+</mo><msubsup><mi>λ</mi><mo>⊥</mo><mn>2</mn></msubsup><msup><mi>sin</mi><mn>2</mn></msup><mi>φ</mi></msqrt><mo>−</mo><mn>1</mn></math>',
+   defs:"The long axis makes an angle φ with blade travel in the block. The stretches along and across the cut are λ<sub>∥</sub> and λ<sub>⊥</sub>. The strain across the width is ε(90° − φ). Negative values indicate shortening.",
+   detail:"<p>We estimate the principal stretches from changes in section diameter between the block and the coverslipped section. In the first series, λ<sub>∥</sub> and λ<sub>⊥</sub> are 0.9282 and 0.9930 at 5 µm, and 0.9112 and 0.9830 at 10 µm. These estimates include deformation during processing.</p><p>We assume uniform stretches along and across the cut and hold them fixed as the block rotates. Cutting at 45° equalizes the strains along the two anatomical axes and minimizes the larger absolute strain. The angle between the axes can still change.</p>",
    open:"Try your own measurements",
    controls:[sliders("angle","Angle φ",0,90,1,45,"°"),choose("sample","Section thickness",["5 µm","10 µm"],0)],
    calc({angle,sample}){
      const [along,across]=orient[sample];
-     const r=Calc.orientation({along,across,angle,s:20,tol:1,pair:true});
-     const interval=r.min==null?'No angle keeps both changes within 1 µm. The smallest possible maximum change is '+f(r.best)+' µm at 45°.':'Both distances meet the tolerance between approximately '+f(r.min,1)+'° and '+f(r.max,1)+'°.';
-     return {head:f(r.error)+' µm maximum change',note:interval,warn:!r.pass,href:'index.html#orientation?preset='+(sample?2:0)+'&pair=1&angle='+angle,
-       chart:{xx:[0,15,30,45,60,75,90],yy:[0,.5,1,1.5,2],x:angle,xLabel:"Angle to blade travel (°)",yLabel:"Spacing change (µm)",lines:[["First distance",r.loss],["Second distance",x=>r.loss(90-x)]],level:[1,"Tolerance"],shade:r.min===null?null:[r.min,r.max]}};
+     const r=Calc.orientation({along,across,angle,eta:5,pair:true});
+     const pct=x=>x.toFixed(2).replace("-","−")+"%";
+     const head=angle===45?pct(r.first)+" along both axes":"Length&nbsp;"+pct(r.first)+" · Width&nbsp;"+pct(r.second);
+     const note=r.min==null?"No angle keeps shortening within 5% along both axes."+(angle===45?"":" At 45°, both shorten by "+pct(r.best)+"."):"Shortening stays within 5% along both axes between "+f(r.min,1)+"° and "+f(r.max,1)+"°.";
+     return {head,note,warn:!r.pass,href:'index.html#orientation?preset='+(sample?2:0)+'&pair=1&angle='+angle+'&eta=5',
+       chart:{xx:[0,15,30,45,60,75,90],yy:[-10,-8,-6,-4,-2,0],x:angle,xLabel:"Angle to blade travel (°)",yLabel:"Engineering strain (%)",lines:[["Length",r.strain],["Width",x=>r.strain(90-x)]],level:[-5,"−5% limit"],shade:r.min===null?null:[r.min,r.max]}};
    }
  },
  stiffness:{
