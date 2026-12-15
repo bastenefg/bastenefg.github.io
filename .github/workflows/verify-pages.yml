@@ -1,0 +1,75 @@
+name: Verify public Sectioning Lab links
+on:
+  push:
+    branches: [verify-sectioning-pages]
+permissions: {}
+jobs:
+  public-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check published pages and offline archive
+        run: |
+          python3 - <<'PY'
+          import io, urllib.request, urllib.error, zipfile, re, concurrent.futures
+          urls = {
+            '': b'Mechanics of',
+            '?v=7b1822e': b'Mechanics of',
+            'index.html': b'Sectioning Lab',
+            'sectioning/': b'Section planner',
+            'sectioning/index.html': b'Section planner',
+            'sectioning/materials.html': b'Compare materials',
+            'sectioning/models.html': b'Sectioning models',
+            'sectioning/planner.js': b'orientation',
+            'sectioning/math.js': b'function bevel',
+            'sectioning/motion.js': b'Motion',
+            'sectioning/pass.js': b'canvas',
+            'sectioning/explore.js': b'orientation',
+            'sectioning/home.css': b'.hero',
+            'sectioning/styles.css': b'.brand',
+            'sectioning/Sectioning-Lab.zip': b'PK',
+            'sq-histology/': b'Interface Atlas',
+            'https://github.com/bastenefg/bastenefg.github.io': b'bastenefg.github.io'}
+          def verify(item):
+              path,marker = item
+              url=path if path.startswith('https://') else 'https://bastenefg.github.io/'+path
+              try:
+                  with urllib.request.urlopen(url, timeout=16) as response:
+                      data=response.read()
+                      ok=marker in data
+                      if path.endswith('.zip'):
+                          archive=zipfile.ZipFile(io.BytesIO(data))
+                          ok=ok and archive.testzip() is None and len(archive.namelist())==8
+                      title=re.search(b'<title>(.*?)</title>',data[:40000],re.S)
+                      print('CHECK',url,response.status,len(data),'OK' if ok else 'UNEXPECTED CONTENT', title.group(1).decode('utf-8')[:86] if title else '',response.headers.get('Cache-Control',''),flush=True)
+                      return ok
+              except Exception as error:
+                  print('CHECK',url,str(error),flush=True)
+                  return False
+          with concurrent.futures.ThreadPoolExecutor(4) as pool:
+              results=list(pool.map(verify,urls.items()))
+          assert all(results)
+          PY
+      - name: Open the live pages with Chrome
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import subprocess, tempfile, shutil
+          chrome=shutil.which('google-chrome') or shutil.which('chromium')
+          assert chrome
+          checks=[
+              ('','One orientation can preserve two distances'),
+              ('#explore?model=vibration&freq=85&stroke=1','41.7% faster feed'),
+              ('sectioning/','0.78 µm at 45°'),
+              ('sectioning/index.html#bevel?preset=2&micro=1&h=0.005&theta=23&d=0.05','1.03% minimum tensile strain')]
+          results=[]
+          for path,marker in checks:
+              with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+                  url='https://bastenefg.github.io/'+path
+                  p=subprocess.run([chrome,'--headless','--disable-gpu','--no-first-run','--user-data-dir='+profile,'--window-size=390,844','--virtual-time-budget=2000','--dump-dom',url],text=True,capture_output=True,timeout=30)
+                  ok=marker in p.stdout
+                  print('BROWSER',url,'OK' if ok else 'FAIL',marker,len(p.stdout),flush=True)
+                  if not ok: print(p.stdout[:410],p.stderr[-260:])
+                  results.append(ok)
+          assert all(results)
+          PY
