@@ -383,7 +383,7 @@ function showFindings(){
   const [along,across]=orient[0].map(stretch=>Math.round(featureLength*stretch));
   const speed={...defaults('speed'),delay:4};
   const {setup}=cases.speed.calc(speed).serial;
-  const {t1,t2,n1,n2,cut1,cut2}=Calc.time(setup);
+  const {t1,t2,n1,n2}=Calc.time(setup);
   const vibration=defaults('vibration');
   const {frequency:base,feed}=brainCut,k=vibration.freq/base;
   const findings=[
@@ -395,8 +395,8 @@ function showFindings(){
       action:'Rotate the block'
     },{
       id:'speed',inputs:speed,label:'Serial sections',
-      headline:'Twice the speed, one extra minute',
-      copy:'Over '+f(1000*setup.depth)+'&nbsp;µm of tissue, thinner sections add '+(n2-n1)+' passes. At '+speed.delay+'&nbsp;s each for return and collection, that’s '+(n2-n1)*speed.delay+'&nbsp;s of extra handling for '+(cut1-cut2)+'&nbsp;s saved cutting.',
+      headline:'From '+setup.h1+' to '+setup.h2+'&nbsp;µm, '+Math.round(100*(n2/n1-1))+'% more passes',
+      copy:'Cutting through '+f(1000*setup.depth)+'&nbsp;µm of tissue takes '+n2+' passes instead of '+n1+'. At '+speed.delay+'&nbsp;s per pass for return and collection, the thinner sections take a minute longer even at twice the cutting speed.',
       rows:[[setup.h1+' µm at '+setup.v1+' mm/s',t1/60,'min'],[setup.h2+' µm at '+setup.v2+' mm/s',t2/60,'min']],
       action:'Compare cutting times'
     },{
