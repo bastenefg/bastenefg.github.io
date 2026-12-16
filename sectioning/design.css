@@ -5,13 +5,17 @@
 .dm-material>div:first-child{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .dm-material label{font-weight:600;color:#005852}
 .dm-material select{min-width:0;max-width:68%;border:1px solid #aac7c0;border-radius:7px;background:#fff;color:#15343d;padding:9px 10px;font:inherit;flex:1;cursor:pointer}
-.dm-box{margin:11px 0 0;background:#f1f6f4;border-left:3px solid #7caea0;padding:10px 13px}
+.dm-box{margin:11px 0 0;background:#f1f6f4;border-left:3px solid #7caea0;padding:0 13px;font-variant-numeric:tabular-nums}
 .dm-box p,.design-page .panel .dm-box p{font-size:13px;line-height:1.45;margin:0;color:#36565b}
 .dm-box p+p,.design-page .panel .dm-box p+p{margin-top:4px}
 .dm-box a{color:#005852;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
-.dm-box details,.design-page .dm-box details{border:0;margin:4px 0 0;padding:0}
-.dm-box summary,.design-page .dm-box summary{font-size:12.5px;color:#005852;font-weight:600;cursor:pointer;padding:2px 0}
-.dm-energy{border-top:1px solid #cddfda;margin-top:7px;padding-top:8px}
+.dm-box details,.design-page .dm-box details{border:0;margin:0;padding:0}
+.dm-box details[open]{padding-bottom:12px}
+.dm-box summary,.design-page .dm-box summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;list-style:none;font:600 13px/1.4 Arial,sans-serif;color:#15343d;cursor:pointer;padding:8px 0}
+.dm-box summary::-webkit-details-marker{display:none}
+.dm-box summary::after{content:"+";color:#005852;font:400 20px/1 Arial,sans-serif}
+.dm-box details[open] summary::after{content:"−"}
+.dm-energy{border-top:1px solid #cddfda}
 .dm-energy b{color:#15343d;font-variant-numeric:tabular-nums}
 .dm-shear{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0}
 .dm-shear button,.design-page .dm-shear button{flex:1;white-space:nowrap;cursor:pointer;background:white;border:1px solid #92b8b0;color:#005852;padding:9px 5px;border-radius:6px;font:600 12px/1.3 Arial,sans-serif}

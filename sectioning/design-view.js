@@ -30,17 +30,16 @@ const DesignView=(()=>{
     node.hidden=false;
     if(ref.kind==='surface'){
       const work=ref.force.map(f=>Math.round(f/ref.width)).join('–');
-      node.innerHTML='<p><b>Ideal split · 2γ ≈ 0.070 J/m²</b> '+cite(ref.doi,'Piscitelli et al. (2018)')+'</p>'+
-        '<p>A clean split creates two surfaces. We start with twice the surface free energy γ of 34.78 mJ/m² at 20 °C. Plastic deformation near the tip can raise the work of separation.</p>'+
-        '<details><summary>Compare with microtome cuts</summary><p>For cooled paraffin, '+cite(ref.workDoi,'Wang et al. (2022)')+
+      node.innerHTML='<details><summary><span>Ideal split · 2γ ≈ '+(2*ref.gamma).toFixed(3)+' J/m²</span></summary>'+
+        '<p>'+cite(ref.doi,'Piscitelli et al. (2018)')+' measured a surface free energy γ of '+fmt(1000*ref.gamma)+' mJ/m² at 20 °C. A clean split creates two surfaces. Plastic deformation near the tip can raise the work of separation.</p>'+
+        '<p>For cooled paraffin, '+cite(ref.workDoi,'Wang et al. (2022)')+
         ' measured about 0.17–0.50 N across a 28 mm block (Fig. 5, conventional cuts, 5 µm at 15 mm/s). Dividing force by width gives about <b>'+work+
         ' J/m² of total work</b>. At steady advance this includes separation and other losses, such as friction. The tests used different conditions and cannot isolate the work of separation.</p>'+
         '<p>We keep the 20 °C reference fixed when comparing the three wax temperatures.</p></details>';
       return ()=>{};
     }
-    node.innerHTML='<p><b>Bulk fracture · Γ = '+fmt(1000*ref.energy)+' ± '+fmt(1000*ref.error)+' mJ/m²</b> '+cite(ref.doi,'Muir (2021)')+'</p>'+
-      '<p>Muir tested '+ref.percent+'% w/v low-melting agarose. <span class="dm-check"></span> The map uses high-viscosity agarose and a trial energy.</p>'+
-      '<details><summary>Test G<sub>c</sub> = Γ for the low-melting gel</summary>'+
+    node.innerHTML='<details><summary><span>Bulk fracture · Γ = '+fmt(1000*ref.energy)+' ± '+fmt(1000*ref.error)+' mJ/m²</span></summary>'+
+      '<p>'+cite(ref.doi,'Muir (2021)')+' tested '+ref.percent+'% w/v low-melting agarose. <span class="dm-check"></span> The map uses high-viscosity agarose and a trial energy.</p>'+
       '<p>For this comparison we use the tensile modulus of the same low-melting gel ('+fmt(ref.E*1000)+' ± '+fmt(ref.dE*1000)+
       ' kPa) for bending. Select the mean fracture energy or vary it by the reported uncertainty.</p>'+
       '<div class="dm-shear" role="group" aria-label="Bulk fracture energy in millijoules per square metre">'+
@@ -89,10 +88,10 @@ const DesignView=(()=>{
       if(!switched&&info.dataset.edited===String(edited))return;
       info.dataset.edited=edited;
       const modulus=m.E<1?fmt(1000*m.E)+' kPa':m.E+' MPa';
-      info.innerHTML='<p>'+(edited?'<b>Modified.</b> Reference ':'Tensile modulus ')+modulus+
-        ' · '+(id==='wax23'?'Strain at peak stress ':'Failure strain ')+m.ef+'%. '+cite(m.doi,m.source)+'</p>'+
-        (m.reference?'':'<p>We use the tensile modulus for bending. The separation energy is a trial value.</p>')+
-        '<details><summary>Test conditions and assumptions</summary><p>'+m.condition+'</p>'+
+      const expanded=!switched&&info.querySelector('details')?.open;
+      info.innerHTML='<details'+(expanded?' open':'')+'><summary><span>'+(edited?'Modified. Reference ':'Modulus ')+modulus+
+        ' · Tensile limit '+m.ef+'%</span></summary>'+
+        '<p>'+cite(m.doi,m.source)+' '+m.condition+'</p>'+
         '<p>We use the tensile modulus for bending. '+(m.reference?.kind==='surface'?'The ideal split gives a reversible reference.':
           'The starting energy of '+(m.E<1?'0.06 mJ/m²':'0.16 J/m²')+' illustrates the model.')+
         ' We initially set other losses to zero. The tests characterize the material alone. The embedded tissue can respond differently.</p>'+
