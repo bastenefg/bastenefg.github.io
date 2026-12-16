@@ -10,28 +10,28 @@ const orient=[[.934*.984*1.010,.994*.994*1.005],[.928*.977*1.005,.987*.992*1.004
 const cases={
  orientation:{
    title:"Orientation",icon:"M4 9l12-6 5 12-12 6zM5 18l14-12M13 7l6-1-2 6",
-   label:"Paraffin sections · Rat testis",
-   claim:"A 45° cut balances shortening in length and width",
-   why:"From the first 5 µm series reported by "+ref("x","Xiang et al.")+", we estimate 7.2% shortening along blade travel and 0.7% across it. To minimize shortening along one axis, orient it across the cut. When length and width matter equally, a 45° cut gives 3.9% shortening along both axes.",
+   label:"Block orientation · Coronal section",
+   claim:"Orienting the specimen to minimize dimensional errors",
+   why:"Drag the brain to rotate the block within the coronal plane. We measure the angle <i>φ</i> from the direction of blade advance to the left–right (mediolateral) axis.<span>When shortening is greatest along blade travel, align the axis you want to preserve with the blade edge. Choose 90° for left–right width, 0° for dorsoventral height, or 45° to balance the two.</span><span>The brain illustrates the geometry. The graph uses measurements from rat testis sections. To estimate strain in brain tissue, enter the stretches for your preparation in the planner.</span>",
    eq:'<math aria-label="Engineering strain along an axis at angle phi equals the stretch along that axis minus one"><mi>ε</mi><mo stretchy="false">(</mo><mi>φ</mi><mo stretchy="false">)</mo><mo>=</mo><msqrt><msubsup><mi>λ</mi><mo>∥</mo><mn>2</mn></msubsup><msup><mi>cos</mi><mn>2</mn></msup><mi>φ</mi><mo>+</mo><msubsup><mi>λ</mi><mo>⊥</mo><mn>2</mn></msubsup><msup><mi>sin</mi><mn>2</mn></msup><mi>φ</mi></msqrt><mo>−</mo><mn>1</mn></math>',
    defs:[
-     ["<i>φ</i>","Angle in the block between the structure’s long axis and blade travel (degrees)."],
-     ["<i>λ</i><sub>∥</sub>, <i>λ</i><sub>⊥</sub>","Stretches along and across the cut, respectively. Each is the diameter after coverslipping divided by the corresponding diameter in the block."],
-     ["<i>ε</i>(<i>φ</i>)","Engineering strain along the structure’s long axis. We divide the change in length by the original length. Shortening gives a negative strain."],
-     ["<i>ε</i>(90° − <i>φ</i>)","Engineering strain along the perpendicular axis."]
+     ["<i>φ</i>","Angle in the block face between the mediolateral (ML) axis and forward blade travel, in degrees. At 90°, this axis lies parallel to the blade edge."],
+     ["<i>λ</i><sub>∥</sub>, <i>λ</i><sub>⊥</sub>","Stretches along and across blade travel, respectively. Each is the length after coverslipping divided by the corresponding length in the block."],
+     ["<i>ε</i>(<i>φ</i>)","Engineering strain along the ML axis. We divide the change in length by the original length. A negative value indicates shortening."],
+     ["<i>ε</i>(90° − <i>φ</i>)","Engineering strain along the perpendicular, dorsoventral (DV) axis."]
    ],
-   detail:"<p>We estimate the principal stretches from changes in section diameter between the block and the coverslipped section. In the first series, λ<sub>∥</sub> and λ<sub>⊥</sub> are 0.9282 and 0.9930 at 5 µm, and 0.9112 and 0.9830 at 10 µm. These estimates include deformation during processing.</p><p>We assume uniform stretches along and across the cut and hold them fixed as the block rotates. Cutting at 45° equalizes the strains along the two anatomical axes and minimizes the larger absolute strain. The angle between the axes can still change.</p>",
-   open:"Try your own measurements",
-   controls:[sliders("angle","Angle <i>φ</i>",0,90,1,45,"°"),choose("sample","Section thickness",["5 µm","10 µm"],0)],
+   detail:"<p>We estimate the principal stretches from rat testis diameters in the block and after coverslipping. In the first series of "+ref("x","Xiang et al.")+", λ<sub>∥</sub> and λ<sub>⊥</sub> are 0.9282 and 0.9930 at 5 µm, and 0.9112 and 0.9830 at 10 µm. These estimates include deformation during processing.</p><p>We assume uniform stretches along and across blade travel and hold them fixed as the block rotates. At 45°, the two perpendicular axes undergo equal strains and the larger absolute strain is minimized. The angle between the axes can still change during processing.</p>",
+   open:"Use your measurements in the planner",
+   controls:[sliders("angle","Angle <i>φ</i>",0,90,1,45,"°"),choose("sample","Thickness",["5 µm","10 µm"],0)],
    calc({angle,sample}){
      const [along,across]=orient[sample];
      const r=Calc.orientation({along,across,angle,eta:5,pair:true});
      const pct=x=>x.toFixed(2).replace("-","−")+"%";
-     const head=angle===45?pct(r.first)+" along both axes":"Length&nbsp;"+pct(r.first)+" · Width&nbsp;"+pct(r.second);
-     const status=r.pass?"Both dimensions meet the 5% tolerance.":"Shortening exceeds 5% along the "+(Math.abs(r.first)>5?"length.":"width.");
-     const note=r.min==null?"No orientation meets the 5% tolerance on both dimensions."+(angle===45?"":" At 45°, both shorten by "+pct(r.best)+"."):status+" The allowable range is "+f(r.min,1)+"° to "+f(r.max,1)+"°.";
-     return {head,note,warn:!r.pass,href:'index.html#orientation?preset='+(sample?2:0)+'&pair=1&angle='+angle+'&eta=5',
-       chart:{xx:[0,15,30,45,60,75,90],yy:[-10,-8,-6,-4,-2,0],x:angle,xLabel:"Angle to blade travel (°)",yLabel:"Engineering strain (%)",lines:[["Length",r.strain],["Width",x=>r.strain(90-x)]],level:[-5,"−5% limit"],shade:r.min===null?null:[r.min,r.max]}};
+     const head=angle===45?pct(r.first)+" along both axes":"ML&nbsp;"+pct(r.first)+" · DV&nbsp;"+pct(r.second);
+     const status=r.pass?"Both axes meet the 5% tolerance.":"Shortening exceeds 5% along the "+(Math.abs(r.first)>5?"ML":"DV")+" axis.";
+     const note=r.min==null?"No orientation meets the 5% tolerance on both axes."+(angle===45?"":" At 45°, both shorten by "+pct(r.best)+"."):status+" The allowable range is "+f(r.min,1)+"° to "+f(r.max,1)+"°.";
+     return {head,note,warn:!r.pass,diagram:coronalView(angle),href:'index.html#orientation?preset='+(sample?2:0)+'&pair=1&angle='+angle+'&eta=5',
+       chart:{xx:[0,15,30,45,60,75,90],yy:[-10,-8,-6,-4,-2,0],x:angle,xLabel:"Angle φ to blade travel (°)",yLabel:"Engineering strain (%)",lines:[["Left–right (ML)",r.strain],["Dorsal–ventral (DV)",x=>r.strain(90-x)]],level:[-5,"−5% limit"],shade:r.min===null?null:[r.min,r.max]}};
    }
  },
  stiffness:{
@@ -161,15 +161,76 @@ const cases={
 };
 const stroke=["#006c67","#d4516a"],ink="#132c32";
 // The displayed dimensions come from the same settings as the plot and planner link.
-function drawing(height,description,content,caption){
-  return `<svg viewBox="0 0 430 ${height}" role="img" aria-label="${description}">
+function drawing(height,description,content,caption,draggable=false){
+  const svg=`<svg viewBox="0 0 430 ${height}" role="img" aria-label="${description}">
     <defs>
       <marker id="dim-arrow" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="7" markerHeight="6" orient="auto-start-reverse">
         <path d="M0 0L8 3L0 6L1.6 3Z" fill="#005852"/>
       </marker>
     </defs>
     ${content}
-  </svg><figcaption>${caption}</figcaption>`;
+  </svg>`;
+  const frame=draggable?`<div class="brain-frame">${svg}<span class="rotate-brain" aria-hidden="true"></span></div>`:svg;
+  return frame+'<figcaption>'+caption+'</figcaption>';
+}
+// Coronal block face before sectioning. The cut advances along +x in the SVG.
+// Positive angles rotate the specimen counterclockwise in screen coordinates.
+const brainCenter=[205,115];
+function coronalView(angle){
+  const rad=angle*Math.PI/180, c=Math.cos(rad), s=Math.sin(rad);
+  const ml=stroke[0], dv=stroke[1];
+  const hemisphere=`
+    <path d="M0-28 C4-34 0-45 5-55 Q8-64 19-61 Q29-66 39-59 C48-60 53-56 57-49 Q69-47 71-37 Q82-33 80-21 Q87-13 81-5 Q85 3 77 9 L70 13 Q80 13 76 25 Q76 36 68 38 Q64 52 53 50 C42 58 30 55 27 48 L23 36 Q20 31 17 39 Q11 47 5 43 L0 36 Z"
+      fill="url(#cortex)" stroke="#a45c5f" stroke-width="1.35"/>
+    <path fill="#fff3de" stroke="#ce857b" stroke-width=".85"
+      d="M1-23 C13-30 5-49 12-53 L17-39 Q19-36 21-48 L24-54 Q26-45 29-43 L37-51 Q34-38 40-39 L50-44 Q36-29 55-34 L65-32 Q46-27 59-24 L73-19 Q47-20 59-14 L73-9 L59-7 Q47-13 49 0 L57 13 Q60 19 68 22 C56 21 59 29 65 32 Q50 27 50 43 L43 36 L37 45 Q37 30 30 24 L11 16 L1 27Z"/>
+    <path d="M2-18 C15-23 27-22 33-11 C27-12 22-10 19-4 Q15-2 9-6 L5-12Z" fill="#67747f" stroke="#555e6b" stroke-width=".9"/>
+    <path d="M8-10 C19-15 23-14 28-13 Q16-13 16-6Z" fill="#b4c1c5"/>
+    <path d="M4 0 Q12-6 22 2 C29 12 19 19 9 16 Q3 13 4 0 M28-6 Q42-17 44-4 C46 6 43 11 37 13 Q31 6 28-6" fill="#edb6a7" stroke="#cc8178" stroke-width="1"/>
+    <path d="M33 22 Q43 14 50 22 Q46 21 43 25 Q39 29 33 22" fill="#86949a"/>
+    <path d="M19-61 Q14-57 19-52 M39-59 Q33-55 34-49 M57-49 Q53-49 48-52 M71-37 Q64-42 56-38 M80-21 Q76-27 68-26 M81-5 Q77-2 68-4 M70 13 Q56 13 54 2 Q53-4 60-4 M76 25 Q71 27 67 25 M68 38 Q63 39 59 34 M53 50 Q55 44 53 41 M28 50 Q29 41 27 39 M5-35 Q9-36 9-42" fill="none" stroke="#b56865" stroke-width="1.2"/>`;
+  const axis=(a,b,color)=>`
+    <path d="M${a} 0H${b}" stroke="white" stroke-width="4.8"/>
+    <path d="M${a} 0H${b}" stroke="${color}" stroke-width="2.7"/>
+    <g stroke="white" stroke-width="1.3" fill="${color}"><circle cx="${a}" r="4"/><circle cx="${b}" r="4"/></g>`;
+  const desc=`View of a coronal brain section in the block. The blade edge is vertical and advances to the right. The mediolateral axis is ${angle}° to blade advance and the dorsoventral axis is ${90-angle}° to it.`;
+  const nearAxis=angle>45?"left–right":"dorsoventral", toEdge=Math.min(angle,90-angle);
+  const caption=angle===45?"Both axes lie at 45° to blade advance.":
+    "The "+nearAxis+" axis is "+(toEdge===0?"parallel to":toEdge+"° from")+" the blade edge.";
+  return drawing(230,desc,`
+    <defs>
+      <linearGradient id="cortex" x2="0" y2="1"><stop stop-color="#faccc4"/><stop offset="1" stop-color="#e99e96"/></linearGradient>
+      <linearGradient id="steel"><stop stop-color="#f5f8f8"/><stop offset=".7" stop-color="#d2e0e2"/><stop offset="1" stop-color="#b2c8cb"/></linearGradient>
+    </defs>
+    <path d="M9 23H48V207H9" fill="url(#steel)" stroke="#82989e"/>
+    <path d="M40 23V207" stroke="#90a8ad"/><path d="M48 23V207" stroke="${ink}" stroke-width="2.3"/>
+    <text transform="translate(31 115) rotate(-90)" text-anchor="middle">Blade edge</text>
+    <path d="M55 115H87" stroke="${ink}" stroke-width="1.8"/><path d="M85 110L95 115L85 120Z"/>
+    <g transform="translate(${brainCenter.join(' ')})">
+      <g transform="rotate(${-angle})" data-coronal="">
+        ${hemisphere}<g transform="scale(-1 1)">${hemisphere}</g>
+        <path d="M0-26V-19 M0 25V35" stroke="#fff3de" stroke-width="4"/>
+        <path d="M0-13V-8M0 2V14" stroke="#6d7981" stroke-width="2"/>
+      </g>
+      ${angle?`<path d="M0 0H52A52 52 0 0 0 ${52*c} ${-52*s}Z" fill="#ffdf8c" fill-opacity=".62"/>
+        <path d="M52 0A52 52 0 0 0 ${52*c} ${-52*s}" fill="none" stroke="#99530a" stroke-width="2.2"/>`:''}
+      <path d="M0 0H134" stroke="white" stroke-width="3.5"/>
+      <path d="M0 0H134" stroke="${ink}" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <path d="M130-5L140 0L130 5Z"/>
+      <g transform="rotate(${-angle})">
+        <g transform="rotate(90)">${axis(-70,70,dv)}</g>
+        ${axis(-88,88,ml)}
+      </g>
+      <circle r="4.3" fill="${ink}" stroke="white" stroke-width="1.5"/>
+      <g text-anchor="middle" class="axis-names">
+        <text x="${105*c}" y="${5-105*s}" fill="${ml}">ML</text>
+        <text x="${88*s}" y="${5+88*c}" fill="#b13b51">DV</text>
+        ${angle>=22?`<text class="variable" x="${66*Math.cos(rad/2)}" y="${5-66*Math.sin(rad/2)}" fill="#844907">φ</text>`:
+          angle?`<path d="M52 ${-52*Math.sin(rad/2)}L61 -33" stroke="#844907" stroke-width="1.25"/>
+            <text class="variable" x="64" y="-37" fill="#844907">φ</text>`:''}
+      </g>
+    </g>
+    <text x="387" y="111" text-anchor="middle">Blade<tspan x="387" dy="18">advance</tspan></text>`,caption,true);
 }
 function bladePath({freq,feed,S,k}){
   // The forward scale and the lateral scale differ. Both paths use the same scales.
@@ -285,8 +346,55 @@ const ids=Object.keys(cases),tabs=document.querySelector('.topics');
 let active='orientation',current=null,timer;
 const defaults=id=>Object.fromEntries(cases[id].controls.map(c=>[c.id,c.initial]));
 const values=Object.fromEntries(ids.map(id=>[id,defaults(id)]));
+// Presets and rotation gestures share the native slider's input and history logic.
+const presets=document.createElement('div');
+presets.className="angle-presets";
+for(const [angle,label] of [[0,"Align the dorsoventral axis with the blade edge"],[45,"Balance the two strains"],[90,"Align the left–right axis with the blade edge"]]){
+  const b=document.createElement("button");
+  b.type="button";b.textContent=angle+"°";b.title=label;
+  b.setAttribute("aria-label",angle+"°. "+label);
+  b.value=String(angle);b.onclick=()=>setAngle(angle);presets.append(b);
+}
+function setAngle(degrees){
+  const slider=$('angle');
+  if(slider&&Number(slider.value)!==degrees){
+    slider.value=degrees;
+    slider.dispatchEvent(new Event("input",{bubbles:true}));
+  }
+}
+const geometry=$('geometry');
+let drag=null;
+function direction(e){
+  const svg=geometry.querySelector('svg');
+  const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  const x=pt.x-brainCenter[0],y=brainCenter[1]-pt.y;
+  return Math.hypot(x,y)<12?null:Math.atan2(y,x);
+}
+geometry.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary||!e.target.classList.contains('rotate-brain'))return;
+  const last=direction(e);
+  if(last===null)return;
+  drag={id:e.pointerId,last,angle:values.orientation.angle};
+  geometry.setPointerCapture(e.pointerId);
+  geometry.classList.add('rotating');
+});
+geometry.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId||active!=='orientation')return;
+  const now=direction(e);
+  if(now===null){drag.last=null;return}
+  if(drag.last!==null){
+    const delta=now-drag.last;
+    drag.angle=Math.min(90,Math.max(0,drag.angle+Math.atan2(Math.sin(delta),Math.cos(delta))*180/Math.PI));
+    setAngle(Math.round(drag.angle));
+  }
+  drag.last=now;
+});
+geometry.addEventListener('lostpointercapture',e=>{
+  if(drag&&drag.id===e.pointerId){drag=null;geometry.classList.remove('rotating')}
+});
 function update(){
   const mode=cases[active],v=values[active];
+  if(active==='orientation')for(const b of presets.children)b.setAttribute('aria-pressed',Number(b.value)===v.angle);
   mode.controls.filter(i=>!i.choices).forEach(q=>{
     $('out-'+q.id).textContent=f(v[q.id],3)+q.unit;
     $(q.id).setAttribute('aria-valuetext',$('out-'+q.id).textContent);
@@ -294,7 +402,12 @@ function update(){
   });
   let {chart,head,note,warn,href,diagram}=mode.calc(v);current=chart;
   $('geometry').hidden=!diagram;
-  $('geometry').innerHTML=diagram||'';
+  // Keep the original touch target under the finger throughout a drag.
+  if(drag&&active==='orientation'){
+    const next=document.createElement('template');
+    next.innerHTML=diagram;
+    for(const part of ['svg','figcaption'])geometry.querySelector(part).replaceWith(next.content.querySelector(part));
+  }else geometry.innerHTML=diagram||'';
   plot(chart);$('answers').dataset.warn=String(!!warn);
   $('answers').innerHTML='<strong>'+head+'</strong>'+note;
   $('continue').href='sectioning/'+href;
@@ -308,6 +421,8 @@ function display(id){
   $('definitions').innerHTML=mode.defs.map(([symbol,meaning])=>'<dt>'+symbol+'</dt><dd>'+meaning+'</dd>').join('');
   $('continue').innerHTML=mode.open+' <span>→</span>';
   $('settings').replaceChildren();
+  $('strain-source').hidden=id!=='orientation';
+  $('strain-source').querySelector('label')?.remove();
   mode.controls.forEach(q=>{
     const label=document.createElement('label'), input=document.createElement(q.choices?'select':'input');
     label.htmlFor=q.id;label.innerHTML='<span><span>'+q.txt+'</span>'+(q.choices?'':'<output id="out-'+q.id+'" for="'+q.id+'"></output>')+'</span>';
@@ -315,8 +430,11 @@ function display(id){
     if(q.choices)q.choices.forEach((name,k)=>input.add(new Option(name,String(k))));
     else Object.assign(input,{type:"range",min:q.min,max:q.max,step:q.step});
     input.value=v[q.id];input.addEventListener('input',()=>{v[q.id]=+input.value;update();sync()});
-    label.append(input);$('settings').append(label);
-  });update();
+    label.append(input);
+    $(q.id==='sample'?'strain-source':'settings').append(label);
+  });
+  if(id==='orientation')$('settings').append(presets);
+  update();
 }
 function fragment(){return '#explore?'+new URLSearchParams({model:active,...values[active]}).toString()}
 function sync(){

@@ -18,10 +18,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Sectioning Lab · Mechanics of tissue sectioning</title>
 <link rel="icon" type="image/svg+xml" href="sectioning/mark.svg">
-<link rel="stylesheet" href="sectioning/home.css?v=6">
+<link rel="stylesheet" href="sectioning/home.css?v=7">
 <script defer src="sectioning/math.js?v=3"></script>
 <script defer src="sectioning/pass.js?v=2"></script>
-<script defer src="sectioning/explore.js?v=6"></script>
+<script defer src="sectioning/explore.js?v=7"></script>
 </head>
 <body>
 <a href="#explore" class="skip">Skip to equations</a>
@@ -52,7 +52,7 @@
     <div class="wrap">
       <a href="#explore?model=orientation&amp;sample=0&amp;angle=45">
         <span>Block orientation <b>↘</b></span><strong>35°–55°</strong>
-        <p>In the first series of 5&nbsp;µm rat testis sections, this range limits the predicted shortening along both anatomical axes to 5%.</p>
+        <p>For the first series of 5&nbsp;µm rat testis sections, we predict at most 5% shortening along both axes when either axis lies 35° to 55° from blade travel.</p>
       </a>
       <a href="#explore?model=stiffness&amp;E=0.4&amp;load=2">
         <span>Embedding medium <b>↘</b></span><strong>2× modulus</strong>
@@ -85,6 +85,9 @@
         <div class="simulation">
           <div id="settings"></div>
           <figure id="geometry" hidden></figure>
+          <div id="strain-source" hidden>
+            <div><strong>Rat testis in paraffin</strong><span><a href="#ref-x">Xiang et al.</a> · Series 1</span></div>
+          </div>
           <div id="chart"></div>
           <div id="answers" aria-live="polite" aria-atomic="true"></div>
         </div>

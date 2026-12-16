@@ -137,6 +137,41 @@ select{border:1px solid #bdcec9;border-radius:6px;font-size:14px;padding:8px 7px
 #geometry .dimension{stroke:var(--forest);stroke-width:1.25;fill:none;marker-start:url(#dim-arrow);marker-end:url(#dim-arrow)}
 #geometry .leader{stroke:var(--ink);stroke-width:1.2;fill:none}
 #geometry figcaption{font-size:13px;line-height:1.4;color:var(--muted);text-align:center;text-wrap:pretty;margin:6px auto 0;max-width:480px}
+#example[aria-labelledby=tab-orientation] #settings{display:flex;align-items:center;justify-content:space-between;gap:18px}
+#example[aria-labelledby=tab-orientation] #settings label{flex:1}
+.angle-presets{display:flex;border-radius:7px;border:1px solid #b8cdc8}
+.angle-presets button{min-width:47px;min-height:38px;padding:5px 8px;color:var(--forest);font-size:14px}
+.angle-presets button+button{border-left:1px solid #b8cdc8}
+.angle-presets button:first-child{border-radius:6px 0 0 6px}
+.angle-presets button:last-child{border-radius:0 6px 6px 0}
+.angle-presets button:hover{background:var(--mint)}
+.angle-presets button[aria-pressed=true]{background:var(--forest);color:white}
+#geometry .axis-names{font-size:15.5px;font-weight:bold;stroke:white;stroke-width:4px;paint-order:stroke fill}
+#geometry .axis-names .variable{font-size:21px}
+#geometry .brain-frame{position:relative;max-width:464px;margin:auto}
+/* Confine rotation to the specimen so the page still scrolls beside it. */
+#geometry .rotate-brain{position:absolute;top:50%;left:calc(205 / 430 * 100%);width:calc(182 / 430 * 100%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;cursor:grab;touch-action:none}
+#geometry.rotating,#geometry.rotating .rotate-brain{cursor:grabbing}
+#geometry.rotating,#geometry .brain-frame{user-select:none;-webkit-user-select:none}
+#strain-source:not([hidden]){display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+#strain-source strong{display:block;font-size:15px;color:var(--ink)}
+#strain-source a{color:var(--forest);text-decoration:underline;text-underline-offset:2px}
+#strain-source label{display:flex;align-items:center;gap:10px;color:var(--ink)}
+#strain-source select{width:auto;min-width:86px;margin:0}
+#example[aria-labelledby=tab-orientation] #why i{font:italic 1.13em 'Cambria Math','Times New Roman',serif}
+#example[aria-labelledby=tab-orientation] #why>span{display:block;margin-top:.85em}
+@media(max-width:540px),(min-width:731px) and (max-width:1030px){
+  #strain-source label{display:block;font-size:12px}
+  #strain-source select{display:block;margin-top:2px;width:100%}
+  #example[aria-labelledby=tab-orientation] #settings{gap:12px}
+  .angle-presets button{font-size:13px;min-width:40px;padding-inline:5px}
+}
+@media(max-width:360px){
+  #example[aria-labelledby=tab-orientation] #settings{gap:8px}
+  .angle-presets button{min-width:36px}
+  #strain-source strong{font-size:14px}
+  #strain-source:not([hidden]){gap:6px;font-size:12px}
+}
 #chart{margin:15px -6px 16px;font-size:13px}
 #chart svg{display:block;width:100%;height:auto;font-family:Arial,Helvetica,sans-serif}
 .legend{display:flex;align-items:center;flex-wrap:wrap;gap:3px 19px;margin:0 0 5px 7px;font-size:13px}
