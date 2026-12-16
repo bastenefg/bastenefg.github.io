@@ -371,7 +371,8 @@ if (location.protocol === 'file:') {
    <section aria-labelledby="spacingTitle">
     <h3 id="spacingTitle">Landmark spacing after recovery</h3>
     <div class="field"><label for="refFactor">Assumed product α<i>r</i><sub>I</sub></label><input type="number" min="0" step="any" value="0.10" id="refFactor" required></div>
-    <p class="info">Peak forward motion is αΓ/E, where α = (Cq/Γ)(E/E<sub>eff</sub>). The ratio <i>r</i><sub>I</sub> bounds residual motion at imaging relative to the larger peak. For comparison, all materials use the same assumed product.</p>
+    <p class="info">The peak forward displacement scales with the length Γ/<i>E</i>, where Γ is the fracture energy and <i>E</i> is Young’s modulus. We write this displacement as αΓ/<i>E</i>, with α = (<i>Cq</i>/Γ)(<i>E</i>/<i>E</i><sub>eff</sub>). Here <i>q</i> is the forward force per unit edge length driving the landmark, <i>C</i> is a dimensionless geometry factor and <i>E</i><sub>eff</sub> is the effective modulus over the loading time.</p>
+    <p class="info">At imaging, each landmark’s residual displacement is at most <i>r</i><sub>I</sub> times the larger peak displacement. We use the same product α<i>r</i><sub>I</sub> for all materials.</p>
     <div class="field"><span class="info">Optional material</span>
       <label for="refE">Modulus <i>E</i> (kPa) <input type="number" min="0" step="any" id="refE" placeholder="kPa"></label>
       <label for="refGamma">Fracture energy Γ (J/m²) <input type="number" min="0" step="any" id="refGamma" placeholder="J/m²"></label>
@@ -383,14 +384,14 @@ if (location.protocol === 'file:') {
      <thead><tr><th scope="col">Material</th><th scope="col">Γ/E<span>µm</span></th><th scope="col">Bound<span>µm</span></th><th scope="col">Max α<i>r</i><sub>I</sub><span>central</span></th><th scope="col">Max α<i>r</i><sub>I</sub><span>shifted</span></th></tr></thead>
      <tbody id="spacingSamples"></tbody>
     </table>
-    <p class="info">Red bounds exceed the spacing budget. The last column tests sensitivity to the reported spreads. For Muir’s agarose (2021) we use (Γ + ΔΓ)/(E − ΔE). These combinations need not occur in the measurements.</p>
+    <p class="info">Red bounds exceed the spacing budget. The last column tests sensitivity to the reported spreads. For Muir’s agarose (2021) we add the reported spread ΔΓ to the fracture energy and subtract the spread ΔE from the modulus. These combinations need not occur in the measurements.</p>
     <p class="info">Wax I uses Akono and Ulm (2014). Wax II pairs a literature estimate of Γ = 469 J/m² with E = 47.7 ± 13.7 MPa from Koppaka et al. (2025). Only E varies in the last column for Wax II. A dash indicates that no spread was entered.</p>
    </section>
   </div>
  </details>
  <details id="illustration">
   <summary>How a motion limit can misclassify yielding</summary>
-  <p>For synthetic medium B at 1 mm/s, the adverse scenario uses a yield strength of 45.9 kPa. At <i>b</i> = 1 µm the Hertz trial stress reaches this strength at a normal line load of 0.145 N/m. With the normal-to-forward load ratio held fixed, that corresponds to about 0.83 µm of peak forward motion.</p>
+  <p>For synthetic medium B at 1 mm/s, the adverse scenario uses a yield strength of 45.9 kPa. At the protected depth <i>b</i> = 1 µm the Hertz trial stress reaches this strength at a normal line load of 0.145 N/m. With the normal-to-forward load ratio held fixed, that corresponds to about 0.83 µm of peak forward motion.</p>
   <p>At a thickness of <b>5 µm</b>, the peak is 0.717 µm, or 14.3% of the thickness. The elastic trial stress stays below yield. At <b>50 µm</b>, the peak is 0.882 µm, or just 1.76%. The trial stress exceeds yield. A cutoff at 10% of thickness would give the wrong outcome in both cases.</p>
   <p>This example holds the protected depth fixed. Plastic redistribution can change the observed depth of damage. If each point retains 10% of its peak displacement, a 1 µm spacing budget allows 5 µm of peak motion at any section thickness. This recovery assumption has no role in calculating yield.</p>
  </details>
@@ -448,8 +449,8 @@ if (location.protocol === 'file:') {
 </details>
 <details>
  <summary>Image accuracy, local yield and bending</summary>
- <p><b>Image accuracy.</b> The larger peak forward displacement is δ = 1000 <i>Cq</i>/<i>E</i><sub>eff</sub> in µm for line load in N/m and modulus in kPa. If the final displacement of each point is bounded by <i>r</i>δ, the triangle inequality bounds the spacing change by 2<i>r</i>δ. This estimate permits opposite residual motions. A rigid translation leaves spacing unchanged. At <i>r</i> = 0, recovery removes the spacing restriction. Any independently specified peak limit still applies.</p>
- <p><b>Local yielding.</b> Required <i>Y</i> is the maximum equivalent stress in the elastic trial field from depth <i>b</i> onward, or an upper bound for a vibrating blade. The stress ratio compares this demand with the supplied yield stress. Plastic flow closer to the surface can redistribute stress to greater depths. Requiring measured deformation depth adds an independent check.</p>
+ <p><b>Image accuracy.</b> The larger of the two peak forward displacements is δ = 1000 <i>Cq</i>/<i>E</i><sub>eff</sub> in µm. Here <i>C</i> is the dimensionless geometry factor, <i>q</i> the effective forward line load in N/m and <i>E</i><sub>eff</sub> the block modulus over the loading time in kPa. The CSV field <code>r</code> gives the ratio <i>r</i><sub>I</sub>. If each landmark’s residual displacement at imaging is at most <i>r</i><sub>I</sub>δ, the spacing can change by at most 2<i>r</i><sub>I</sub>δ. A rigid translation leaves spacing unchanged. At <i>r</i><sub>I</sub> = 0, recovery removes the spacing restriction. Any independently specified peak limit still applies.</p>
+ <p><b>Local yielding.</b> The required yield stress <i>Y</i> is the maximum equivalent stress in the elastic trial field at and below the protected depth <i>b</i>, or an upper bound for a vibrating blade. The stress ratio compares this demand with the supplied yield stress. Plastic flow closer to the surface can redistribute stress to greater depths. Requiring measured deformation depth adds an independent check.</p>
  <p><b>Bending.</b> The minimum tensile strain needed to clear the bevel is divided by the failure strain. The model assumes an unstretched mid-plane and cross sections that remain normal to it. The actual curvature can be larger. The separation front can also advance as conditions change.</p>
  <p><b>Selection.</b> The selected objective is minimized over eligible settings using the worst supplied scenario for each ID. Stress and bending limits, sustained separation, throughput, the spacing target and any peak limit constrain the choice. Results apply to the settings and assumptions supplied. The export includes all settings at the selected thickness, even when the table is filtered.</p>
 </details>

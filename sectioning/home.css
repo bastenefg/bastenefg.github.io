@@ -103,6 +103,11 @@ h3{font-size:clamp(29px,2.65vw,40px);letter-spacing:-.035em;line-height:1.14}
 .frac>span{padding:1px 4px 2px}
 .frac>span+span{border-top:1px solid}
 #definitions,#limits{font-size:14px;line-height:1.55;color:var(--muted)}
+#definitions{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;align-items:baseline;margin:0;padding-top:14px;border-top:1px solid var(--line);line-height:1.42}
+#definitions dt{font:18px/1.12 'Cambria Math','Times New Roman',serif;color:var(--forest);white-space:nowrap}
+#definitions dd{margin:0;color:#3e555a;text-wrap:pretty}
+#definitions dd i,#limits i{font-family:'Cambria Math','Times New Roman',serif;font-size:1.1em;color:var(--ink)}
+@media(max-width:470px){#definitions{gap:9px 12px;padding-top:12px}#definitions dt{font-size:17px}}
 #limits{padding-bottom:15px}
 #limits p+p{margin-top:10px}
 details{margin:24px 0 18px;border-block:1px solid var(--line)}
@@ -114,6 +119,8 @@ summary::-webkit-details-marker{display:none}
 #settings{display:grid;grid-template-columns:1fr 1fr;gap:16px 25px}
 #settings label{display:block;font-size:14px;min-width:0;font-weight:500}
 #settings label>span{display:flex;align-items:center;gap:4px;justify-content:space-between}
+#settings label i{font:italic 1.12em 'Cambria Math','Times New Roman',serif}
+#settings output{white-space:nowrap}
 output{font-weight:bold;color:var(--green);font-size:15px;white-space:nowrap}
 select{border:1px solid #bdcec9;border-radius:6px;font-size:14px;padding:8px 7px;background:#fff;width:100%;cursor:pointer;margin-top:4px}
 #settings input{display:block;height:37px}
