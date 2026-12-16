@@ -5,12 +5,21 @@
 .dm-material>div:first-child{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .dm-material label{font-weight:600;color:#005852}
 .dm-material select{min-width:0;max-width:68%;border:1px solid #aac7c0;border-radius:7px;background:#fff;color:#15343d;padding:9px 10px;font:inherit;flex:1;cursor:pointer}
-.dm-reference{margin:11px 0 0;background:#f1f6f4;border-left:3px solid #7caea0;padding:10px 13px}
-.dm-reference p,.design-page .panel .dm-reference p{font-size:13px;line-height:1.45;margin:0;color:#36565b}
-.dm-reference p+p{margin-top:4px}
-.dm-reference a{color:#005852;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
-.dm-reference details,.design-page .dm-reference details{border:0;margin:4px 0 0;padding:0}
-.dm-reference summary,.design-page .dm-reference summary{font-size:12.5px;color:#005852;font-weight:600;cursor:pointer;padding:2px 0}
+.dm-box{margin:11px 0 0;background:#f1f6f4;border-left:3px solid #7caea0;padding:10px 13px}
+.dm-box p,.design-page .panel .dm-box p{font-size:13px;line-height:1.45;margin:0;color:#36565b}
+.dm-box p+p,.design-page .panel .dm-box p+p{margin-top:4px}
+.dm-box a{color:#005852;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.dm-box details,.design-page .dm-box details{border:0;margin:4px 0 0;padding:0}
+.dm-box summary,.design-page .dm-box summary{font-size:12.5px;color:#005852;font-weight:600;cursor:pointer;padding:2px 0}
+.dm-energy{border-top:1px solid #cddfda;margin-top:7px;padding-top:8px}
+.dm-energy b{color:#15343d;font-variant-numeric:tabular-nums}
+.dm-shear{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0}
+.dm-shear button,.design-page .dm-shear button{flex:1;white-space:nowrap;cursor:pointer;background:white;border:1px solid #92b8b0;color:#005852;padding:9px 5px;border-radius:6px;font:600 12px/1.3 Arial,sans-serif}
+.dm-shear button[aria-pressed=true],.design-page .dm-shear button[aria-pressed=true]{background:#005852;color:white;border-color:#005852}
+.dm-box .dm-comparison,.design-page .panel .dm-box .dm-comparison{border-radius:6px;background:white;padding:9px 11px;margin-bottom:8px}
+.design-page #infer .field{max-width:14rem;margin:7px 0}
+.design-page #infer button{margin:8px 0 3px}
+.design-page #estimate{font-variant-numeric:tabular-nums}
 .dm-examples[hidden]{display:none}
 .dm-material:not([hidden])+.dm-preserve{display:flex;gap:5px;align-items:center;font-size:13px;color:#455e63;margin:-6px 0 14px}
 @media(max-width:390px){

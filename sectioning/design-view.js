@@ -24,32 +24,78 @@ const DesignView=(()=>{
     const size=10**Math.floor(Math.log10(x));
     return Math.ceil(x/size*1.45)*size;
   }
+  const cite=(doi,label)=>'<a href="https://doi.org/'+doi+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>';
+  function evidence(node,ref){
+    if(!ref){node.hidden=true;node.replaceChildren();return ()=>{}}
+    node.hidden=false;
+    if(ref.kind==='surface'){
+      const work=ref.force.map(f=>Math.round(f/ref.width)).join('–');
+      node.innerHTML='<p><b>Ideal split · 2γ ≈ 0.070 J/m²</b> '+cite(ref.doi,'Piscitelli et al. (2018)')+'</p>'+
+        '<p>A clean split creates two surfaces. We start with twice the surface free energy γ of 34.78 mJ/m² at 20 °C. Plastic deformation near the tip can raise the work of separation.</p>'+
+        '<details><summary>Compare with microtome cuts</summary><p>For cooled paraffin, '+cite(ref.workDoi,'Wang et al. (2022)')+
+        ' measured about 0.17–0.50 N across a 28 mm block (Fig. 5, conventional cuts, 5 µm at 15 mm/s). Dividing force by width gives about <b>'+work+
+        ' J/m² of total work</b>. At steady advance this includes separation and other losses, such as friction. The tests used different conditions and cannot isolate the work of separation.</p>'+
+        '<p>We keep the 20 °C reference fixed when comparing the three wax temperatures.</p></details>';
+      return ()=>{};
+    }
+    node.innerHTML='<p><b>Bulk fracture · Γ = '+fmt(1000*ref.energy)+' ± '+fmt(1000*ref.error)+' mJ/m²</b> '+cite(ref.doi,'Muir (2021)')+'</p>'+
+      '<p>Muir tested '+ref.percent+'% w/v low-melting agarose. <span class="dm-check"></span> The map uses high-viscosity agarose and a trial energy.</p>'+
+      '<details><summary>Test G<sub>c</sub> = Γ for the low-melting gel</summary>'+
+      '<p>For this comparison we use the tensile modulus of the same low-melting gel ('+fmt(ref.E*1000)+' ± '+fmt(ref.dE*1000)+
+      ' kPa) for bending. Select the mean fracture energy or vary it by the reported uncertainty.</p>'+
+      '<div class="dm-shear" role="group" aria-label="Bulk fracture energy in millijoules per square metre">'+
+      [-1,0,1].map(i=>'<button type="button" aria-pressed="'+(i===0)+'">'+fmt(1000*(ref.energy+i*ref.error))+' mJ/m²</button>').join('')+
+      '</div><p class="dm-comparison" role="status"></p>'+
+      '<p>Muir tested precracked gels in pure shear at a crosshead speed of 0.01 mm/s (Fisher BP165 in M9 medium, Tables 7.1–7.2). The fracture energy Γ characterizes a crack growing without blade contact. This comparison leaves the map inputs unchanged.</p>'+
+      (ref.percent===2?'<p>For another 2% w/v agarose in Tris–borate–EDTA buffer, '+cite('10.1002/pen.21923','Kwon et al. (2011)')+' obtained 5.3 J/m² from the essential work of fracture and 6.5 J/m² from the J-integral. Both the formulation and the test differed.</p>':'')+'</details>';
+    const result=node.querySelector('.dm-comparison'),note=node.querySelector('.dm-check'),buttons=node.querySelectorAll('button');
+    let offset=0,h;
+    function compare(thickness){
+      h=thickness;
+      if(!Number.isFinite(h)||h<=0){note.textContent='';result.textContent='Enter a positive section thickness to compare energies.';return}
+      const check=CutWindow.shearCheck(ref,h,offset);
+      note.innerHTML='For a '+fmt(h)+' µm section of this gel, setting G<sub>c</sub> equal to the mean Γ gives a bending strain '+(ref.energy>check.ceiling?'above':'at or below')+' 5%.';
+      result.innerHTML='At <b>'+fmt(h)+' µm</b>, a bending strain of 5% corresponds to <b>'+fmt(1000*check.ceiling,3)+
+        ' mJ/m²</b> (E′h × 0.05² / 6). The selected Γ is '+fmt(1000*check.gamma)+' mJ/m², or '+fmt(check.ratio,3)+
+        ' times that value. '+(check.ratio>1?'This exceeds the range in which we use the small-strain approximation.':'This value passes the strain check. The thin-section condition must also hold.');
+    }
+    buttons.forEach((b,i)=>b.onclick=()=>{
+      offset=i-1;buttons.forEach(other=>other.setAttribute('aria-pressed',other===b));compare(h);
+    });
+    return compare;
+  }
   function picker(host,load){
     host.className='dm-material';
-    host.innerHTML='<div><label for="material">Material preset</label><select id="material"><option value="">Illustrative examples</option></select></div><div class="dm-reference" hidden></div>';
-    const select=host.querySelector('select'),info=host.querySelector('.dm-reference');
+    host.innerHTML='<div><label for="material">Material preset</label><select id="material"><option value="">Illustrative examples</option></select></div><div class="dm-box" hidden><div class="dm-reference"></div><div class="dm-energy" hidden></div></div>';
+    const select=host.querySelector('select'),info=host.querySelector('.dm-reference'),box=host.querySelector('.dm-box');
     for(const [label,soft] of [['Waxes and resin',false],['Hydrogels',true]]){
       const group=document.createElement('optgroup');group.label=label;
       for(const [id,m] of Object.entries(CutWindow.materials))if((m.E<1)===soft)group.append(new Option(m.name,id));
       select.append(group);
     }
     select.onchange=()=>load(select.value);
-    let prior;
+    let prior,compare;
     return (id,v)=>{
       const m=CutWindow.material(id);
-      select.value=m?id:'';info.hidden=!m;
-      if(!m){prior=null;info.replaceChildren();return}
+      select.value=m?id:'';box.hidden=!m;
+      if(!m){prior=null;info.replaceChildren();host.querySelector('.dm-energy').replaceChildren();return}
       const edited=m.E!==v.E||m.ef!==v.ef;
-      const key=id+' '+edited;
-      if(key===prior)return;
-      prior=key;
+      const switched=id!==prior;
+      if(switched){
+        compare=evidence(host.querySelector('.dm-energy'),m.reference);
+        prior=id;
+      }
+      compare(v.h);
+      if(!switched&&info.dataset.edited===String(edited))return;
+      info.dataset.edited=edited;
       const modulus=m.E<1?fmt(1000*m.E)+' kPa':m.E+' MPa';
       info.innerHTML='<p>'+(edited?'<b>Modified.</b> Reference ':'Tensile modulus ')+modulus+
-        ' · Failure strain '+m.ef+'%. <a href="https://doi.org/'+m.doi+'" target="_blank" rel="noopener noreferrer">'+m.source+' ↗</a></p>'+
-        '<p>We use the tensile modulus for bending. The separation energy is a trial value.</p>'+
+        ' · '+(id==='wax23'?'Strain at peak stress ':'Failure strain ')+m.ef+'%. '+cite(m.doi,m.source)+'</p>'+
+        (m.reference?'':'<p>We use the tensile modulus for bending. The separation energy is a trial value.</p>')+
         '<details><summary>Test conditions and assumptions</summary><p>'+m.condition+'</p>'+
-        '<p>To compare materials within a group, the starting energy is '+(m.E<1?'0.06 mJ/m² for the gels':'0.16 J/m² for the waxes and resin')+
-        ' with zero additional losses. These values illustrate the model. The tests characterize the material alone. The embedded tissue can respond differently.</p>'+
+        '<p>We use the tensile modulus for bending. '+(m.reference?.kind==='surface'?'The ideal split gives a reversible reference.':
+          'The starting energy of '+(m.E<1?'0.06 mJ/m²':'0.16 J/m²')+' illustrates the model.')+
+        ' We initially set other losses to zero. The tests characterize the material alone. The embedded tissue can respond differently.</p>'+
         (m.ef>5?'<p>The failure strain lies beyond the small strains assumed in the bending model. Treat the tensile limit as an extrapolation.</p>':'')+'</details>';
     };
   }

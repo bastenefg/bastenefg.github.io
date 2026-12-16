@@ -4,10 +4,14 @@
 const CutWindow=(()=>{
   const defaults=Object.freeze({E:100,gc:.05,h:30,limit:550,theta:25,c:1500,ef:1.2,
     ratio:1,beta:1,loss:.06,span:2,eta:.12});
-  // Only E (used as a proxy for E′) and failure strain come from tensile tests.
-  // The trial energy is common within each material class, never inferred from Γ.
+  // Reference tests are independent of the tensile presets. Energies in J/m²,
+  // moduli in MPa. Never treat gross cutting work or gel tearing as measured Gc.
+  const waxEnergy={kind:'surface',gamma:.03478,doi:'10.1016/j.jppr.2018.07.007',
+    workDoi:'10.1186/s10033-022-00722-3',width:.028,force:[.17,.50]};
+  const lowMelt=(percent,energy,error,E,dE)=>({kind:'shear',percent,energy,error,E,dE,
+    doi:'10.7488/ERA/1495'});
   const wax={source:'Veale et al. (2018)',doi:'10.1016/j.actaastro.2018.07.042',
-    condition:'Unfilled microcrystalline wax. Tensile test at 1 mm/min, Tables 1–2.'};
+    reference:waxEnergy,condition:'Unfilled Sasolwax 0907, tested in tension at 1 mm/min (Tables 1–2). At 23 °C we use the strain at peak stress as the tensile limit. At 30 and 40 °C we use the reported strain at failure.'};
   const agar={source:'Normand et al. (2000)',doi:'10.1021/bm005583j',
     condition:'High-viscosity agarose in water at 10 °C. Mass fractions. Logarithmic failure strains converted to engineering strains, Tables 3 and 5.'};
   const gel={source:'Noshadi et al. (2017)',doi:'10.1038/s41598-017-04280-w',
@@ -19,9 +23,9 @@ const CutWindow=(()=>{
     wax30:{...wax,name:'Paraffin · 30 °C',E:308,ef:2.60},
     wax40:{...wax,name:'Paraffin · 40 °C',E:156,ef:4.20},
     pmma:{...resin,name:'PMMA · neat resin',E:1400,ef:1.29},
-    agar1:{...agar,name:'Agarose · 1%',E:.0837,ef:23.12},
-    agar2:{...agar,name:'Agarose · 2%',E:.2885,ef:23.24},
-    agar3:{...agar,name:'Agarose · 3%',E:.629,ef:23.74},
+    agar1:{...agar,name:'Agarose · 1%',E:.0837,ef:23.12,reference:lowMelt(1,.19,.02,.012,.002)},
+    agar2:{...agar,name:'Agarose · 2%',E:.2885,ef:23.24,reference:lowMelt(2,.42,.15,.060,.006)},
+    agar3:{...agar,name:'Agarose · 3%',E:.629,ef:23.74,reference:lowMelt(3,.48,.19,.114,.003)},
     gelma:{...gel,name:'GelMA · 15%',E:.0893,ef:13.93,condition:'Gelatin methacryloyl. '+gel.condition},
     pegda:{...gel,name:'PEGDA · 15%',E:.060,ef:9.28,condition:'Poly(ethylene glycol) diacrylate. '+gel.condition}
   });
@@ -29,7 +33,14 @@ const CutWindow=(()=>{
   function trial(id){
     const m=material(id);
     if(!m)return {...defaults};
-    return {...defaults,E:m.E,ef:m.ef,gc:m.E<1?.00006:.16,loss:0};
+    // Round 2γ to the same resolution as the overview slider.
+    const gc=m.reference?.kind==='surface'?+(2*m.reference.gamma).toFixed(3):m.E<1?.00006:.16;
+    return {...defaults,E:m.E,ef:m.ef,gc,loss:0};
+  }
+  // Test the small-strain assumption using only the matched low-melt data.
+  function shearCheck(ref,h,offset=0){
+    const gamma=ref.energy+offset*ref.error,ceiling=ref.E*h*.05**2/6;
+    return {gamma,ceiling,ratio:gamma/ceiling};
   }
   // The model and URLs always use MPa and J/m². The plots use smaller units for gels.
   function scales(id){
@@ -78,6 +89,12 @@ const CutWindow=(()=>{
     return {at,inverse};
   }
   const profile=(d,theta,c)=>arm(theta,c).at(d);
+  function fromLead({E,h,theta,c},d){
+    if(![E,h,theta,c,d].every(x=>Number.isFinite(x)&&x>0)||theta>=90)
+      throw new RangeError('Invalid lead or geometry');
+    const k=profile(d,theta,c).k;
+    return {gc:E*h**3*k*k/24,aspect:h/d,eps:50*h*k};
+  }
   function solve(v){
     const {E,gc,h,limit,theta,c,ef,ratio,beta,loss,span,eta}=v;
     if(![E,gc,h,limit,theta,c,ef,ratio,span,eta].every(x=>Number.isFinite(x)&&x>0)||
@@ -102,6 +119,6 @@ const CutWindow=(()=>{
     const thin=h/d<=.1+1e-12&&h/limit<=.1+1e-12&&eps<=5+1e-12;
     return {...v,d,k,lo,hi,cap,eps,delta,leadFail,bendFail,imageFail,thin,empty,minE,switchE};
   }
-  return {defaults,profile,solve,materials,material,trial,scales};
+  return {defaults,profile,solve,materials,material,trial,scales,shearCheck,fromLead};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=CutWindow;

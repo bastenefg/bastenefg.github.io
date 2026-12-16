@@ -6,9 +6,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline' file:; script-src 'self' file:; img-src 'self' file:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Embedding design map · Sectioning Lab</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="design.css?v=2">
-<script defer src="design-math.js?v=2"></script><script defer src="front.js?v=1"></script>
-<script defer src="design-view.js?v=2"></script><script defer src="design.js?v=2"></script>
+<link rel="stylesheet" href="design.css?v=3">
+<script defer src="design-math.js?v=3"></script><script defer src="front.js?v=1"></script>
+<script defer src="design-view.js?v=3"></script><script defer src="design.js?v=3"></script>
 </head>
 <body class="design-page">
 <header><div class="shell line">
@@ -25,7 +25,7 @@
 <div class="columns">
 <section class="panel">
 <div class="line"><h2>Section and block</h2><a href="#result" id="jump">View map ↓</a></div>
-<p class="hint">Use a tensile test as a starting point or enter your own values. The work of separation along the cut can differ from the energy measured in a tearing test.</p>
+<p class="hint">Choose a material or enter your own values. If you know how far the crack runs ahead of the blade, you can estimate the work of separation below.</p>
 <div id="material-preset"></div>
 <label class="dm-preserve"><input id="keep-energy" type="checkbox"> Keep my separation energy and losses when switching materials</label>
 <form id="form" autocomplete="off">
@@ -33,6 +33,13 @@
 <details id="geometry"><summary>Blade and separation front</summary>
 <p>The lead is the distance from the blade tip to the crack front. The bevel angle is measured from the cutting plane and the span is its projection onto that plane.</p>
 <div class="fields" id="blade"></div></details>
+<details id="infer"><summary>Estimate separation energy from a measured lead</summary>
+<p>For a steady cut, enter the horizontal distance from the blade tip to the crack front. Use the thickness, modulus and bevel geometry of that cut. The section must slide freely over the bevel.</p>
+<label for="observed">Measured lead <i>d</i></label>
+<div class="field"><input type="number" min="0.001" max="1000000" step="any" id="observed" inputmode="decimal"><span>µm</span></div>
+<p id="estimate" role="status"></p>
+<button type="button" id="use-estimate" disabled>Use this estimate</button>
+</details>
 <details id="loading"><summary>Load transfer, recovery and losses</summary>
 <p>The modulus ratio sets the stiffness of the block during loading relative to that of the bending section. The factor β includes geometry, load transfer and recovery. Other losses 𝒟 are outside the fracture process zone.</p>
 <div class="fields" id="extra"></div>
@@ -46,14 +53,14 @@
 </section>
 </div>
 <section class="guide"><h2>Reading the map</h2>
-<p>The front moves closer to the tip as the work of separation increases. The section bends more sharply and its outer face stretches. The solid line marks the greatest allowed lead. The dashed line marks the tensile failure strain. The dotted line marks the strain tolerance at imaging. Equality is allowed at the lead and imaging limits. Only the shaded region meets all three conditions, excluding the tensile failure line.</p>
+<p>The front moves closer to the tip as the work of separation increases. The section bends more sharply and its outer face stretches. The solid line marks the greatest allowed lead. The dashed line marks the tensile limit. The dotted line marks the strain tolerance at imaging. Equality is allowed at the lead and imaging limits. Only the shaded region meets all three conditions, excluding the tensile limit.</p>
 <p class="formula">E′h³κ<sub>m</sub>(d<sub>max</sub>)² / 24 ≤ G<sub>c</sub> &lt; E′hε<sub>f</sub>² / 6</p>
-<p>Here E′ is the bending modulus, h the section thickness at departure and ε<sub>f</sub> the tensile failure strain. The mid-plane curvature κ<sub>m</sub>(d) follows from the equilibrium of the section sliding freely on the bevel. At the maximum allowed lead d<sub>max</sub> this sets the least work of separation. For a prescribed lead use the <a href="index.html#bevel">blade clearance calculation</a>.</p>
+<p>Here E′ is the bending modulus, h the section thickness at departure and ε<sub>f</sub> the limiting tensile strain. The mid-plane curvature κ<sub>m</sub>(d) follows from the equilibrium of the section sliding freely on the bevel. At the maximum allowed lead d<sub>max</sub> this sets the least work of separation. At a measured lead d, the same balance gives G<sub>c</sub> = E′h³κ<sub>m</sub>(d)² / 24. For a prescribed lead use the <a href="index.html#bevel">blade clearance calculation</a>.</p>
 <p class="formula">Δ = 2β (G<sub>c</sub> + 𝒟) / (s<sub>B</sub> E<sub>eff</sub>) ≤ η</p>
 <p>Δ bounds the magnitude of engineering strain at imaging over an initial length s<sub>B</sub> in the block. η is the tolerance and E<sub>eff</sub> the effective modulus during loading. We hold E<sub>eff</sub>/E′ fixed along the horizontal axis. Enter strains in percent. The equations use fractions.</p>
 <p>For steady forward cutting, β = r<sub>I</sub>Cκ<sub>x</sub>W<sub>⊥</sub>/W. The factor r<sub>I</sub> bounds residual displacement relative to peak displacement. C accounts for geometry and κ<sub>x</sub> for transfer of the forward load to the block. W is the engaged edge length and W<sub>⊥</sub> the transverse width of the cut. If β is zero, imaging imposes no upper limit.</p>
 <p><b>Using measured forces.</b> At steady advance with no change in stored energy, the forward force F<sub>x</sub> divided by W<sub>⊥</sub> gives the total work per area G<sub>c</sub> + 𝒟. For an independently known G<sub>c</sub>, enter 𝒟 = F<sub>x</sub>/W<sub>⊥</sub> − G<sub>c</sub> in J/m², using N and m. For gel presets, multiply the result by 1,000 to enter mJ/m². A negative result is inconsistent with this balance. Moving the point holds 𝒟 fixed and changes the implied force. With force alone use the <a href="materials.html">material selector</a> to compare strain bounds.</p>
 <p><b>Scope.</b> The calculation assumes small strains and a thin elastic section that leaves the block horizontally. The extra losses must leave the bent section in equilibrium without friction on the bevel. Interpret the map cautiously when the thickness exceeds a tenth of the lead or allowed lead, or the bending strain exceeds 5%. These are display warnings. The model does not test yielding, crack deflection, tissue detachment or the work supplied by a vibrating blade.</p>
 </section>
-<footer>Calculations run on your device. A shared link includes the current inputs. <a id="offline" href="Sectioning-Lab.zip?v=7" download>Download offline tools</a></footer>
+<footer>Calculations run on your device. A shared link includes the current inputs. <a id="offline" href="Sectioning-Lab.zip?v=8" download>Download offline tools</a></footer>
 </main></body></html>

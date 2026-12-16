@@ -173,7 +173,7 @@ const cases={
     ["<i>E</i>′, <i>h</i>","Bending modulus of the section (MPa, or kPa for gels) and its thickness at separation (µm)."],
     ["<i>d</i>, <i>d</i><sub>max</sub>","Distance from the blade tip to the crack front and its allowed maximum (550 µm)."],
     ["<i>κ</i><sub>m</sub>(<i>d</i>)","Mid-plane curvature at the front for a given distance <i>d</i>. The bevel rises at 25° over a horizontal span of 1.5 mm."],
-    ["<i>ε</i><sub>f</sub>","Tensile strain at failure of the outer face."],
+    ["<i>ε</i><sub>f</sub>","Limiting tensile strain at the outer face. For paraffin at 23 °C we use the strain at peak tensile stress."],
     ["Δ, <i>η</i>","Bound on the magnitude of engineering strain at imaging and the tolerance on that strain."],
     ["<i>s</i><sub>B</sub>, <i>E</i><sub>eff</sub>","Initial length in the block (2 µm) and effective modulus during loading, taken equal to <i>E</i>′."],
     ["<i>β</i>, 𝒟","Factor accounting for load transfer, geometry and recovery (1 here), and additional losses per unit area outside the fracture process zone (zero for material presets, 0.060 J/m² for the four examples)."]
@@ -425,7 +425,7 @@ function materialControls(id){
     if(!m)return q;
     if(q.id==='E')return {...q,min:gel?.001:1,max:s.x,step:gel?.0001:1,unit:gel?' kPa':' MPa',factor:s.factor,initial:m.E};
     if(q.id==='gc')return {...q,txt:'Trial energy',min:gel?.000001:.001,max:s.y,step:gel?.000001:.001,unit:gel?' mJ/m²':' J/m²',factor:s.factor,initial:CutWindow.trial(id).gc};
-    if(q.id==='ef')return {...q,max:gel?30:6,step:.01,initial:m.ef};
+    if(q.id==='ef')return {...q,txt:'Tensile limit',max:gel?30:6,step:.01,initial:m.ef};
     return q;
   });
 }
