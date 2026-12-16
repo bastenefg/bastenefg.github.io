@@ -13,7 +13,7 @@
 <body class="design-page">
 <header><div class="shell line">
 <a class="brand" id="home" href="../#explore?model=design"><img src="mark.svg" width="34" height="34" alt="">Sectioning Lab</a>
-<nav aria-label="Research tools"><a href="index.html">Planner</a><a href="materials.html">Material selector</a><a href="models.html">Advanced models</a></nav>
+<nav aria-label="Research tools"><a href="index.html">Planner</a><a href="materials.html?v=10">Material selector</a><a href="models.html">Advanced models</a></nav>
 </div></header>
 <main class="shell">
 <div class="intro line"><h1>Embedding design map</h1><div>
@@ -59,8 +59,8 @@
 <p class="formula">Δ = 2β (G<sub>c</sub> + 𝒟) / (s<sub>B</sub> E<sub>eff</sub>) ≤ η</p>
 <p>Δ bounds the magnitude of engineering strain at imaging over an initial length s<sub>B</sub> in the block. η is the tolerance and E<sub>eff</sub> the effective modulus during loading. We hold E<sub>eff</sub>/E′ fixed along the horizontal axis. Enter strains in percent. The equations use fractions.</p>
 <p>For steady forward cutting, β = r<sub>I</sub>Cκ<sub>x</sub>W<sub>⊥</sub>/W. The factor r<sub>I</sub> bounds residual displacement relative to peak displacement. C accounts for geometry and κ<sub>x</sub> for transfer of the forward load to the block. W is the engaged edge length and W<sub>⊥</sub> the transverse width of the cut. If β is zero, imaging imposes no upper limit.</p>
-<p><b>Using measured forces.</b> At steady advance with no change in stored energy, the forward force F<sub>x</sub> divided by W<sub>⊥</sub> gives the total work per area G<sub>c</sub> + 𝒟. For an independently known G<sub>c</sub>, enter 𝒟 = F<sub>x</sub>/W<sub>⊥</sub> − G<sub>c</sub> in J/m², using N and m. For gel presets, multiply the result by 1,000 to enter mJ/m². A negative result is inconsistent with this balance. Moving the point holds 𝒟 fixed and changes the implied force. With force alone use the <a href="materials.html">material selector</a> to compare strain bounds.</p>
+<p><b>Using measured forces.</b> At steady advance with no change in stored energy, the forward force F<sub>x</sub> divided by W<sub>⊥</sub> gives the total work per area G<sub>c</sub> + 𝒟. For an independently known G<sub>c</sub>, enter 𝒟 = F<sub>x</sub>/W<sub>⊥</sub> − G<sub>c</sub> in J/m², using N and m. For gel presets, multiply the result by 1,000 to enter mJ/m². A negative result is inconsistent with this balance. Moving the point holds 𝒟 fixed and changes the implied force. With force alone use the <a href="materials.html?v=10">material selector</a> to compare strain bounds.</p>
 <p><b>Scope.</b> The calculation assumes small strains and a thin elastic section that leaves the block horizontally. The extra losses must leave the bent section in equilibrium without friction on the bevel. Interpret the map cautiously when the thickness exceeds a tenth of the lead or allowed lead, or the bending strain exceeds 5%. These are display warnings. The model does not test yielding, crack deflection, tissue detachment or the work supplied by a vibrating blade.</p>
 </section>
-<footer>Calculations run on your device. A shared link includes the current inputs. <a id="offline" href="Sectioning-Lab.zip?v=9" download>Download offline tools</a></footer>
+<footer>Calculations run on your device. A shared link includes the current inputs. <a id="offline" href="Sectioning-Lab.zip?v=10" download>Download offline tools</a></footer>
 </main></body></html>
