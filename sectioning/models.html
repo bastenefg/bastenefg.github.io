@@ -593,12 +593,12 @@ if (location.protocol === 'file:') {
    <div class="vGrid">
     <div class="vField"><label for="vb_h">Thickness, <i>h</i> (µm)</label><input id="vb_h" data-vb="h" type="number" value="50" min="0.0001" max="1000000" step="any" required></div>
     <div class="vField"><label for="vb_a">Half-width, <i>a</i> (µm)</label><input id="vb_a" data-vb="a" type="number" value="2.5" min="0.00001" max="1000000" step="any" required></div>
-    <div class="vField"><label for="vb_eps">Motion limit, ε</label><input id="vb_eps" data-vb="eps" type="number" value="0.1" min="0.000001" max="1" step="any" required></div>
+    <div class="vField"><label for="vb_eps">Motion limit, <i>D</i><sub>0</sub></label><input id="vb_eps" data-vb="eps" type="number" value="0.1" min="0.000001" max="1" step="any" required></div>
     <div class="vField"><label for="vb_alpha">Depth fraction, α</label><input id="vb_alpha" data-vb="alpha" type="number" value="0.1" min="0.000001" max="1" step="any" required></div>
     <div class="vField"><label for="vb_fmin">Minimum (Hz)</label><input id="vb_fmin" data-vb="fmin" type="number" value="5" min="0.0001" max="1000000" step="any" required></div>
     <div class="vField"><label for="vb_fmax">Maximum (Hz)</label><input id="vb_fmax" data-vb="fmax" type="number" value="250" min="0.0001" max="1000000" step="any" required></div>
    </div>
-   <p class="explain">We allow forward motion up to ε<i>h</i>, where ε is a fraction of section thickness <i>h</i>. The region to protect begins at depth <i>b</i> = α<i>h</i> below the cutting plane. The contact extends a distance <i>a</i> on either side of its center.</p>
+   <p class="explain">We limit the peak forward displacement δ to δ<sub>0</sub>. The input <i>D</i><sub>0</sub> = δ<sub>0</sub>/<i>h</i> expresses this limit as a fraction of the section thickness <i>h</i>. The region to protect begins at depth <i>b</i> = α<i>h</i> below the cutting plane. The contact extends a distance <i>a</i> on either side of its center.</p>
    <div class="sectionHead"><h2>Forward motion · <i>x</i></h2></div>
    <div class="vGrid">
     <div class="vField"><label for="vb_C">Geometry factor, <i>C</i></label><input id="vb_C" data-vb="C" type="number" value="0.5" min="0.000001" max="10000" step="any" required></div>
@@ -761,11 +761,11 @@ if (location.protocol === 'file:') {
   <div class="detailsBody">
    <section><h3>Motion during repeated loading</h3>
     <p>At blade frequency <i>f</i>, the forward line load driving the marker has mean q̄ and amplitude βq̄ at harmonic <i>j</i>. For each direction <i>i</i> (forward <i>x</i> or lateral <i>y</i>), τ<sub>i</sub> is the retardation time and ρ<sub>i</sub> the ratio of relaxed to instantaneous compliance. The dimensionless frequency <i>w</i><sub>i</sub> sets the ratio <i>H</i><sub>i</sub> of harmonic compliance magnitude to relaxed compliance.</p>
-    <div class="equation">w<sub>i</sub> = 2π j<sub>i</sub> f τ<sub>i</sub><br>H<sub>i</sub> = √[(1 + w<sub>i</sub>²/ρ<sub>i</sub>²) / (1 + w<sub>i</sub>²)]<br>M = C q̄ (1 + β H<sub>x</sub>) / (E<sub>rel</sub> ε h)</div>
-    <p>The motion ratio <i>M</i> compares peak forward displacement with the allowance ε<i>h</i> for a section of thickness <i>h</i>. The factor <i>C</i> accounts for geometry and <i>E</i><sub>rel</sub> is the relaxed block modulus. Use τ in seconds, <i>j</i><sub>x</sub> = <i>j</i> and <i>j</i><sub>y</sub> = 1. A nonzero mean force leaves a displacement even at high frequency.</p>
+    <div class="equation">w<sub>i</sub> = 2π j<sub>i</sub> f τ<sub>i</sub><br>H<sub>i</sub> = √[(1 + w<sub>i</sub>²/ρ<sub>i</sub>²) / (1 + w<sub>i</sub>²)]<br>M = C q̄ (1 + β H<sub>x</sub>) / (E<sub>rel</sub> D<sub>0</sub> h)</div>
+    <p>The motion ratio <i>M</i> = δ/δ<sub>0</sub> compares peak forward displacement δ with the limit δ<sub>0</sub> = <i>D</i><sub>0</sub><i>h</i> for a section of thickness <i>h</i>. The factor <i>C</i> accounts for geometry and <i>E</i><sub>rel</sub> is the relaxed block modulus. Use τ in seconds, <i>j</i><sub>x</sub> = <i>j</i> and <i>j</i><sub>y</sub> = 1. A nonzero mean force leaves a displacement even at high frequency.</p>
    </section>
    <section><h3>Stress during lateral motion</h3>
-    <p>Measure the lateral line load per unit peak displacement at low frequency to determine <i>K</i><sub>0</sub>. A linear contact under a prescribed full stroke <i>S</i> gives a peak line load <i>Q</i><sub>y</sub> = <i>K</i><sub>0</sub><i>S</i> / (2<i>H</i><sub>y</sub>). Measure the normal force transmitted to the retained tissue per engaged width to obtain <i>q</i><sub>n</sub>.</p>
+    <p>Measure the lateral line load per unit peak displacement at low frequency to determine <i>K</i><sub>0</sub>. A linear contact under a prescribed full stroke <i>S</i> gives a peak line load <i>Q</i><sub>y</sub> = <i>K</i><sub>0</sub><i>S</i> / (2<i>H</i><sub>y</sub>). Measure the normal force transmitted to the retained tissue per engaged width to obtain <i>q</i><sub>n</sub>. We prescribe a contact width 2<i>a</i>, so the uniform normal pressure <i>p</i><sub>n</sub> = <i>q</i><sub>n</sub>/(2<i>a</i>) is independent of the modulus at fixed load.</p>
     <div class="equation">B = √3 q<sub>n</sub> b / [π Y (a² + b²)]<br>R = √3 Q<sub>y</sub> atan(a/b) / (π a Y)<br>Z = √(B² + R²)</div>
     <p>At depth <i>b</i> below the strip center, <i>B</i> and <i>R</i> are the equivalent stresses from the normal and lateral loads, each divided by the yield stress <i>Y</i>. Their combined ratio is <i>Z</i>. Both contributions peak there for uniform tractions on an incompressible elastic half-space when <i>b</i> is at least the contact half-width <i>a</i>. The forward contact traction is zero in this calculation.</p>
    </section>
@@ -870,7 +870,7 @@ if (location.protocol === 'file:') {
   <aside aria-label="Thickness and material inputs">
    <div class="sectionHead" style="padding:0;border:0;margin-top:0"><h2>Section requirements</h2></div>
    <div class="field row"><label for="tH">Target thickness, <i>h</i> (µm)</label><input type="number" id="tH" value="50" min="0.0001" max="1000000" step="any" required></div>
-   <div class="field row"><label for="tD">Allowed motion / <i>h</i>, ε<sub>d</sub></label><input type="number" id="tD" value="0.1" min="0.000001" max="1" step="any" required></div>
+   <div class="field row"><label for="tD">Allowed motion / <i>h</i>, <i>D</i><sub>0</sub></label><input type="number" id="tD" value="0.1" min="0.000001" max="1" step="any" required></div>
    <div class="field row"><label for="tAlpha">Protected depth / <i>h</i>, α</label><input type="number" id="tAlpha" value="0.1" min="0.000001" max="1" step="any" required></div>
    <p class="explain">The protected region begins at depth <i>b</i> = α<i>h</i> below the cutting plane. With α = 0.1 and <i>h</i> = 50 µm, the protected region begins 5 µm below the surface.</p>
    <div class="sectionHead"><h2>Block motion</h2></div>
@@ -889,7 +889,7 @@ if (location.protocol === 'file:') {
    <div class="sectionHead"><h2>Local tissue contact</h2></div>
    <div class="field row"><label for="tQn">Normal line load, <i>q</i><sub>n</sub> (N/m)</label><input type="number" id="tQn" value="0.25" min="0" max="1000000" step="any" required></div>
    <div class="field row"><label for="tA">Contact half-width, <i>a</i> (µm)</label><input type="number" id="tA" value="2.5" min="0.000001" max="1000000" step="any" required></div>
-    <p class="explain">The uniform pressure <i>p</i><sub>n</sub> acts over width 2<i>a</i> along the direction of advance. The normal load per unit edge length on the retained tissue is <i>q</i><sub>n</sub> = 2<i>a p</i><sub>n</sub>.</p>
+    <p class="explain">The uniform pressure <i>p</i><sub>n</sub> acts over width 2<i>a</i> along the direction of advance. The normal load per unit edge length on the retained tissue is <i>q</i><sub>n</sub> = 2<i>a p</i><sub>n</sub>. With this prescribed width, varying the modulus at fixed load leaves the pressure unchanged.</p>
    <div class="field row"><label for="tY">Tissue yield stress, <i>Y</i> (kPa)</label><input type="number" id="tY" value="20" min="0.00001" max="1000000000" step="any" required></div>
    <div class="field row"><label for="tMu">Signed shear ratio, μ = <i>p</i><sub>t</sub>/<i>p</i><sub>n</sub></label><input type="number" id="tMu" value="0" min="-1000" max="1000" step="any" required></div>
     <p class="explain">The tangential traction <i>p</i><sub>t</sub> is positive in the direction of advance. The ratio μ applies to the loaded strip.</p>
@@ -920,14 +920,14 @@ if (location.protocol === 'file:') {
  </div>
  <details><summary>Model, measurements and scope</summary>
   <div class="detailsBody">
-    <section><h3>Motion during cutting</h3><p>The peak forward displacement δ of a retained marker depends on the effective line load <i>q</i>, geometry factor <i>C</i> and effective block modulus <i>E</i><sub>eff</sub> over the loading time. We allow motion up to a fraction ε<sub>d</sub> of section thickness <i>h</i>. Calibrate <i>C</i>/<i>E</i><sub>eff</sub> for the load pattern and duration at that marker.</p>
-    <p class="equation">δ = Cq / E<sub>eff</sub><br>δ ≤ ε<sub>d</sub>h</p>
+    <section><h3>Motion during cutting</h3><p>The peak forward displacement δ of a retained marker depends on the effective line load <i>q</i>, geometry factor <i>C</i> and effective block modulus <i>E</i><sub>eff</sub> over the loading time. We specify the displacement limit δ<sub>0</sub> as a fraction <i>D</i><sub>0</sub> = δ<sub>0</sub>/<i>h</i> of section thickness <i>h</i>. Calibrate <i>C</i>/<i>E</i><sub>eff</sub> for the load pattern and duration at that marker.</p>
+    <p class="equation">δ = Cq / E<sub>eff</sub><br>δ ≤ δ<sub>0</sub> = <i>D</i><sub>0</sub>h</p>
     <p>Use Cutting speed to compare the same block at different rates.</p></section>
    <section><h3>Elastic trial stress</h3><p>The tissue is a homogeneous incompressible half-plane in plane strain. Uniform pressure acts across a moving strip of width 2<i>a</i>. At the protected depth <i>b</i> = α<i>h</i>, the calculation includes a signed tangential traction μ<i>p</i><sub>n</sub> and locates the peak numerically along the passage. We measure ξ from the center toward the leading edge at ξ = <i>a</i>. The remaining limits assume zero shear. The model omits cracking and stress redistribution following yield.</p>
     <p class="equation">L = √3 q<sub>n</sub> / (πY)<br>First yield at L = 2a</p>
     <p>The length <i>L</i> compares the normal line load <i>q</i><sub>n</sub> on the retained tissue with its yield stress <i>Y</i>. The normal line load can differ from the load controlling block motion. For any nonnegative normal pressure with no shear, the plane-strain incompressible half-space solution gives a stress bound √3 <i>q</i><sub>n</sub> / (π<i>b</i>) at and below depth <i>b</i>. Keeping this below <i>Y</i> is sufficient even when the pressure profile is unknown.</p></section>
     <section><h3>Depth from the loaded surface</h3><p>The yield contour reaches depth <i>d</i><sub>a</sub> ahead of the leading edge and a maximum depth <i>d</i><sub>p</sub> over the full passage. Both vanish for <i>L</i> &lt; 2<i>a</i>. Otherwise the depths and the limiting section thickness <i>h</i><sub>min</sub> are</p>
-    <p class="equation">d<sub>a</sub> = √(L² − 4a²)<br>d<sub>p</sub> = (L + d<sub>a</sub>) / 2<br>h<sub>min</sub> = max(δ / ε<sub>d</sub>, d<sub>p</sub> / α).</p>
+    <p class="equation">d<sub>a</sub> = √(L² − 4a²)<br>d<sub>p</sub> = (L + d<sub>a</sub>) / 2<br>h<sub>min</sub> = max(δ / <i>D</i><sub>0</sub>, d<sub>p</sub> / α).</p>
     <p>Compare both depths with <i>b</i> = α<i>h</i>. The full passage governs the thickness requirement. If L ≥ 2<i>a</i> and <i>b</i> &lt; <i>a</i>, the incipient-yield contour reaches beyond <i>b</i>. For L &lt; 2<i>a</i> there is no yield under uniform pressure alone. Equality with the stress threshold marks onset.</p></section>
   </div>
  </details>
@@ -988,8 +988,11 @@ if (location.protocol === 'file:') {
     <p id="ffpeBound"></p>
     <p class="note" id="ffpeSource"></p>
     <p class="note">The comparison assumes a rectangular pulse on a relaxed block, a common positive retardation spectrum and unchanged loading distance, edge length and load transfer.</p>
-    <details><summary>Bounds and load transfer</summary>
+    <details><summary>Strain at imaging and load transfer</summary>
      <p>At cutting speed V, divide peak forward motion δ before blade arrival by thickness h to obtain D = δ/h. The ratio D₂(2V)/D₁(V) lies between Pg(1 + 1/√ρ)/2 and Pg. Here g = F₂(2V)/F₂(V) measures the change in forward force when the speed doubles. The bounds use the compliance ratio ρ and hold for any retardation time. The speed range affects the graph only.</p>
+     <p>For two points initially a distance <i>s</i><sub>B</sub> apart in the block, take δ as the larger peak displacement. Let <i>r</i><sub>I</sub>δ bound the residual displacement of each point at imaging. The engineering strain ε along the line joining them then satisfies</p>
+     <p class="equation">|ε| ≤ 2<i>r</i><sub>I</sub>δ/<i>s</i><sub>B</sub> = 2<i>r</i><sub>I</sub><i>D</i><i>h</i>/<i>s</i><sub>B</sub>.</p>
+     <p>For unchanged recovery, the strain bound scales with δ when the initial distance is fixed. It scales with <i>D</i> when that distance is proportional to section thickness.</p>
      <p>When loading conditions differ, multiply Pg by (C₂κₓ₂/C₁κₓ₁)(W₁/W₂) J₂[ℓ₂/(2V)] / J₁[ℓ₁/V] to obtain the motion ratio. For each cut, C is the geometry factor, κₓ the transfer factor from the measured force to the retained block, W the engaged edge length, ℓ the loading distance and J the creep compliance.</p>
     </details>
    </div>
