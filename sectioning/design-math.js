@@ -4,6 +4,40 @@
 const CutWindow=(()=>{
   const defaults=Object.freeze({E:100,gc:.05,h:30,limit:550,theta:25,c:1500,ef:1.2,
     ratio:1,beta:1,loss:.06,span:2,eta:.12});
+  // Only E (used as a proxy for E′) and failure strain come from tensile tests.
+  // The trial energy is common within each material class, never inferred from Γ.
+  const wax={source:'Veale et al. (2018)',doi:'10.1016/j.actaastro.2018.07.042',
+    condition:'Unfilled microcrystalline wax. Tensile test at 1 mm/min, Tables 1–2.'};
+  const agar={source:'Normand et al. (2000)',doi:'10.1021/bm005583j',
+    condition:'High-viscosity agarose in water at 10 °C. Mass fractions. Logarithmic failure strains converted to engineering strains, Tables 3 and 5.'};
+  const gel={source:'Noshadi et al. (2017)',doi:'10.1038/s41598-017-04280-w',
+    condition:'15% w/v, without ionic liquid. Conditioned in buffer at 37 °C. Tensile tests at 1 mm/min, Figs. 3 and S4.'};
+  const resin={source:'Chang et al. (2010)',doi:'10.3144/expresspolymlett.2010.8',
+    condition:'Unfilled poly(methyl methacrylate) at room temperature. Tensile test at 0.5 mm/min, Table 1.'};
+  const materials=Object.freeze({
+    wax23:{...wax,name:'Paraffin · 23 °C',E:512,ef:1.05},
+    wax30:{...wax,name:'Paraffin · 30 °C',E:308,ef:2.60},
+    wax40:{...wax,name:'Paraffin · 40 °C',E:156,ef:4.20},
+    pmma:{...resin,name:'PMMA · neat resin',E:1400,ef:1.29},
+    agar1:{...agar,name:'Agarose · 1%',E:.0837,ef:23.12},
+    agar2:{...agar,name:'Agarose · 2%',E:.2885,ef:23.24},
+    agar3:{...agar,name:'Agarose · 3%',E:.629,ef:23.74},
+    gelma:{...gel,name:'GelMA · 15%',E:.0893,ef:13.93,condition:'Gelatin methacryloyl. '+gel.condition},
+    pegda:{...gel,name:'PEGDA · 15%',E:.060,ef:9.28,condition:'Poly(ethylene glycol) diacrylate. '+gel.condition}
+  });
+  const material=id=>Object.hasOwn(materials,id)?materials[id]:null;
+  function trial(id){
+    const m=material(id);
+    if(!m)return {...defaults};
+    return {...defaults,E:m.E,ef:m.ef,gc:m.E<1?.00006:.16,loss:0};
+  }
+  // The model and URLs always use MPa and J/m². The plots use smaller units for gels.
+  function scales(id){
+    const m=material(id);
+    if(!m)return {x:200,y:.15,factor:1};
+    const x=m.E<.1?.16:m.E<1?.8:m.E<800?800:2000;
+    return {x,y:x/1000,factor:m.E<1?1000:1};
+  }
   // 16-point Gauss–Legendre rule after u=psi*t² removes the endpoint root.
   const nodes=[.09501250983763744,.2816035507792589,.4580167776572274,.6178762444026438,
     .755404408355003,.8656312023878318,.9445750230732326,.9894009349916499];
@@ -68,6 +102,6 @@ const CutWindow=(()=>{
     const thin=h/d<=.1+1e-12&&h/limit<=.1+1e-12&&eps<=5+1e-12;
     return {...v,d,k,lo,hi,cap,eps,delta,leadFail,bendFail,imageFail,thin,empty,minE,switchE};
   }
-  return {defaults,profile,solve};
+  return {defaults,profile,solve,materials,material,trial,scales};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=CutWindow;

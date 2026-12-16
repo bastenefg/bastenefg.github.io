@@ -164,25 +164,25 @@ const cases={
  },
  design:{
    title:"Design map",icon:"M3 3v18h18M4 18L20 6M4 19l16-3M9 20L19 3M14 12a1.5 1.5 0 1 1 0 .01",
-   label:"Embedding material · Illustrative calculation",
+   label:"Embedding material · Design map",
    claim:"The work of separation determines how far the crack runs ahead of the blade",
-   why:"Increasing the work of separation brings the crack front closer to the blade tip. The section then bends more sharply and can fail in tension. Even if it stays intact, the force needed to cut it can deform the tissue beneath the blade.<span>Move the point into the shaded region to meet all three limits. The examples show how each limit can be exceeded while the other two are met.</span>",
+   why:"The further the crack runs ahead of the blade, the more gradually the section bends and the less energy it releases as the crack advances. A cut that requires more energy therefore advances closer to the tip, where the section bends more sharply.<span>Choose a material and vary the work of separation. The shaded region satisfies the limits on crack advance, bending strain and strain at imaging.</span>",
    eq:'<span>'+frac('<i>E</i>′<i>h</i>³<i>κ</i><sub>m</sub>(<i>d</i><sub>max</sub>)²','24')+' ≤ <i>G</i><sub>c</sub> &lt; '+frac('<i>E</i>′<i>h</i> ε<sub>f</sub>²','6')+'</span><span>Δ = '+frac('2<i>β</i>(<i>G</i><sub>c</sub> + 𝒟)','<i>s</i><sub>B</sub> <i>E</i><sub>eff</sub>')+' ≤ <i>η</i></span>',
    defs:[
-    ["<i>G</i><sub>c</sub>","Work per unit area to advance the cut (J/m²). The energy measured in a separate tearing test can differ."],
-    ["<i>E</i>′, <i>h</i>","Bending modulus of the section (MPa) and its thickness at separation (µm)."],
+    ["<i>G</i><sub>c</sub>","Work per unit area to advance the cut (J/m², or mJ/m² for gels). The energy measured in a separate tearing test can differ."],
+    ["<i>E</i>′, <i>h</i>","Bending modulus of the section (MPa, or kPa for gels) and its thickness at separation (µm)."],
     ["<i>d</i>, <i>d</i><sub>max</sub>","Distance from the blade tip to the crack front and its allowed maximum (550 µm)."],
     ["<i>κ</i><sub>m</sub>(<i>d</i>)","Mid-plane curvature at the front for a given distance <i>d</i>. The bevel rises at 25° over a horizontal span of 1.5 mm."],
     ["<i>ε</i><sub>f</sub>","Tensile strain at failure of the outer face."],
     ["Δ, <i>η</i>","Bound on the magnitude of engineering strain at imaging and the tolerance on that strain."],
     ["<i>s</i><sub>B</sub>, <i>E</i><sub>eff</sub>","Initial length in the block (2 µm) and effective modulus during loading, taken equal to <i>E</i>′."],
-    ["<i>β</i>, 𝒟","Factor accounting for load transfer, geometry and recovery (1 here), and additional work lost per unit area outside the fracture process zone (0.060 J/m²)."]
+    ["<i>β</i>, 𝒟","Factor accounting for load transfer, geometry and recovery (1 here), and additional losses per unit area outside the fracture process zone (zero for material presets, 0.060 J/m² for the four examples)."]
    ],
    detail:"<p>We assume steady forward cutting, a thin elastic section sliding freely over the bevel and small strains. Other losses must leave the bend unchanged. The lead follows from the balance of bending energy released and work of separation. The dashed bending limit excludes equality. Strains in the equations are fractions.</p><p>The examples use hypothetical values. The map does not assess yielding, off-plane cracks or detachment of the tissue from the embedding medium.</p>",
    open:"Open the full design map",
    controls:[sliders("E","Bending modulus",10,200,1,100," MPa"),sliders("gc","Separation energy",.001,.15,.001,.05," J/m²"),
     sliders("h","Thickness",10,60,1,30," µm"),sliders("ef","Failure strain",.4,3,.1,1.2,"%"),sliders("eta","Tolerance",.02,.5,.01,.12,"%")],
-   calc(v){return {design:CutWindow.solve({...CutWindow.defaults,...v}),href:'design.html#'+new URLSearchParams(v)}}
+   calc(v){return {design:CutWindow.solve({...CutWindow.trial(v.material),...v}),href:'design.html#'+new URLSearchParams(v)}}
  }
 };
 const stroke=["#006c67","#d4516a"],ink="#132c32";
@@ -419,7 +419,28 @@ geometry.addEventListener('pointermove',e=>{
 geometry.addEventListener('lostpointercapture',e=>{
   if(drag&&drag.id===e.pointerId){drag=null;geometry.classList.remove('rotating')}
 });
+function materialControls(id){
+  const m=CutWindow.material(id),s=CutWindow.scales(id),gel=s.factor===1000;
+  return cases.design.controls.map(q=>{
+    if(!m)return q;
+    if(q.id==='E')return {...q,min:gel?.001:1,max:s.x,step:gel?.0001:1,unit:gel?' kPa':' MPa',factor:s.factor,initial:m.E};
+    if(q.id==='gc')return {...q,txt:'Trial energy',min:gel?.000001:.001,max:s.y,step:gel?.000001:.001,unit:gel?' mJ/m²':' J/m²',factor:s.factor,initial:CutWindow.trial(id).gc};
+    if(q.id==='ef')return {...q,max:gel?30:6,step:.01,initial:m.ef};
+    return q;
+  });
+}
+const controlsFor=(id,v)=>id==='design'?materialControls(v.material):cases[id].controls;
+const showMaterial=DesignView.picker($('material-preset'),id=>{
+  const {h,eta}=values.design;
+  const preset=Object.fromEntries(materialControls(id).map(q=>[q.id,q.initial]));
+  values.design=id?{...preset,h,eta,material:id}:preset;
+  display('design');sync();
+});
 const designView=DesignView.init($('design-view'),point=>{
+  for(const q of controlsFor('design',values.design))if(q.id in point){
+    const x=Math.max(q.min,Math.min(q.max,point[q.id]));
+    point[q.id]=+((q.min+Math.round((x-q.min)/q.step)*q.step).toFixed(7));
+  }
   Object.assign(values.design,point);
   for(const [key,val] of Object.entries(point))$(key).value=val;
   update();sync();
@@ -427,8 +448,8 @@ const designView=DesignView.init($('design-view'),point=>{
 function update(){
   const mode=cases[active],v=values[active];
   if(active==='orientation')for(const b of presets.children)b.setAttribute('aria-pressed',Number(b.value)===v.angle);
-  mode.controls.filter(i=>!i.choices).forEach(q=>{
-    $('out-'+q.id).textContent=f(v[q.id],3)+q.unit;
+  controlsFor(active,v).filter(i=>!i.choices).forEach(q=>{
+    $('out-'+q.id).textContent=f(v[q.id]*(q.factor||1),3)+q.unit;
     $(q.id).setAttribute('aria-valuetext',$('out-'+q.id).textContent);
     $(q.id).style.setProperty('--p',100*(v[q.id]-q.min)/(q.max-q.min)+'%');
   });
@@ -438,6 +459,7 @@ function update(){
   $('chart').hidden=$('answers').hidden=!!design;
   $('continue').href='sectioning/'+href;
   if(design){
+    showMaterial(v.material,v);
     $('geometry').hidden=true;$('geometry').replaceChildren();
     designView.update(design);return;
   }
@@ -466,7 +488,8 @@ function display(id){
   $('force-setting').replaceChildren();
   $('strain-source').hidden=id!=='orientation';
   $('strain-source').querySelector('label')?.remove();
-  mode.controls.forEach(q=>{
+  $('material-preset').hidden=id!=='design';
+  controlsFor(id,v).forEach(q=>{
     const label=document.createElement('label'), input=document.createElement(q.choices?'select':'input');
     label.htmlFor=q.id;label.innerHTML='<span><span>'+q.txt+'</span>'+(q.choices?'':'<output id="out-'+q.id+'" for="'+q.id+'"></output>')+'</span>';
     input.id=q.id;
@@ -499,10 +522,12 @@ function route(){
   const shared=location.hash.startsWith('#explore?');
   if(shared){
     const params=new URLSearchParams(location.hash.split('?')[1]),key=params.get("model");active=ids.includes(key)?key:'orientation';
-    const v=defaults(active);
-    for(const q of cases[active].controls){
+    const material=params.get('material');
+    const v=active==='design'&&CutWindow.material(material)?{material}:defaults(active);
+    for(const q of controlsFor(active,v)){
+      v[q.id]=q.initial;
       const raw=params.get(q.id),n=Number(raw);
-      if(!raw||!Number.isFinite(n)||!/^\d+(\.\d+)?$/.test(raw))continue;
+      if(!raw||!Number.isFinite(n)||!/^\d+(\.\d+)?(e-\d+)?$/.test(raw))continue;
       if(q.choices?Number.isInteger(n)&&n>=0&&n<q.choices.length:n>=q.min&&n<=q.max&&Math.abs((n-q.min)/q.step-Math.round((n-q.min)/q.step))<1e-8)v[q.id]=n;
     }
     values[active]=v;

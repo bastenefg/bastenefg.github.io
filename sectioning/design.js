@@ -15,53 +15,83 @@
     ['beta','Combined factor β','',0,1000,'extra'],
     ['loss','Other losses 𝒟','J/m²',0,1e6,'extra']
   ];
-  let result;
+  let result,material='';
+  // Persist MPa and J/m² even when the form and map display kPa and mJ/m².
+  const scale=k=>['E','gc','loss'].includes(k)?CutWindow.scales(material).factor:1;
+  const unitFor=(k,u)=>scale(k)===1?u:k==='E'?'kPa':'mJ/m²';
+  const read=k=>+($(k).valueAsNumber/scale(k)).toPrecision(14);
+  function write(k,x){
+    $(k).value=x===''||!Number.isFinite(+x)?'':+(x*scale(k)).toPrecision(14);
+  }
+  function setMaterial(id){
+    material=id;
+    for(const [k,,unit,min,max] of fields){
+      $(k).min=+(min*scale(k)).toPrecision(12);$(k).max=max*scale(k);
+      $(k).nextElementSibling.textContent=unitFor(k,unit);
+    }
+  }
   const offline=location.protocol==='file:';
   if(offline){$('home').href='index.html';$('offline').hidden=true}
   for(const [key,name,unit,min,max,group] of fields){
     const label=document.createElement('label');
     const caption=name.replace('Gc','<i>G</i><sub>c</sub>').replace('sB','<i>s</i><sub>B</sub>').replace('Eeff','<i>E</i><sub>eff</sub>').replace('εf','ε<sub>f</sub>');
-    label.innerHTML='<span>'+caption+'</span><span class="field"><input type="number" step="any" required min="'+min+'" max="'+max+'" id="'+key+'">'+unit+'</span>';
+    label.innerHTML='<span>'+caption+'</span><span class="field"><input type="number" step="any" required min="'+min+'" max="'+max+'" id="'+key+'"><span>'+unit+'</span></span>';
     $(group).append(label);
   }
+  const showMaterial=DesignView.picker($('material-preset'),id=>{
+    const saved={gc:read('gc'),loss:read('loss')};
+    setMaterial(id);
+    const preset=CutWindow.trial(id);
+    for(const k of ['E','ef'])write(k,preset[k]);
+    for(const k of ['gc','loss'])write(k,$('keep-energy').checked?saved[k]:preset[k]);
+    render();
+  });
   const view=DesignView.init($('map'),values=>{
-    for(const [k,v] of Object.entries(values))$(k).value=v;
+    for(const [k,v] of Object.entries(values))write(k,v);
     render(false);
   });
   function shareLink(){
     const base=offline?'https://bastenefg.github.io/sectioning/design.html':location.href.split('#')[0];
-    return base+'#'+new URLSearchParams(fields.map(([key])=>[key,result[key]]));
+    const params=new URLSearchParams(fields.map(([key])=>[key,result[key]]));
+    if(material)params.set('material',material);
+    return base+'#'+params;
   }
   function render(fit=true){
+    showMaterial(material,{E:read('E'),ef:read('ef')});
     const invalid=fields.find(([k])=>!$(k).validity.valid);
     $('message').replaceChildren();
     $('map').hidden=$('bounds').hidden=$('share').disabled=$('export').disabled=!!invalid;
     if(invalid){
       const [key,name,unit,min,max]=invalid;
       const details=$(key).closest('details');if(details)details.open=true;
-      $('invalid').textContent='Enter a value for '+name+' between '+min+' and '+max+' '+unit+'.';
+      $('invalid').textContent='Enter a value for '+name+' between '+$(key).min+' and '+$(key).max+' '+unitFor(key,unit)+'.';
       result=null;view.hide();return;
     }
     $('invalid').textContent='';
-    const v=Object.fromEntries(fields.map(([key])=>[key,$(key).valueAsNumber]));
-    result=CutWindow.solve(v);
+    const v=Object.fromEntries(fields.map(([key])=>[key,read(key)]));
+    result=CutWindow.solve({...v,material});
     view.update(result,fit);
     const row=(title,value)=>'<div><span>'+title+'</span><b>'+value+'</b></div>';
-    $('bounds').innerHTML='<h2>Energy limits at '+fmt(v.E,6)+' MPa</h2>'+
-      row('Minimum for lead','≥ '+fmt(result.lo,6)+' J/m²')+
-      row('Tensile failure','&lt; '+fmt(result.hi,6)+' J/m²')+
-      row('Maximum for imaging',!v.beta?'No limit':result.cap<0?'No overlap':'≤ '+fmt(result.cap,6)+' J/m²')+
-      '<p class="hint">Total work per area at this point is '+fmt(v.gc+v.loss,6)+' J/m². The thickness is '+fmt(100*v.h/result.d,3)+'% of the calculated lead.</p>'+
+    const energy=x=>fmt(x*scale('gc'),6)+' '+unitFor('gc','J/m²');
+    const modulus=x=>fmt(x*scale('E'),6)+' '+unitFor('E','MPa');
+    $('bounds').innerHTML='<h2>Energy limits at '+modulus(v.E)+'</h2>'+
+      row('Minimum for lead','≥ '+energy(result.lo))+
+      row('Tensile failure','&lt; '+energy(result.hi))+
+      row('Maximum for imaging',!v.beta?'No limit':result.cap<0?'No overlap':'≤ '+energy(result.cap))+
+      '<p class="hint">Total work per area at this point is '+energy(v.gc+v.loss)+'. The thickness is '+fmt(100*v.h/result.d,3)+'% of the calculated lead.</p>'+
       '<p class="hint">'+(result.minE===Infinity?'No modulus allows all three limits to be met with these inputs.':
         result.minE===0?'At each positive modulus, some separation energies meet all three limits.':
-        'The three limits first overlap at about <b>'+fmt(result.minE,4)+' MPa</b>.')+
-      (result.switchE?' Above '+fmt(result.switchE,4)+' MPa, bending sets the upper limit.':'')+'</p>';
+        'The three limits first overlap at about <b>'+modulus(result.minE)+'</b>.')+
+      (result.switchE?' Above '+modulus(result.switchE)+', bending sets the upper limit.':'')+'</p>';
   }
   function load(shared){
     const params=new URLSearchParams(shared?location.hash.slice(1):'');
+    setMaterial(CutWindow.material(params.get('material'))?params.get('material'):'');
+    $('keep-energy').checked=false;
+    const preset=CutWindow.trial(material);
     for(const [key] of fields){
       const raw=params.get(key);
-      $(key).value=raw===null?CutWindow.defaults[key]:raw;
+      write(key,raw===null?preset[key]:raw);
     }
     render();
   }
@@ -91,6 +121,10 @@
       ['Limits overlap at this modulus',!r.empty],['Thin section or small strain warning',!r.thin]];
     rows.push(['Minimum bending modulus for overlap',r.minE===Infinity?'no overlap':r.minE,'MPa'],
       ['Transition from imaging to bending limit',r.switchE??'none','MPa']);
+    const m=CutWindow.material(material);
+    if(m)rows.push(['Reference material',m.name],['Tensile data DOI',m.doi],['Reference tensile modulus',m.E,'MPa'],
+      ['Reference failure strain',m.ef,'%'],['Tensile inputs edited',r.E!==m.E||r.ef!==m.ef],
+      ['Separation energy source','Trial or user input independent of tensile data']);
     const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(row=>row.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
     const link=document.createElement('a');link.href=url;link.download='embedding-design.csv';link.click();
     setTimeout(()=>URL.revokeObjectURL(url),10000);

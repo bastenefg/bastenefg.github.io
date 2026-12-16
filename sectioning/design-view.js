@@ -24,6 +24,35 @@ const DesignView=(()=>{
     const size=10**Math.floor(Math.log10(x));
     return Math.ceil(x/size*1.45)*size;
   }
+  function picker(host,load){
+    host.className='dm-material';
+    host.innerHTML='<div><label for="material">Material preset</label><select id="material"><option value="">Illustrative examples</option></select></div><div class="dm-reference" hidden></div>';
+    const select=host.querySelector('select'),info=host.querySelector('.dm-reference');
+    for(const [label,soft] of [['Waxes and resin',false],['Hydrogels',true]]){
+      const group=document.createElement('optgroup');group.label=label;
+      for(const [id,m] of Object.entries(CutWindow.materials))if((m.E<1)===soft)group.append(new Option(m.name,id));
+      select.append(group);
+    }
+    select.onchange=()=>load(select.value);
+    let prior;
+    return (id,v)=>{
+      const m=CutWindow.material(id);
+      select.value=m?id:'';info.hidden=!m;
+      if(!m){prior=null;info.replaceChildren();return}
+      const edited=m.E!==v.E||m.ef!==v.ef;
+      const key=id+' '+edited;
+      if(key===prior)return;
+      prior=key;
+      const modulus=m.E<1?fmt(1000*m.E)+' kPa':m.E+' MPa';
+      info.innerHTML='<p>'+(edited?'<b>Modified.</b> Reference ':'Tensile modulus ')+modulus+
+        ' · Failure strain '+m.ef+'%. <a href="https://doi.org/'+m.doi+'" target="_blank" rel="noopener noreferrer">'+m.source+' ↗</a></p>'+
+        '<p>We use the tensile modulus for bending. The separation energy is a trial value.</p>'+
+        '<details><summary>Test conditions and assumptions</summary><p>'+m.condition+'</p>'+
+        '<p>To compare materials within a group, the starting energy is '+(m.E<1?'0.06 mJ/m² for the gels':'0.16 J/m² for the waxes and resin')+
+        ' with zero additional losses. These values illustrate the model. The tests characterize the material alone. The embedded tissue can respond differently.</p>'+
+        (m.ef>5?'<p>The failure strain lies beyond the small strains assumed in the bending model. Treat the tensile limit as an extrapolation.</p>':'')+'</details>';
+    };
+  }
   function init(host,change,compact=false){
     host.classList.add("design-view");
     host.innerHTML=`
@@ -69,15 +98,15 @@ const DesignView=(()=>{
       g+='<rect x="'+L+'" y="'+T+'" width="'+(R-L)+'" height="'+(B-T)+'" stroke="'+ink+'" fill="none"/>';
       for(let j=0;j<=4;j++){
         const x=xmax*j/4;
-        g+=line(X(x),B,X(x),B-5)+txt(X(x),B+16,fmt(x,4),j===4&&small?'end':'middle');
+        g+=line(X(x),B,X(x),B-5)+txt(X(x),B+16,fmt(x*factor,4),j===4&&small?'end':'middle');
       }
       const n=ymax===.15?(small?3:5):4;
       for(let j=0;j<=n;j++){
         const y=ymax*j/n;
-        g+=line(L,Y(y),L+5,Y(y))+txt(L-6,Y(y)+4,fmt(y,4),'end');
+        g+=line(L,Y(y),L+5,Y(y))+txt(L-6,Y(y)+4,fmt(y*factor,4),'end');
       }
-      g+=txt((L+R)/2,H-6,'Bending modulus E′ (MPa)')+
-        txt(-(T+B)/2,12,'Separation energy (J/m²)','middle','transform="rotate(-90)"');
+      g+=txt((L+R)/2,H-6,'Bending modulus E′ ('+(factor===1?'MPa':'kPa')+')')+
+        txt(-(T+B)/2,12,'Separation energy ('+(factor===1?'J':'mJ')+'/m²)','middle','transform="rotate(-90)"');
       const x=X(v.E),y=Y(v.gc);
       g+=line(x,B,x,y,'#556f74',1,'2 3')+line(L,y,x,y,'#556f74',1,'2 3');
       g+='<circle cx="'+x+'" cy="'+y+'" r="10" fill="#142f3b" opacity=".12"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="#142f3b" stroke="#fff" stroke-width="2"/></g>';
@@ -91,7 +120,7 @@ const DesignView=(()=>{
       if(pointer===null&&(x<L-4||y<T-4||x>R+4||y>B+4))return;
       const unit=t=>Math.max(.0001,Math.min(1,t));
       const E=xmax*unit((x-L)/(R-L)),gc=ymax*unit((B-y)/(B-T));
-      change(compact?{E:Math.max(10,Math.round(E)),gc:Math.max(.001,+gc.toFixed(3))}:
+      change(compact&&!v.material?{E:Math.max(10,Math.round(E)),gc:Math.max(.001,+gc.toFixed(3))}:
         {E:Math.min(1e5,Math.max(.001,+E.toPrecision(5))),gc:Math.min(1e4,Math.max(1e-8,+gc.toPrecision(5)))});
       return true;
     }
@@ -101,10 +130,15 @@ const DesignView=(()=>{
     };
     svg.onpointermove=e=>{if(pointer===e.pointerId)select(e)};
     svg.onlostpointercapture=()=>{pointer=null};
+    let factor=1;
     function update(r,fit=false){
-      v=r;active=true;
-      if(!compact&&(fit||v.E>xmax||v.gc>ymax)){
-        xmax=domain(v.E,200);ymax=domain(v.gc,.15);
+      const reset=!active||r.material!==v.material,scale=CutWindow.scales(r.material);
+      v=r;active=true;factor=scale.factor;
+      if(compact){
+        xmax=scale.x;ymax=scale.y;
+        get('examples').hidden=!!r.material;
+      }else if(reset||fit||v.E>xmax||v.gc>ymax){
+        xmax=domain(v.E,scale.x);ymax=domain(v.gc,scale.y);
       }
       if(compact)Array.from(get('examples').children).forEach((b,i)=>{
         b.setAttribute('aria-pressed',r.E===examples[i][1]&&r.gc===examples[i][2]&&r.h===30&&r.ef===1.2&&r.eta===.12);
@@ -116,19 +150,20 @@ const DesignView=(()=>{
       let message='';
       if(r.empty){
         message=r.lo>=r.hi?'Even at the longest allowed lead, bending reaches the failure strain. Try a thinner section or a smaller bevel angle.':
-          Number.isFinite(r.minE)?'The imaging limit lies below the minimum for crack lead. The limits first overlap at about '+fmt(r.minE)+' MPa.':
+          Number.isFinite(r.minE)?'The imaging limit lies below the minimum for crack lead. The limits first overlap at about '+fmt(r.minE*factor)+(factor===1?' MPa.':' kPa.'):
           'Changing the modulus alone cannot reconcile the imaging and lead limits. Try a thinner section or a smaller bevel angle.';
       }else{
-        const strict=r.hi<=r.cap,upper=Math.min(r.hi,r.cap);
-        let bounds=fmt(r.lo)+' ≤ G<sub>c</sub> '+(strict?'&lt;':'≤')+' '+fmt(upper);
-        if(fmt(r.lo)===fmt(upper))bounds=fmt(r.lo,9)+' ≤ G<sub>c</sub> '+(strict?'&lt;':'≤')+' '+fmt(upper,9);
-        message='At '+fmt(r.E,6)+' MPa, '+bounds+' J/m² (rounded).';
+        const strict=r.hi<=r.cap,upper=Math.min(r.hi,r.cap)*factor,lower=r.lo*factor;
+        const n=fmt(lower)===fmt(upper)?9:4;
+        const bounds=fmt(lower,n)+' ≤ G<sub>c</sub> '+(strict?'&lt;':'≤')+' '+fmt(upper,n);
+        message='At '+fmt(r.E*factor,6)+(factor===1?' MPa, ':' kPa, ')+bounds+(factor===1?' J':' mJ')+'/m² (rounded).';
         if(bad)message+=' '+(r.leadFail?'Raise the work of separation to shorten the lead.':
           r.bendFail?'A lower work of separation reduces bending strain.':'A lower cutting load reduces the strain bound.');
       }
       if(!r.thin)message+=' The section is relatively thick or the bending strain is large. Treat these estimates with caution.';
+      else if(r.ef>5)message+=' The tensile limit extrapolates beyond small strains.';
       root.dataset.warn=bad?'fail':r.thin?'pass':'caution';
-      root.innerHTML='<strong>'+title+'</strong><span>'+message+'</span>';
+      root.innerHTML='<strong>'+(r.material&&!r.empty?'Trial cut · ':'')+title+'</strong><span>'+message+'</span>';
       const metric=(name,value,limit,fail)=>'<div data-fail="'+fail+'"><span>'+name+'</span><b>'+value+'</b><small>'+limit+'</small></div>';
       get('readings').innerHTML=metric('Crack lead',fmt(v.d)+' µm','≤ '+fmt(v.limit)+' µm',r.leadFail)+
         metric('Bending strain',fmt(v.eps)+'%','&lt; '+fmt(v.ef)+'%',r.bendFail)+
@@ -140,5 +175,5 @@ const DesignView=(()=>{
     new ResizeObserver(()=>{if(active&&width!==svg.clientWidth)draw()}).observe(svg);
     return {update,hide};
   }
-  return {init,fmt};
+  return {init,fmt,picker};
 })();
