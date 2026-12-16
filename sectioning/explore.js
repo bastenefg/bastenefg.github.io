@@ -36,49 +36,72 @@ const cases={
  stiffness:{
    title:"Stiffness",icon:"M3 15h18M5 12h14M7 3v3a5 5 0 0 0 10 0V3M9 19h6M12 15v6",
    label:"Embedding media · Elastic example",
-   claim:"A stiffer block moves less but carries a higher peak pressure",
-   why:"At fixed loads, doubling Young’s modulus halves the upper bound on the change in landmark spacing. The narrower contact raises the peak pressure beneath the blade by 41%.",
-   eq:'<span>|<i>s</i><sub>I</sub> − <i>s</i><sub>B</sub>| ≤ '+frac('2<i>r</i><sub>I</sub> <i>Cq</i>','<i>E</i><sub>eff</sub>')+'</span><span><i>p</i><sub>0</sub> = '+frac('2<i>q</i><sub>n</sub>','π<i>a</i>')+'</span>',
+   claim:"Strain and contact pressure",
+   why:"At fixed loads, doubling Young’s modulus halves the upper bound on the magnitude of the strain at imaging. The contact narrows by 29%, so the same normal force produces a 41% higher peak pressure.",
+   eq:`<div class="elastic-equations">
+     <math displaystyle="true" aria-label="Engineering strain is the change in length divided by the initial length. Its magnitude is at most twice r I times C q divided by E times the initial length.">
+       <mi>ε</mi><mo>=</mo><mfrac><mrow><msub><mi>s</mi><mi mathvariant="normal">I</mi></msub><mo>−</mo><msub><mi>s</mi><mi mathvariant="normal">B</mi></msub></mrow><msub><mi>s</mi><mi mathvariant="normal">B</mi></msub></mfrac>
+       <mo>,</mo><mspace width="0.9em"/><mrow><mo>|</mo><mi>ε</mi><mo>|</mo></mrow><mo>≤</mo>
+       <mfrac><mrow><mn>2</mn><msub><mi>r</mi><mi mathvariant="normal">I</mi></msub><mi>C</mi><mi>q</mi></mrow><mrow><mi>E</mi><msub><mi>s</mi><mi mathvariant="normal">B</mi></msub></mrow></mfrac>
+     </math>
+     <math displaystyle="true" aria-label="The contact half-width a is the square root of three times the normal line load times the tip radius divided by pi E.">
+       <mi>a</mi><mo>=</mo><msqrt><mfrac><mrow><mn>3</mn><msub><mi>q</mi><mi>n</mi></msub><mi>R</mi></mrow><mrow><mi>π</mi><mi>E</mi></mrow></mfrac></msqrt>
+     </math>
+     <math displaystyle="true" aria-label="Peak pressure is twice the normal line load divided by pi a, equal to the square root of four E times the normal line load divided by three pi R.">
+       <msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mfrac><mrow><mn>2</mn><msub><mi>q</mi><mi>n</mi></msub></mrow><mrow><mi>π</mi><mi>a</mi></mrow></mfrac>
+       <mo>=</mo><msqrt><mfrac><mrow><mn>4</mn><mi>E</mi><msub><mi>q</mi><mi>n</mi></msub></mrow><mrow><mn>3</mn><mi>π</mi><mi>R</mi></mrow></mfrac></msqrt>
+     </math>
+   </div>`,
    defs:[
-     ["<i>s</i><sub>B</sub>, <i>s</i><sub>I</sub>","Distance between two landmarks in the block (B) and between the same landmarks at imaging (I), in µm."],
-     ["<i>q</i>","Effective forward force on the block per unit edge length (N/m)."],
-     ["<i>C</i>","Dimensionless factor that depends on geometry and landmark position. We use the larger of the two products <i>Cq</i>."],
-     ["<i>E</i><sub>eff</sub>","Effective modulus, the inverse of creep compliance at the loading time. Here it equals Young’s modulus <i>E</i> (MPa)."],
-     ["<i>r</i><sub>I</sub>","Upper bound on the ratio of each landmark’s displacement at imaging to the larger peak forward displacement during cutting, <i>Cq</i>/<i>E</i><sub>eff</sub>. Here <i>r</i><sub>I</sub> = 0.10."],
-     ["<i>q</i><sub>n</sub>","Normal force on the block per unit edge length (here 1 N/m)."],
-     ["<i>a</i>","Half the width of contact between blade and block (µm)."],
+     ["<i>ε</i>","Engineering strain between two points from the block to the slide. Shortening gives a negative strain."],
+     ["<i>s</i><sub>B</sub>, <i>s</i><sub>I</sub>","Distance between those points in the block (here 20 µm) and at imaging, respectively."],
+     ["<i>E</i>","Young’s modulus of the elastic block (MPa)."],
+     ["<i>q</i>","Effective forward force on the block per unit blade edge length (N/m)."],
+     ["<i>C</i>","Dimensionless factor set by the geometry and the position of each point. We use the larger of the two products <i>Cq</i>."],
+     ["<i>r</i><sub>I</sub>","Upper bound on each point’s residual displacement relative to the larger peak forward displacement during cutting, <i>Cq</i>/<i>E</i>. Here <i>r</i><sub>I</sub> = 0.10."],
+     ["<i>q</i><sub>n</sub>","Normal force on the block per unit blade edge length (here 1 N/m)."],
+     ["<i>R</i>","Local radius of the blade tip (here 1 µm)."],
+     ["<i>a</i>","Half the width of the contact between blade and block (µm)."],
      ["<i>p</i><sub>0</sub>","Peak normal pressure at the center of contact (MPa)."]
    ],
-   detail:"<p>At the default settings, the larger peak forward displacement is 5 µm. With <i>r</i><sub>I</sub> = 0.10, each landmark lies within 0.5 µm of its original position at imaging. Two landmarks initially 20 µm apart can therefore end up 19 to 21 µm apart, just within a 5% tolerance.</p><p>We model the blade locally as a parabola of radius <i>R</i> = 1 µm. For frictionless indentation of an incompressible elastic block in plane strain, <i>a</i> = √(3<i>q</i><sub>n</sub><i>R</i>/(π<i>E</i>)). We fix <i>q</i><sub>n</sub> at 1 N/m independently of <i>Cq</i>. The narrower contact at higher <i>E</i> accounts for the increase in pressure.</p><p>An embedding medium should resist yielding and tolerate bending. If the transmitted load scales with the fracture energy per unit area Γ, a high <i>E</i><sub>eff</sub>/Γ helps preserve spacing for comparable geometry and recovery.</p>",
+   detail:"<p>At the default settings, the larger peak displacement is 5 µm. Each point can remain displaced by up to 0.5 µm at imaging. If two points initially 20 µm apart each move 0.5 µm toward one another, the strain is −5%. Moving them apart by the same amount gives +5%. A rigid translation gives zero strain.</p><p>We model the blade tip as a rigid parabola indenting an incompressible elastic half-space in plane strain, with frictionless contact. The pressure follows a semi-elliptical profile. The area under each profile equals the normal line load <i>q</i><sub>n</sub>, which we hold fixed as we vary the forward load and modulus.</p><p>For a viscoelastic block, the strain bound uses the effective modulus over the loading time in place of <i>E</i>. The pressure calculation here assumes elasticity.</p>",
    open:"Compare candidate materials",
    controls:[sliders("E","Young’s modulus <i>E</i>",.10,1,.01,.4," MPa"),sliders("load","Effective load <i>Cq</i>",.2,3,.1,2," N/m")],
    calc({E,load}){
-     const spacing=x=>.2*load/x,peak=x=>2/Math.sqrt(3*Math.PI/x);
-     const passes=spacing(E)<=1+1e-10;
-     return {head:'Spacing bound of '+spacing(E).toFixed(2)+' µm',note:'The peak pressure is '+peak(E).toFixed(2)+' MPa. '+(passes?'The bound meets':'The bound exceeds')+' the 1 µm tolerance. Each curve is relative to its value at 0.2 MPa.',warn:!passes,href:'materials.html#papers',
-       chart:{xx:[.1,.2,.4,.6,.8,1],yy:[0,.5,1,1.5,2,2.5],x:E,xLabel:"Elastic modulus (MPa)",yLabel:"Ratio to reference",lines:[["Spacing bound",x=>.2/x],["Peak pressure",x=>Math.sqrt(x/.2)]],level:[1,"Reference"]}};
+     // MPa × µm = N/m. The strain bound is displayed as a percentage.
+     const sB=20,rI=.10,qn=1,R=1,tolerance=5;
+     const bound=x=>100*2*rI*load/(x*sB);
+     function contact(modulus){
+       const a=Math.sqrt(3*qn*R/(Math.PI*modulus));
+       return {modulus,a,p0:2*qn/(Math.PI*a)};
+     }
+     const selected=contact(E),reference=contact(.2),passes=bound(E)<=tolerance+1e-10;
+     const top=Math.max(10,Math.ceil(bound(.1)/10-1e-10)*10);
+     const note=(passes?'The bound meets':'The bound exceeds')+' the 5% strain tolerance. The contact half-width is '+selected.a.toFixed(2)+' µm and the peak pressure is '+selected.p0.toFixed(3)+' MPa.';
+     return {head:'|ε| ≤ '+bound(E).toFixed(2)+'%',note,warn:!passes,href:'materials.html#papers',
+       chart:{xx:[.1,.2,.4,.6,.8,1],yy:Array.from({length:top/5+1},(_,i)=>5*i),x:E,xLabel:"Young’s modulus (MPa)",yLabel:"Strain bound (%)",lines:[["Strain bound",bound]],level:[tolerance,"5% tolerance"],profile:{selected,reference}}};
    }
  },
  speed:{
    title:"Cutting speed",icon:"M3 16a9 9 0 0 1 18 0M12 16l4-7M5 20h14M5 10l2 1M12 7V5M18 11l2-1",
    label:"Paraffin sections · Liver",
    claim:"Thinner sections can leave room to cut faster",
-   why:"At 4 mm/s, "+ref("s","Satoh et al.")+" measured a force of 1.043 N at 5 µm and 0.787 N at 3 µm. We estimate how much the force could rise at 3 µm if we doubled the speed while keeping the original bound on spacing change.",
+   why:"At 4 mm/s, "+ref("s","Satoh et al.")+" measured a force of 1.043 N at 5 µm and 0.787 N at 3 µm. We estimate how much the force could rise at 3 µm if we doubled the speed while keeping the original bound on strain magnitude.",
    eq:'<span>0.75 '+frac('<i>F</i><sub>new</sub>','<i>F</i><sub>ref</sub>')+' ≤ '+frac('<i>Δ</i><sub>new</sub>','<i>Δ</i><sub>ref</sub>')+' ≤ '+frac('<i>F</i><sub>new</sub>','<i>F</i><sub>ref</sub>')+'</span>',
    defs:[
      ["<i>F</i><sub>ref</sub>","Forward cutting force measured at 5 µm and 4 mm/s (1.043 N)."],
      ["<i>F</i><sub>new</sub>","Assumed forward force at 3 µm and 8 mm/s. The slider sets the percentage increase over the 0.787 N measured at 3 µm and 4 mm/s."],
-     ["<i>Δ</i><sub>ref</sub>, <i>Δ</i><sub>new</sub>","Upper bounds on the absolute change in landmark spacing (µm) for the reference and proposed cuts, respectively."]
+     ["<i>Δ</i><sub>ref</sub>, <i>Δ</i><sub>new</sub>","Upper bounds on the magnitude of the engineering strain from block to slide for the reference and proposed cuts, respectively."]
    ],
-   detail:"<p>At the same landmark spacing, the ratio of bounds is the force ratio times <i>J</i>(<i>T</i>/2)/<i>J</i>(<i>T</i>), where <i>J</i> is creep compliance and <i>T</i> is the original loading time. We assume a positive retardation spectrum, a long-time to instantaneous compliance ratio of 4, and unchanged contact geometry, transfer and recovery.</p><p>For a block depth of 300 µm, changing the setting from 5 to 3 µm increases the number of passes from 60 to 100. Each pass travels 40 mm. We assign the same handling time to both settings.</p>",
+   detail:"<p>We define strain as the change in distance between two points divided by their initial distance in the block. For the same initial distance in both cuts, the ratio of strain bounds is the force ratio times <i>J</i>(<i>T</i>/2)/<i>J</i>(<i>T</i>), where <i>J</i> is creep compliance and <i>T</i> is the original loading time. We assume a positive retardation spectrum, a long-time to instantaneous compliance ratio of 4, and unchanged contact geometry, transfer and recovery.</p><p>For a block depth of 300 µm, changing the setting from 5 to 3 µm increases the number of passes from 60 to 100. Each pass travels 40 mm. We assign the same handling time to both settings.</p>",
    open:"Compare total cutting times",
    controls:[sliders("gain","Force rise",0,80,1,20,"%"),sliders("delay","Handling per pass",0,6,.1,1," s")],
    calc({gain,delay}){
      const value=x=>.787*(1+x/100),hi=x=>value(x)/1.043,lo=x=>.75*hi(x);
      const a=Calc.time({h1:5,h2:3,v1:4,v2:8,travel:40,depth:.3,overhead:delay,fref:1.043,fbase:.787,rho:4});
-     return {head:f(100*lo(gain),1)+'–'+f(100*hi(gain),1)+'% of the original bound',note:'A force rise of up to '+f(a.headroom,1)+'% keeps the upper estimate within the original bound. '+(a.t1===a.t2?'Both protocols take the same time.':'Including handling, the new protocol takes '+f(Math.abs(a.t2-a.t1),1)+' s '+(a.t2<a.t1?'less.':'longer.')),warn:hi(gain)>1,
+     return {head:f(100*lo(gain),1)+'–'+f(100*hi(gain),1)+'% of the original strain bound',note:'A force rise of up to '+f(a.headroom,1)+'% keeps the upper estimate within the original strain bound. '+(a.t1===a.t2?'Both protocols take the same time.':'Including handling, the new protocol takes '+f(Math.abs(a.t2-a.t1),1)+' s '+(a.t2<a.t1?'less.':'longer.')),warn:hi(gain)>1,
        href:'index.html#time?force='+value(gain).toFixed(5)+'&overhead='+delay,
-       chart:{xx:[0,20,40,60,80],yy:[40,60,80,100,120,140],x:gain,xLabel:"Assumed force rise at 3 µm (%)",yLabel:"Relative bound (%)",lines:[["Lower estimate",x=>100*lo(x)],["Upper estimate",x=>100*hi(x)]],level:[100,"Reference"],shade:[0,a.headroom]}};
+       chart:{xx:[0,20,40,60,80],yy:[40,60,80,100,120,140],x:gain,xLabel:"Assumed force rise at 3 µm (%)",yLabel:"Relative strain bound (%)",lines:[["Lower estimate",x=>100*lo(x)],["Upper estimate",x=>100*hi(x)]],level:[100,"Reference"],shade:[0,a.headroom]}};
    }
  },
  vibration:{
@@ -128,9 +151,32 @@ const cases={
  }
 };
 const stroke=["#006c67","#d4516a"],ink="#132c32";
-function plot({xx,yy,x,xLabel,yLabel,lines,level,shade}){
+// Two Hertz pressure profiles on the same axes. Their integrals are both q_n.
+function contactPlot({selected,reference},width,left,right,F,small){
+  const top=14,bottom=small?157:166,height=bottom+47,mid=(left+right)/2;
+  const X=x=>mid+x*(right-left)/7,Y=y=>bottom-y*(bottom-top)/.7;
+  const text=(x,y,label,anchor='middle',extra='')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" '+extra+'>'+label+'</text>';
+  const arch=({a,p0})=>'M'+X(-a)+' '+bottom+' A'+(X(a)-mid)+' '+(bottom-Y(p0))+' 0 0 1 '+X(a)+' '+bottom;
+  const same=selected.modulus===reference.modulus;
+  let legend='<span><i class="second"></i>E = '+f(selected.modulus)+' MPa'+(same?' (reference)':'')+'</span>';
+  if(!same)legend+='<span><i class="limit"></i>E = '+f(reference.modulus)+' MPa (reference)</span>';
+  let g='<path d="'+arch(selected)+' Z" fill="#d4516a" fill-opacity=".09"/>';
+  g+='<rect x="'+left+'" y="'+top+'" width="'+(right-left)+'" height="'+(bottom-top)+'" fill="none" stroke="'+ink+'"/>';
+  for(const x of [-3,-2,-1,0,1,2,3]){
+    g+='<path d="M'+X(x)+' '+bottom+'v-5" stroke="'+ink+'"/>'+text(X(x),bottom+18,x);
+  }
+  for(const y of [0,.2,.4,.6]){
+    g+='<path d="M'+left+' '+Y(y)+'h5" stroke="'+ink+'"/>'+text(left-7,Y(y)+4,y,'end');
+  }
+  g+=text(mid,height-6,"Position from contact center (µm)")+text(-(bottom+top)/2,14,"Pressure (MPa)","middle",'transform="rotate(-90)"');
+  if(!same)g+='<path d="'+arch(reference)+'" fill="none" stroke="#596968" stroke-width="1.8" stroke-dasharray="6 4"/>';
+  g+='<path d="'+arch(selected)+'" fill="none" stroke="'+stroke[1]+'" stroke-width="2.6"/><circle cx="'+mid+'" cy="'+Y(selected.p0)+'" r="4.8" fill="'+stroke[1]+'" stroke="#fff" stroke-width="1.5"/>';
+  const desc='At a modulus of '+f(selected.modulus)+' MPa the contact half-width is '+f(selected.a,2)+' µm and the peak pressure is '+f(selected.p0,3)+' MPa. At '+f(reference.modulus)+' MPa they are '+f(reference.a,2)+' µm and '+f(reference.p0,3)+' MPa.';
+  return '<div class="legend contact-key">'+legend+'</div><svg role="img" aria-label="'+desc+'" viewBox="0 0 '+width+' '+height+'" font-size="'+F+'" fill="'+ink+'">'+g+'</svg>';
+}
+function plot({xx,yy,x,xLabel,yLabel,lines,level,shade,profile}){
   const box=$("chart"), width=Math.max(285,Math.round(box.getBoundingClientRect().width)), small=width<410;
-  const height=small?237:263,F=small?12:13,left=small?46:56,top=13,right=width-15,bottom=height-48;
+  const height=profile?(small?207:220):(small?237:263),F=small?12:13,left=small?46:56,top=13,right=width-15,bottom=height-48;
   const X=n=>left+(right-left)*(n-xx[0])/(xx.at(-1)-xx[0]),Y=n=>bottom-(bottom-top)*(n-yy[0])/(yy.at(-1)-yy[0]);
   const point=(x,y)=>X(x).toFixed(2)+','+Y(y).toFixed(2);
   const line=(x1,y1,x2,y2,col=ink,w=1,extra="")=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="'+w+'" '+extra+'/>';
@@ -152,7 +198,7 @@ function plot({xx,yy,x,xLabel,yLabel,lines,level,shade}){
   lines.forEach(([,calc],idx)=>{
     g+='<circle cx="'+X(x)+'" cy="'+Y(calc(x))+'" r="'+(!idx&&lines.length>1&&Math.abs(calc(x)-lines[1][1](x))<1e-9?8:5.4)+'" fill="'+stroke[idx]+'" stroke="#fff" stroke-width="1.8"/>';
   });
-  box.innerHTML='<div class="legend">'+legend+'</div><svg role="img" aria-label="'+yLabel+' versus '+xLabel+'. At '+x+', '+desc.join(', ')+'." viewBox="0 0 '+width+' '+height+'" font-size="'+F+'" fill="'+ink+'">'+g+'</svg>';
+  box.innerHTML='<div class="legend">'+legend+'</div><svg role="img" aria-label="'+yLabel+' versus '+xLabel+'. At '+x+', '+desc.join(', ')+'." viewBox="0 0 '+width+' '+height+'" font-size="'+F+'" fill="'+ink+'">'+g+'</svg>'+(profile?contactPlot(profile,width,left,right,F,small):'');
 }
 const ids=Object.keys(cases),tabs=document.querySelector('.topics');
 let active='orientation',current=null,timer;

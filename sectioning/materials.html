@@ -337,13 +337,13 @@ if (location.protocol === 'file:') {
  </div>
  <div class="fields">
   <div class="field"><label for="h">Section thickness <i>h</i></label><div class="line"><input type="number" id="h" step="any" min="0" required value="5" list="thicknessList">µm</div><datalist id="thicknessList"></datalist></div>
-  <div class="field"><label for="spacing">Landmark spacing</label><div class="line"><input type="number" id="spacing" step="any" min="0" required value="20">µm</div></div>
-  <div class="field"><label for="error_pct">Allowed spacing error</label><div class="line"><input type="number" id="error_pct" step="any" min="0" required value="5">%</div></div>
+  <div class="field"><label for="spacing">Initial length in block</label><div class="line"><input type="number" id="spacing" step="any" min="0" required value="20">µm</div></div>
+  <div class="field"><label for="error_pct">Strain tolerance</label><div class="line"><input type="number" id="error_pct" step="any" min="0" required value="5">%</div></div>
   <div class="field"><label for="b">Protected depth <i>b</i></label><div class="line"><input type="number" id="b" step="any" min="0" required value="1">µm</div></div>
   <div class="field"><label for="min_speed">Minimum feed speed</label><div class="line"><input type="number" id="min_speed" min="0" required step="any" value="0.2">mm/s</div></div>
  </div>
  <div id="settings">
-  <label for="objective">Minimize <select id="objective"><option value="spacing">Spacing error bound</option><option value="peak">Peak forward motion</option></select></label>
+  <label for="objective">Minimize <select id="objective"><option value="spacing">Strain bound</option><option value="peak">Peak forward motion</option></select></label>
   <label for="peak_cap">Optional peak limit <input type="number" id="peak_cap" min="0" step="any" placeholder="None">µm</label>
   <label class="check"><input id="require_depth" type="checkbox">Require measured depth of permanent deformation</label>
  </div>
@@ -354,7 +354,7 @@ if (location.protocol === 'file:') {
  </div>
  <details id="papers">
   <summary>Published data for paraffin and agarose</summary>
-  <p>Bending depends on the section thickness. The spacing estimate uses the imaging tolerance. The two sets of measurements concern different preparations and are kept separate from the ranking.</p>
+  <p>Bending depends on the section thickness. The strain estimate uses the initial length in the block. The two sets of measurements concern different preparations and are kept separate from the ranking.</p>
   <div class="comparisons">
    <section aria-labelledby="bendTitle">
     <h3 id="bendTitle">Bending over a 15° bevel</h3>
@@ -369,10 +369,10 @@ if (location.protocol === 'file:') {
     <p class="info">Above the critical lead, the minimum strain falls below the mean tensile failure strain. The actual strain can be larger. Data from Veale et al. (2018, unfilled wax, 1 mm/min) and Buckley et al. (2009, agarose).</p>
    </section>
    <section aria-labelledby="spacingTitle">
-    <h3 id="spacingTitle">Landmark spacing after recovery</h3>
+    <h3 id="spacingTitle">Strain at imaging</h3>
     <div class="field"><label for="refFactor">Assumed product α<i>r</i><sub>I</sub></label><input type="number" min="0" step="any" value="0.10" id="refFactor" required></div>
-    <p class="info">The peak forward displacement scales with the length Γ/<i>E</i>, where Γ is the fracture energy and <i>E</i> is Young’s modulus. We write this displacement as αΓ/<i>E</i>, with α = (<i>Cq</i>/Γ)(<i>E</i>/<i>E</i><sub>eff</sub>). Here <i>q</i> is the forward force per unit edge length driving the landmark, <i>C</i> is a dimensionless geometry factor and <i>E</i><sub>eff</sub> is the effective modulus over the loading time.</p>
-    <p class="info">At imaging, each landmark’s residual displacement is at most <i>r</i><sub>I</sub> times the larger peak displacement. We use the same product α<i>r</i><sub>I</sub> for all materials.</p>
+    <p class="info">The peak forward displacement scales with the length Γ/<i>E</i>, where Γ is the fracture energy and <i>E</i> is Young’s modulus. We write this displacement as αΓ/<i>E</i>, with α = (<i>Cq</i>/Γ)(<i>E</i>/<i>E</i><sub>eff</sub>). Here <i>q</i> is the forward force per unit edge length driving forward motion, <i>C</i> is a dimensionless geometry factor and <i>E</i><sub>eff</sub> is the effective modulus over the loading time.</p>
+    <p class="info">We take two points an initial distance <i>s</i><sub>B</sub> apart. At imaging, each point’s displacement is at most <i>r</i><sub>I</sub> times the larger peak displacement. The engineering strain ε is the change in distance divided by <i>s</i><sub>B</sub>. We use the same product α<i>r</i><sub>I</sub> for all materials.</p>
     <div class="field"><span class="info">Optional material</span>
       <label for="refE">Modulus <i>E</i> (kPa) <input type="number" min="0" step="any" id="refE" placeholder="kPa"></label>
       <label for="refGamma">Fracture energy Γ (J/m²) <input type="number" min="0" step="any" id="refGamma" placeholder="J/m²"></label>
@@ -380,11 +380,11 @@ if (location.protocol === 'file:') {
     <p class="alert" id="pairNotice" role="status"></p>
     <p class="reading" id="spacingReading" aria-live="polite"></p>
     <table>
-     <caption class="visuallyhidden">Spacing bound and largest admissible product of load transfer and recovery</caption>
-     <thead><tr><th scope="col">Material</th><th scope="col">Γ/E<span>µm</span></th><th scope="col">Bound<span>µm</span></th><th scope="col">Max α<i>r</i><sub>I</sub><span>central</span></th><th scope="col">Max α<i>r</i><sub>I</sub><span>shifted</span></th></tr></thead>
+     <caption class="visuallyhidden">Strain bound and largest admissible product of load transfer and recovery</caption>
+     <thead><tr><th scope="col">Material</th><th scope="col">Γ/E<span>µm</span></th><th scope="col">Bound<span>%</span></th><th scope="col">Max α<i>r</i><sub>I</sub><span>central</span></th><th scope="col">Max α<i>r</i><sub>I</sub><span>shifted</span></th></tr></thead>
      <tbody id="spacingSamples"></tbody>
     </table>
-    <p class="info">Red bounds exceed the spacing budget. The last column tests sensitivity to the reported spreads. For Muir’s agarose (2021) we add the reported spread ΔΓ to the fracture energy and subtract the spread ΔE from the modulus. These combinations need not occur in the measurements.</p>
+    <p class="info">Red values exceed the strain tolerance. The last column tests sensitivity to the reported spreads. For Muir’s agarose (2021) we add the reported spread ΔΓ to the fracture energy and subtract the spread ΔE from the modulus. These combinations need not occur in the measurements.</p>
     <p class="info">Wax I uses Akono and Ulm (2014). Wax II pairs a literature estimate of Γ = 469 J/m² with E = 47.7 ± 13.7 MPa from Koppaka et al. (2025). Only E varies in the last column for Wax II. A dash indicates that no spread was entered.</p>
    </section>
   </div>
@@ -393,7 +393,7 @@ if (location.protocol === 'file:') {
   <summary>How a motion limit can misclassify yielding</summary>
   <p>For synthetic medium B at 1 mm/s, the adverse scenario uses a yield strength of 45.9 kPa. At the protected depth <i>b</i> = 1 µm the Hertz trial stress reaches this strength at a normal line load of 0.145 N/m. With the normal-to-forward load ratio held fixed, that corresponds to about 0.83 µm of peak forward motion.</p>
   <p>At a thickness of <b>5 µm</b>, the peak is 0.717 µm, or 14.3% of the thickness. The elastic trial stress stays below yield. At <b>50 µm</b>, the peak is 0.882 µm, or just 1.76%. The trial stress exceeds yield. A cutoff at 10% of thickness would give the wrong outcome in both cases.</p>
-  <p>This example holds the protected depth fixed. Plastic redistribution can change the observed depth of damage. If each point retains 10% of its peak displacement, a 1 µm spacing budget allows 5 µm of peak motion at any section thickness. This recovery assumption has no role in calculating yield.</p>
+  <p>This example holds the protected depth fixed. Plastic redistribution can change the observed depth of damage. For points initially 20 µm apart, a 5% strain tolerance allows up to 5 µm of peak motion if each point retains 10% of its peak displacement. This recovery assumption has no role in calculating yield.</p>
  </details>
 </section>
 <div id="live">
@@ -412,11 +412,11 @@ if (location.protocol === 'file:') {
   </div>
  </div>
  <p id="summary"></p>
- <p class="sub">Peak is forward motion during cutting. Error bounds the change in landmark spacing after recovery. Each scenario needs a yield strength <i>Y</i> above its own trial stress. The largest required and smallest supplied strengths can come from different scenarios.</p>
+ <p class="sub">Peak gives the largest forward displacement during cutting. The strain bound limits the magnitude of the engineering strain at imaging. Each scenario needs a yield strength <i>Y</i> above its own trial stress. The largest required and smallest supplied strengths can come from different scenarios.</p>
  <table id="table">
   <caption class="visuallyhidden">All material and setting pairs at the requested thickness, ranked by the chosen objective</caption>
   <colgroup><col style="width:14%"><col style="width:15%"><col style="width:7.5%"><col style="width:7.5%"><col style="width:7%"><col style="width:9%"><col style="width:9%"><col style="width:7%"><col style="width:24%"></colgroup>
-  <thead><tr><th scope="col">Material<span>Setting ID</span></th><th scope="col">Feed <span>Vibration if used</span></th><th class="numeric" scope="col" id="peakHead">Peak<span>µm</span></th><th class="numeric" scope="col" id="spacingHead">Error<span>µm</span></th><th class="numeric" scope="col">Stress<span>ratio</span></th><th class="numeric" scope="col">Required <i>Y</i><span>max, kPa</span></th><th class="numeric" scope="col">Supplied <i>Y</i><span>min, kPa</span></th><th class="numeric" scope="col">Bend<span>ratio</span></th><th scope="col">Outcome<span>Across supplied scenarios</span></th></tr></thead>
+  <thead><tr><th scope="col">Material<span>Setting ID</span></th><th scope="col">Feed <span>Vibration if used</span></th><th class="numeric" scope="col" id="peakHead">Peak<span>µm</span></th><th class="numeric" scope="col" id="spacingHead">Strain bound<span>%</span></th><th class="numeric" scope="col">Stress<span>ratio</span></th><th class="numeric" scope="col">Required <i>Y</i><span>max, kPa</span></th><th class="numeric" scope="col">Supplied <i>Y</i><span>min, kPa</span></th><th class="numeric" scope="col">Bend<span>ratio</span></th><th scope="col">Outcome<span>Across supplied scenarios</span></th></tr></thead>
   <tbody id="tbody"></tbody>
  </table>
  <div id="pager" class="row" hidden><span id="range" class="info"></span><div class="line"><button id="prev" type="button">Previous</button><button id="next" type="button">Next</button></div></div>
@@ -449,10 +449,10 @@ if (location.protocol === 'file:') {
 </details>
 <details>
  <summary>Image accuracy, local yield and bending</summary>
- <p><b>Image accuracy.</b> The larger of the two peak forward displacements is δ = 1000 <i>Cq</i>/<i>E</i><sub>eff</sub> in µm. Here <i>C</i> is the dimensionless geometry factor, <i>q</i> the effective forward line load in N/m and <i>E</i><sub>eff</sub> the block modulus over the loading time in kPa. The CSV field <code>r</code> gives the ratio <i>r</i><sub>I</sub>. If each landmark’s residual displacement at imaging is at most <i>r</i><sub>I</sub>δ, the spacing can change by at most 2<i>r</i><sub>I</sub>δ. A rigid translation leaves spacing unchanged. At <i>r</i><sub>I</sub> = 0, recovery removes the spacing restriction. Any independently specified peak limit still applies.</p>
+ <p><b>Image accuracy.</b> The larger of the two peak forward displacements is δ = 1000 <i>Cq</i>/<i>E</i><sub>eff</sub> in µm. Here <i>C</i> is the dimensionless geometry factor, <i>q</i> the effective forward line load in N/m and <i>E</i><sub>eff</sub> the block modulus over the loading time in kPa. The CSV field <code>r</code> gives the ratio <i>r</i><sub>I</sub>. For two points initially a distance <i>s</i><sub>B</sub> apart, each displaced by at most <i>r</i><sub>I</sub>δ at imaging, the magnitude of the engineering strain satisfies |ε| ≤ 2<i>r</i><sub>I</sub>δ/<i>s</i><sub>B</sub>. A rigid translation gives zero strain. If <i>r</i><sub>I</sub> = 0, the points return to their original positions. Any independently specified peak limit still applies.</p>
  <p><b>Local yielding.</b> The required yield stress <i>Y</i> is the maximum equivalent stress in the elastic trial field at and below the protected depth <i>b</i>, or an upper bound for a vibrating blade. The stress ratio compares this demand with the supplied yield stress. Plastic flow closer to the surface can redistribute stress to greater depths. Requiring measured deformation depth adds an independent check.</p>
  <p><b>Bending.</b> The minimum tensile strain needed to clear the bevel is divided by the failure strain. The model assumes an unstretched mid-plane and cross sections that remain normal to it. The actual curvature can be larger. The separation front can also advance as conditions change.</p>
- <p><b>Selection.</b> The selected objective is minimized over eligible settings using the worst supplied scenario for each ID. Stress and bending limits, sustained separation, throughput, the spacing target and any peak limit constrain the choice. Results apply to the settings and assumptions supplied. The export includes all settings at the selected thickness, even when the table is filtered.</p>
+ <p><b>Selection.</b> The selected objective is minimized over eligible settings using the worst supplied scenario for each ID. Stress and bending limits, sustained separation, throughput, the strain tolerance and any peak limit constrain the choice. Results apply to the settings and assumptions supplied. The export includes all settings at the selected thickness, even when the table is filtered. The export includes the strain bound in percent (<code>strain_bound_pct</code>) and the corresponding length change bound in µm (<code>error_um</code>).</p>
 </details>
 <footer>Sectioning Lab &nbsp;·&nbsp; <a href="./index.html">Back to planner</a></footer>
 </main>
@@ -554,7 +554,7 @@ var Engine=(()=>{
     const peak=Cq&&E?1000*Cq/E:null;
     if(c.peak_cap!=null&&peak!=null&&above(peak,c.peak_cap))out.push('peak cap exceeded');
     const err=need(['r'])&&peak!=null?2*p.r*peak:null;
-    if(err!=null&&above(err,c.spacing*c.error_pct/100))miss.push('spacing bound exceeds budget');
+    if(err!=null&&above(err,c.spacing*c.error_pct/100))miss.push('strain bound exceeds tolerance');
     let req=null,bend=null,shear=null,qcrit=null;
     if(p.mode==='steady'){
       const Ec=p.Econtact_kPa??E;
@@ -712,6 +712,8 @@ function saveCSV(filename,items,fields) {
 const el=id=>document.getElementById(id);
 const fmt=(x,n=4)=>x==null?'—':Number(x.toPrecision(n)).toString();
 const pct=x=>fmt(x,4)+'%';
+// The reference length is common to all candidates. Rank in µm to keep existing CSV scores stable.
+const strainPct=lengthChange=>lengthChange==null?null:100*lengthChange/cfg.spacing;
 const node=(tag,text,cls)=>{
   const n=document.createElement(tag);
   if(text!=null)n.textContent=text;
@@ -725,15 +727,15 @@ function config(){
     if(e.validity.badInput||!e.checkValidity())throw new Error('Check the field “'+(e.labels?.[0]?.textContent?.trim()||k)+'”.');
     c[k]=e.value===''?null:e.valueAsNumber;
   }
-  if(!(c.h>0&&c.spacing>0&&c.b>0))throw new Error('Thickness, landmark spacing and protected depth must all be positive.');
+  if(!(c.h>0&&c.spacing>0&&c.b>0))throw new Error('Thickness, initial length and protected depth must all be positive.');
   c.objective=el('objective').value;
   c.require_depth=el('require_depth').checked;
   return c;
 }
 function updateBudget(c){
   const tol=c.spacing*c.error_pct/100;
-  el('limit').replaceChildren('Allowed change in spacing ',node('strong',fmt(tol)+' µm'),' across ',node('span',fmt(c.spacing)+' µm'),'.');
-  el('example').textContent='Keeping each landmark within '+fmt(tol/2)+' µm of its initial position at imaging is sufficient. The allowable peak depends on recovery in each row.';
+  el('limit').replaceChildren('Strain tolerance ',node('strong',pct(c.error_pct)),' over an initial length of ',node('span',fmt(c.spacing)+' µm'),'.');
+  el('example').textContent='A length change of up to '+fmt(tol)+' µm meets this tolerance. It is sufficient for each point to remain within '+fmt(tol/2)+' µm of its original position at imaging.';
   el('depth').replaceChildren('Test for yielding at depths ',node('strong','≥ '+fmt(c.b)+' µm'),'.');
   el('depthNote').textContent='The trial stress must stay below the yield strength. '+(c.b>=c.h?'Here the protected depth starts at or beyond one full section thickness.':'The application sets the protected depth independently of thickness.');
 }
@@ -796,7 +798,7 @@ function updatePapers(){
     right.textContent='Enter a nonnegative product.';
   }else{
     const budget=cfg.spacing*cfg.error_pct/100;
-    right.replaceChildren('Compare 2αr',node('sub','I'),'Γ/E with the ',node('strong',fmt(budget)+' µm spacing budget.'));
+    right.replaceChildren('The strain bound is |ε| ≤ 2αr',node('sub','I'),'Γ/(E s',node('sub','B'),'). We use an initial length of '+fmt(cfg.spacing)+' µm and a tolerance of ',node('strong',pct(cfg.error_pct)),'.');
     const inputs=[el('refE'),el('refGamma')];
     let pair=null;
     if(inputs.some(x=>x.value!==''||x.validity.badInput)){
@@ -808,8 +810,8 @@ function updatePapers(){
     }
     for(const {name,length,bound,max,adverse} of spacingReference(budget,z,pair)){
       const tr=node('tr'),over=bound>budget*(1+4e-13);
-      const val=node('td',fmt(bound),over?'beyond':'');
-      if(over)val.setAttribute('aria-label',fmt(bound)+' µm exceeds budget');
+      const val=node('td',fmt(strainPct(bound)),over?'beyond':'');
+      if(over)val.setAttribute('aria-label',pct(strainPct(bound))+' exceeds the strain tolerance');
       tr.append(node('td',name),node('td',fmt(length)),val,node('td',fmt(max)),node('td',fmt(adverse)));
       rhs.append(tr);
     }
@@ -836,7 +838,7 @@ function renderSummary(){
   const count=s=>results.filter(v=>v.status===s).length;
   const hits=results.filter(v=>v.rank===1);
   const v=hits[0],isSpacing=cfg.objective==='spacing';
-  const objective=isSpacing?'spacing error bound':'peak motion';
+  const objective=isSpacing?'strain bound':'peak motion';
   const n=count('eligible'),u=count('unresolved'),e=count('excluded');
   el('summary').textContent=n+' eligible  ·  '+u+' unresolved  ·  '+e+' excluded';
   el('verdict').dataset.empty=String(!v);
@@ -852,10 +854,11 @@ function renderSummary(){
     el('interpret').textContent=u?'Open the unresolved rows to see which inputs are missing or which bounds exceed the target.':'Every candidate is excluded under the current requirements and model assumptions.';
   }else{
     el('vtitle').textContent=(source?'Imported data':'Synthetic example')+'  ·  '+(hits.length>1?'Tied minimum':'Lowest '+objective);
-    el('best').textContent=hits.length>1?hits.length+' equally ranked settings  ·  '+fmt(v.score)+' µm '+objective:v.material+'  ·  '+setting(v);
+    const scoreText=isSpacing?pct(strainPct(v.score)):fmt(v.score)+' µm';
+    el('best').textContent=hits.length>1?hits.length+' equally ranked settings  ·  '+scoreText+' '+objective:v.material+'  ·  '+setting(v);
     const other=isSpacing?'peak_um':'error_um',opposite=results.filter(s=>s.status==='eligible').reduce((a,b)=>a[other]<=b[other]?a:b);
-    const alt=hits.every(t=>t[other]>opposite[other])?' '+opposite.id+' gives the smallest '+(isSpacing?'peak motion':'spacing error bound')+'.':'';
-    el('interpret').textContent=(hits.length>1?'All tied IDs carry rank 1.':'Setting '+v.id+' has a worst-case '+objective+' of '+fmt(v.score)+' µm over '+singular(v.scenarios,'scenario')+'.')+alt+' '+(source?'The ranking covers only the supplied settings.':'The example illustrates selection with synthetic data.');
+    const alt=hits.every(t=>t[other]>opposite[other])?' '+opposite.id+' gives the smallest '+(isSpacing?'peak motion':'strain bound')+'.':'';
+    el('interpret').textContent=(hits.length>1?'All tied IDs carry rank 1.':'Setting '+v.id+' has a worst-case '+objective+' of '+scoreText+' over '+singular(v.scenarios,'scenario')+'.')+alt+' '+(source?'The ranking covers only the supplied settings.':'The example illustrates selection with synthetic data.');
   }
   el('export').disabled=!results.length;
   renderRows();
@@ -871,7 +874,7 @@ function detail(v){
   exp.append(node('summary',singular(v.scenarios,'scenario')));
   for(const info of v.details||[]){
     const p=node('p');p.append(node('b',info.scenario));
-    const values=['Required Y '+fmt(info.Yreq_kPa)+' kPa','Supplied Y '+fmt(info.Ymin_kPa)+' kPa','Peak '+fmt(info.peak_um)+' µm','Error '+fmt(info.error_um)+' µm'];
+    const values=['Required Y '+fmt(info.Yreq_kPa)+' kPa','Supplied Y '+fmt(info.Ymin_kPa)+' kPa','Peak '+fmt(info.peak_um)+' µm','Strain bound '+(info.error_um==null?'—':pct(strainPct(info.error_um)))];
     if(info.qn_limit_N_m!=null)values.push('Normal load limit '+fmt(info.qn_limit_N_m)+' N/m');
     if(info.yield_peak_um!=null)values.push('Motion at trial yield for proportional loads '+fmt(info.yield_peak_um)+' µm');
     if(info.r2!=null)values.push('Normalized shear bound '+fmt(info.r2));
@@ -892,7 +895,7 @@ function candidate(v){
   const status=(v.rank?'#'+v.rank+'  ':'')+v.status.charAt(0).toUpperCase()+v.status.slice(1);
   why.append(node('span',status,'flag '+v.status),node('span',v.reason,'sub'));
   if(v.details?.length)why.append(detail(v));
-  const error=datum('Error (µm)',v.error_um,4,cfg.objective==='spacing'?'selected':'');
+  const error=datum('Strain bound (%)',strainPct(v.error_um),4,cfg.objective==='spacing'?'selected':'');
   const peak=datum('Peak (µm)',v.peak_um,4,cfg.objective==='peak'?'selected':'');
   tr.append(material,speed,peak,error,datum('Stress ratio',v.stress,4,v.stress>=1?'above':''),datum('Req. Y (kPa)',v.Yreq_kPa,4),datum('Min. Y (kPa)',v.Ymin_kPa,4),datum('Bend ratio',v.bend,4,v.bend>=1?'above':''),why);
   return tr;
@@ -956,8 +959,8 @@ async function openCSV(file){
 }
 function downloadResults(){
   if(!cfg||!results.length)return;
-  const fields=['database','h_um','spacing_um','allowed_error_pct','b_um','min_speed_mm_s','peak_cap_um','objective','require_depth','id','material','mode','speed_mm_s','f_Hz','stroke_mm','status','rank','score','peak_um','error_um','stress','Yreq_kPa','Ymin_kPa','bend','scenarios','reason'];
-  const items=results.map(v=>({...v,database:source||'Synthetic example',h_um:cfg.h,spacing_um:cfg.spacing,allowed_error_pct:cfg.error_pct,b_um:cfg.b,min_speed_mm_s:cfg.min_speed,peak_cap_um:cfg.peak_cap,objective:cfg.objective,require_depth:cfg.require_depth}));
+  const fields=['database','h_um','spacing_um','allowed_error_pct','b_um','min_speed_mm_s','peak_cap_um','objective','require_depth','id','material','mode','speed_mm_s','f_Hz','stroke_mm','status','rank','score','peak_um','error_um','stress','Yreq_kPa','Ymin_kPa','bend','scenarios','reason','strain_bound_pct','score_unit'];
+  const items=results.map(v=>({...v,strain_bound_pct:strainPct(v.error_um),score_unit:'µm',database:source||'Synthetic example',h_um:cfg.h,spacing_um:cfg.spacing,allowed_error_pct:cfg.error_pct,b_um:cfg.b,min_speed_mm_s:cfg.min_speed,peak_cap_um:cfg.peak_cap,objective:cfg.objective,require_depth:cfg.require_depth}));
   saveCSV('Sectioning-results-'+cfg.h+'um.csv',items,fields);
 }
 for(const a of presets)a.onclick=()=>{el('h').value=a.dataset.thick;update()};
