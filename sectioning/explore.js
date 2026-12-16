@@ -88,22 +88,26 @@ const cases={
    title:"Cutting speed",icon:"M3 16a9 9 0 0 1 18 0M12 16l4-7M5 20h14M5 10l2 1M12 7V5M18 11l2-1",
    label:"Paraffin sections · Liver",
    claim:"Finer sections can take longer even at twice the speed",
-   why:"At 4 mm/s, "+ref("s","Satoh et al.")+" measured a 25% drop in force when they reduced the setting from 5 to 3 µm. At 3 µm, doubling the speed allows a 32% rise in force without increasing the original strain bound. For 40 mm of travel, the extra passes erase the time saved at 2.5 s of handling per pass.",
-   eq:'<span>0.75 '+frac('<i>F</i><sub>new</sub>','<i>F</i><sub>ref</sub>')+' ≤ '+frac('<i>Δ</i><sub>new</sub>','<i>Δ</i><sub>ref</sub>')+' ≤ '+frac('<i>F</i><sub>new</sub>','<i>F</i><sub>ref</sub>')+'</span>',
+   why:"To section 15 µm of tissue, we need three passes at 5 µm or five at 3 µm. With 40 mm of travel per pass, doubling the speed from 4 to 8 mm/s reduces total cutting time from 30 to 25 s. The two extra passes erase that saving if return and collection take 2.5 s per pass.<span>At 4 mm/s, "+ref("s","Satoh et al.")+" measured a 25% drop in force when they reduced the setting from 5 to 3 µm. At 3 µm, the force can rise by 32% upon doubling the speed without increasing the original strain bound.</span>",
+   eq:'<span><i>t</i><sub>total</sub> = <i>N</i> ('+frac('<i>L</i>','<i>V</i>')+' + <i>t</i><sub>h</sub>)</span><span>0.75 '+frac('<i>F</i><sub>new</sub>','<i>F</i><sub>ref</sub>')+' ≤ '+frac('<i>Δ</i><sub>new</sub>','<i>Δ</i><sub>ref</sub>')+' ≤ '+frac('<i>F</i><sub>new</sub>','<i>F</i><sub>ref</sub>')+'</span>',
    defs:[
+     ["<i>t</i><sub>total</sub>, <i>N</i>","Total time in seconds to cut and collect <i>N</i> sections. The animation shows 15 µm of block depth. Repeating this sequence 20 times gives 300 µm."],
+     ["<i>L</i>, <i>V</i>","Travel per pass (40 mm) and forward cutting speed (4 or 8 mm/s), respectively."],
+     ["<i>t</i><sub>h</sub>","Time in seconds for return and collection after each pass, including the last."],
      ["<i>F</i><sub>ref</sub>","Forward cutting force measured at 5 µm and 4 mm/s (1.043 N)."],
      ["<i>F</i><sub>new</sub>","Assumed forward force at 3 µm and 8 mm/s. The slider sets the percentage increase over the 0.787 N measured at 3 µm and 4 mm/s."],
      ["<i>Δ</i><sub>ref</sub>, <i>Δ</i><sub>new</sub>","Upper bounds on the magnitude of the engineering strain from block to slide for the reference and proposed cuts, respectively."]
    ],
-   detail:"<p>We define strain as the change in distance between two points divided by their initial distance in the block. For the same initial distance in both cuts, the ratio of strain bounds is the force ratio times <i>J</i>(<i>T</i>/2)/<i>J</i>(<i>T</i>), where <i>J</i> is creep compliance and <i>T</i> is the original loading time. We assume a positive retardation spectrum, a long-time to instantaneous compliance ratio of 4, and unchanged contact geometry, transfer and recovery.</p><p>For a block depth of 300 µm, changing the setting from 5 to 3 µm increases the number of passes from 60 to 100. Each pass travels 40 mm. We assign the same handling time to both settings.</p>",
+   detail:"<p>We define strain as the change in distance between two points divided by their initial distance in the block. For the same initial distance in both cuts, the ratio of strain bounds is the force ratio times <i>J</i>(<i>T</i>/2)/<i>J</i>(<i>T</i>), where <i>J</i> is creep compliance and <i>T</i> is the original loading time. We assume a positive retardation spectrum, a long-time to instantaneous compliance ratio of 4, and unchanged contact geometry, transfer and recovery.</p><p>For a block depth of 300 µm, changing the setting from 5 to 3 µm increases the number of passes from 60 to 100. Each pass travels 40 mm. We assign the same handling time to both settings. Teal segments mark forward travel and amber segments mark return and collection. We magnify the section thickness in the animation to show each pass.</p>",
    open:"Compare total cutting times",
-   controls:[sliders("gain","Force rise",0,80,1,20,"%"),sliders("delay","Handling per pass",0,6,.1,1," s")],
+   controls:[sliders("gain","Assumed force rise at 3 µm",0,80,1,20,"%"),sliders("delay","Handling per pass",0,6,.1,1," s")],
    calc({gain,delay}){
      const value=x=>.787*(1+x/100),hi=x=>value(x)/1.043,lo=x=>.75*hi(x);
-     const a=Calc.time({h1:5,h2:3,v1:4,v2:8,travel:40,depth:.3,overhead:delay,fref:1.043,fbase:.787,rho:4});
+     const setup={h1:5,h2:3,v1:4,v2:8,travel:40,depth:.3,overhead:delay,fref:1.043,fbase:.787,rho:4};
+     const a=Calc.time(setup);
      const outcome=hi(gain)<=1?'The assumed force of '+value(gain).toFixed(3)+' N stays below the 1.043 N reference.':lo(gain)>1?'The strain bound increases even with the greatest possible reduction in compliance.':'The strain bound may increase, depending on how quickly the tissue creeps.';
-     const timing=a.t1===a.t2?'Both settings take '+f(a.t1,1)+' s to cut 300 µm of tissue.':'Cutting 300 µm of tissue takes '+f(a.t2,1)+' s at 3 µm and '+f(a.t1,1)+' s at 5 µm. The finer setting '+(a.t2<a.t1?'saves ':'adds ')+f(Math.abs(a.t2-a.t1),1)+' s.';
-     return {head:f(100*lo(gain),1)+'–'+f(100*hi(gain),1)+'% of the original strain bound',note:outcome+' '+timing,warn:hi(gain)>1,
+     const summary=a.t1===a.t2?'Both settings take '+f(a.t1,1)+' s to cut and collect 300 µm of tissue.':'Over 300 µm, the 3 µm setting '+(a.t2<a.t1?'saves ':'adds ')+f(Math.abs(a.t2-a.t1),1)+' s ('+f(a.t2,1)+' s versus '+f(a.t1,1)+' s at 5 µm).';
+     return {head:f(100*lo(gain),1)+'–'+f(100*hi(gain),1)+'% of the original strain bound',note:outcome,warn:hi(gain)>1,serial:{setup,summary},
        href:'index.html#time?force='+value(gain).toFixed(5)+'&overhead='+delay,
        chart:{xx:[0,20,40,60,80],yy:[40,60,80,100,120,140],x:gain,xLabel:"Assumed force rise at 3 µm (%)",yLabel:"Relative strain bound (%)",lines:[["Lower estimate",x=>100*lo(x)],["Upper estimate",x=>100*hi(x)]],level:[100,"Reference"],shade:[0,a.headroom]}};
    }
@@ -363,6 +367,7 @@ function setAngle(degrees){
   }
 }
 const geometry=$('geometry');
+const cuts=initSerialCuts();
 let drag=null;
 function direction(e){
   const svg=geometry.querySelector('svg');
@@ -400,7 +405,8 @@ function update(){
     $(q.id).setAttribute('aria-valuetext',$('out-'+q.id).textContent);
     $(q.id).style.setProperty('--p',100*(v[q.id]-q.min)/(q.max-q.min)+'%');
   });
-  let {chart,head,note,warn,href,diagram}=mode.calc(v);current=chart;
+  let {chart,head,note,warn,href,diagram,serial}=mode.calc(v);current=chart;
+  cuts.update(serial);
   $('geometry').hidden=!diagram;
   // Keep the original touch target under the finger throughout a drag.
   if(drag&&active==='orientation'){
@@ -413,6 +419,7 @@ function update(){
   $('continue').href='sectioning/'+href;
 }
 function display(id){
+  if(id==='speed')cuts.update(null);
   active=id;const mode=cases[id],v=values[id];
   for(const b of tabs.children){const on=b.id==='tab-'+id;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1}
   $('example').setAttribute('aria-labelledby','tab-'+id);
@@ -421,6 +428,8 @@ function display(id){
   $('definitions').innerHTML=mode.defs.map(([symbol,meaning])=>'<dt>'+symbol+'</dt><dd>'+meaning+'</dd>').join('');
   $('continue').innerHTML=mode.open+' <span>→</span>';
   $('settings').replaceChildren();
+  $('force-setting').hidden=id!=='speed';
+  $('force-setting').replaceChildren();
   $('strain-source').hidden=id!=='orientation';
   $('strain-source').querySelector('label')?.remove();
   mode.controls.forEach(q=>{
@@ -431,9 +440,10 @@ function display(id){
     else Object.assign(input,{type:"range",min:q.min,max:q.max,step:q.step});
     input.value=v[q.id];input.addEventListener('input',()=>{v[q.id]=+input.value;update();sync()});
     label.append(input);
-    $(q.id==='sample'?'strain-source':'settings').append(label);
+    $(q.id==='sample'?'strain-source':q.id==='gain'?'force-setting':'settings').append(label);
   });
   if(id==='orientation')$('settings').append(presets);
+  if(id==='speed')$('settings').append(cuts.equal);
   update();
 }
 function fragment(){return '#explore?'+new URLSearchParams({model:active,...values[active]}).toString()}

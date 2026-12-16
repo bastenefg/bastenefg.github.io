@@ -18,10 +18,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Sectioning Lab · Mechanics of tissue sectioning</title>
 <link rel="icon" type="image/svg+xml" href="sectioning/mark.svg">
-<link rel="stylesheet" href="sectioning/home.css?v=7">
+<link rel="stylesheet" href="sectioning/home.css?v=8">
 <script defer src="sectioning/math.js?v=3"></script>
 <script defer src="sectioning/pass.js?v=2"></script>
-<script defer src="sectioning/explore.js?v=7"></script>
+<script defer src="sectioning/serial.js?v=1"></script>
+<script defer src="sectioning/explore.js?v=8"></script>
 </head>
 <body>
 <a href="#explore" class="skip">Skip to equations</a>
@@ -85,6 +86,18 @@
         <div class="simulation">
           <div id="settings"></div>
           <figure id="geometry" hidden></figure>
+          <figure id="serial" hidden aria-label="Time to section the same depth of tissue">
+            <div class="serial-head"><strong>First 15 µm</strong><span>Elapsed <output id="elapsed" aria-live="off">0.0 s</output></span></div>
+            <div class="passes"></div>
+            <div class="transport">
+              <button id="run-cuts" class="circle" type="button" aria-label="Play cuts"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3v18l15-9z"/></svg></button>
+              <input id="cut-clock" type="range" min="0" max="33" step="0.1" value="0" aria-label="Elapsed time for the first 15 micrometers">
+              <button id="cut-rate" type="button" title="Change playback speed">3×</button>
+              <button id="cut-replay" class="replay" type="button" aria-label="Replay cuts from the start" title="Replay from the start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/><path d="M5 6a9 9 0 0 1 7-3"/></svg></button>
+            </div>
+            <figcaption id="time-summary" aria-live="polite"></figcaption>
+          </figure>
+          <div id="force-setting" hidden></div>
           <div id="strain-source" hidden>
             <div><strong>Rat testis in paraffin</strong><span><a href="#ref-x">Xiang et al.</a> · Series 1</span></div>
           </div>
