@@ -14,10 +14,15 @@ const cases={
    claim:"Strain along an anatomical axis",
    why:"In the first series of 5 µm sections studied by "+ref("x","Xiang et al.")+", we estimate 7.2% shortening along the cut and 0.7% across it after coverslipping. Rotating the block changes how much a structure shortens along its length and width.",
    eq:'<math aria-label="Engineering strain along an axis at angle phi equals the stretch along that axis minus one"><mi>ε</mi><mo stretchy="false">(</mo><mi>φ</mi><mo stretchy="false">)</mo><mo>=</mo><msqrt><msubsup><mi>λ</mi><mo>∥</mo><mn>2</mn></msubsup><msup><mi>cos</mi><mn>2</mn></msup><mi>φ</mi><mo>+</mo><msubsup><mi>λ</mi><mo>⊥</mo><mn>2</mn></msubsup><msup><mi>sin</mi><mn>2</mn></msup><mi>φ</mi></msqrt><mo>−</mo><mn>1</mn></math>',
-   defs:"The long axis makes an angle φ with blade travel in the block. The stretches along and across the cut are λ<sub>∥</sub> and λ<sub>⊥</sub>. The strain across the width is ε(90° − φ). Negative values indicate shortening.",
+   defs:[
+     ["<i>φ</i>","Angle in the block between the structure’s long axis and blade travel (degrees)."],
+     ["<i>λ</i><sub>∥</sub>, <i>λ</i><sub>⊥</sub>","Stretches along and across the cut, respectively. Each is the diameter after coverslipping divided by the corresponding diameter in the block."],
+     ["<i>ε</i>(<i>φ</i>)","Engineering strain along the structure’s long axis. We divide the change in length by the original length. Shortening gives a negative strain."],
+     ["<i>ε</i>(90° − <i>φ</i>)","Engineering strain along the perpendicular axis."]
+   ],
    detail:"<p>We estimate the principal stretches from changes in section diameter between the block and the coverslipped section. In the first series, λ<sub>∥</sub> and λ<sub>⊥</sub> are 0.9282 and 0.9930 at 5 µm, and 0.9112 and 0.9830 at 10 µm. These estimates include deformation during processing.</p><p>We assume uniform stretches along and across the cut and hold them fixed as the block rotates. Cutting at 45° equalizes the strains along the two anatomical axes and minimizes the larger absolute strain. The angle between the axes can still change.</p>",
    open:"Try your own measurements",
-   controls:[sliders("angle","Angle φ",0,90,1,45,"°"),choose("sample","Section thickness",["5 µm","10 µm"],0)],
+   controls:[sliders("angle","Angle <i>φ</i>",0,90,1,45,"°"),choose("sample","Section thickness",["5 µm","10 µm"],0)],
    calc({angle,sample}){
      const [along,across]=orient[sample];
      const r=Calc.orientation({along,across,angle,eta:5,pair:true});
@@ -32,12 +37,21 @@ const cases={
    title:"Stiffness",icon:"M3 15h18M5 12h14M7 3v3a5 5 0 0 0 10 0V3M9 19h6M12 15v6",
    label:"Embedding media · Elastic example",
    claim:"A stiffer block moves less but carries a higher peak pressure",
-   why:"We connect tissue motion under the blade to a tolerance on landmark spacing. At fixed loads, doubling the modulus halves the bound on spacing change while increasing the peak pressure by 41%.",
+   why:"At fixed loads, doubling Young’s modulus halves the upper bound on the change in landmark spacing. The narrower contact raises the peak pressure beneath the blade by 41%.",
    eq:'<span>|<i>s</i><sub>I</sub> − <i>s</i><sub>B</sub>| ≤ '+frac('2<i>r</i><sub>I</sub> <i>Cq</i>','<i>E</i><sub>eff</sub>')+'</span><span><i>p</i><sub>0</sub> = '+frac('2<i>q</i><sub>n</sub>','π<i>a</i>')+'</span>',
-   defs:"The two spacings refer to the image and block. The forward line load <i>q</i> and geometry factor <i>C</i> determine displacement. The normal line load <i>q</i><sub>n</sub> and contact half-width <i>a</i> determine peak pressure <i>p</i><sub>0</sub>.",
-   detail:"<p>We bound each landmark’s residual displacement by a fraction <i>r</i><sub>I</sub> of the larger peak displacement, <i>Cq</i>/<i>E</i><sub>eff</sub>. The example takes <i>r</i><sub>I</sub> = 0.10 and an elastic modulus <i>E</i> = <i>E</i><sub>eff</sub>. A 5% tolerance on 20 µm corresponds to 1 µm.</p><p>For frictionless, plane-strain indentation of an incompressible half-space, <i>a</i> = √(3<i>q</i><sub>n</sub><i>R</i>/π<i>E</i>). We prescribe <i>q</i><sub>n</sub> = 1 N/m independently of <i>Cq</i> and set the local radius <i>R</i> to 1 µm. Peak contact pressure alone cannot determine yielding.</p><p>An embedding medium should resist yielding and tolerate bending. If the transmitted load scales with fracture energy Γ, a high <i>E</i><sub>eff</sub>/Γ helps preserve spacing for comparable geometry and recovery.</p>",
+   defs:[
+     ["<i>s</i><sub>B</sub>, <i>s</i><sub>I</sub>","Distance between two landmarks in the block (B) and between the same landmarks at imaging (I), in µm."],
+     ["<i>q</i>","Effective forward force on the block per unit edge length (N/m)."],
+     ["<i>C</i>","Dimensionless factor that depends on geometry and landmark position. We use the larger of the two products <i>Cq</i>."],
+     ["<i>E</i><sub>eff</sub>","Effective modulus, the inverse of creep compliance at the loading time. Here it equals Young’s modulus <i>E</i> (MPa)."],
+     ["<i>r</i><sub>I</sub>","Upper bound on the ratio of each landmark’s displacement at imaging to the larger peak forward displacement during cutting, <i>Cq</i>/<i>E</i><sub>eff</sub>. Here <i>r</i><sub>I</sub> = 0.10."],
+     ["<i>q</i><sub>n</sub>","Normal force on the block per unit edge length (here 1 N/m)."],
+     ["<i>a</i>","Half the width of contact between blade and block (µm)."],
+     ["<i>p</i><sub>0</sub>","Peak normal pressure at the center of contact (MPa)."]
+   ],
+   detail:"<p>At the default settings, the larger peak forward displacement is 5 µm. With <i>r</i><sub>I</sub> = 0.10, each landmark lies within 0.5 µm of its original position at imaging. Two landmarks initially 20 µm apart can therefore end up 19 to 21 µm apart, just within a 5% tolerance.</p><p>We model the blade locally as a parabola of radius <i>R</i> = 1 µm. For frictionless indentation of an incompressible elastic block in plane strain, <i>a</i> = √(3<i>q</i><sub>n</sub><i>R</i>/(π<i>E</i>)). We fix <i>q</i><sub>n</sub> at 1 N/m independently of <i>Cq</i>. The narrower contact at higher <i>E</i> accounts for the increase in pressure.</p><p>An embedding medium should resist yielding and tolerate bending. If the transmitted load scales with the fracture energy per unit area Γ, a high <i>E</i><sub>eff</sub>/Γ helps preserve spacing for comparable geometry and recovery.</p>",
    open:"Compare candidate materials",
-   controls:[sliders("E","Modulus E",.10,1,.01,.4," MPa"),sliders("load","Load factor Cq",.2,3,.1,2," N/m")],
+   controls:[sliders("E","Young’s modulus <i>E</i>",.10,1,.01,.4," MPa"),sliders("load","Effective load <i>Cq</i>",.2,3,.1,2," N/m")],
    calc({E,load}){
      const spacing=x=>.2*load/x,peak=x=>2/Math.sqrt(3*Math.PI/x);
      const passes=spacing(E)<=1+1e-10;
@@ -51,7 +65,11 @@ const cases={
    claim:"Thinner sections can leave room to cut faster",
    why:"At 4 mm/s, "+ref("s","Satoh et al.")+" measured a force of 1.043 N at 5 µm and 0.787 N at 3 µm. We estimate how much the force could rise at 3 µm if we doubled the speed while keeping the original bound on spacing change.",
    eq:'<span>0.75 '+frac('<i>F</i><sub>new</sub>','<i>F</i><sub>ref</sub>')+' ≤ '+frac('<i>Δ</i><sub>new</sub>','<i>Δ</i><sub>ref</sub>')+' ≤ '+frac('<i>F</i><sub>new</sub>','<i>F</i><sub>ref</sub>')+'</span>',
-   defs:"Here <i>Δ</i> denotes the bound on spacing change. We compare a proposed cut at 3 µm and 8 mm/s with a reference cut at 5 µm and 4 mm/s. The force at 8 mm/s is an assumption.",
+   defs:[
+     ["<i>F</i><sub>ref</sub>","Forward cutting force measured at 5 µm and 4 mm/s (1.043 N)."],
+     ["<i>F</i><sub>new</sub>","Assumed forward force at 3 µm and 8 mm/s. The slider sets the percentage increase over the 0.787 N measured at 3 µm and 4 mm/s."],
+     ["<i>Δ</i><sub>ref</sub>, <i>Δ</i><sub>new</sub>","Upper bounds on the absolute change in landmark spacing (µm) for the reference and proposed cuts, respectively."]
+   ],
    detail:"<p>At the same landmark spacing, the ratio of bounds is the force ratio times <i>J</i>(<i>T</i>/2)/<i>J</i>(<i>T</i>), where <i>J</i> is creep compliance and <i>T</i> is the original loading time. We assume a positive retardation spectrum, a long-time to instantaneous compliance ratio of 4, and unchanged contact geometry, transfer and recovery.</p><p>For a block depth of 300 µm, changing the setting from 5 to 3 µm increases the number of passes from 60 to 100. Each pass travels 40 mm. We assign the same handling time to both settings.</p>",
    open:"Compare total cutting times",
    controls:[sliders("gain","Force rise",0,80,1,20,"%"),sliders("delay","Handling per pass",0,6,.1,1," s")],
@@ -67,12 +85,19 @@ const cases={
    title:"Vibratome",icon:"M1 12h2c2 0 2-8 4-8s3 16 5 16 3-16 5-16 2 8 4 8h2",
    label:"Vibratome · Fixed human brain",
    claim:"A faster cut can require less lateral work",
-   why:"Starting at 0.30 mm/s and 60 Hz, we increase the feed and frequency by the same factor and divide the stroke by that factor. The blade then advances the same distance per cycle and maintains its mean lateral speed. The lateral work per unit area falls as the cut speeds up.",
-   eq:'<span>'+frac('<i>U</i>₂','<i>U</i>₁')+' = '+frac('<i>f</i>₂','<i>f</i>₁')+' = '+frac('<i>S</i>₁','<i>S</i>₂')+' = <i>k</i></span><span>'+frac('<i>w</i>₂','<i>w</i>₁')+' ≤ '+frac('1','<i>k</i>')+'</span>',
-   defs:"Feed <i>U</i>, frequency <i>f</i> and full stroke <i>S</i> set the advance <i>U</i>/<i>f</i> and mean lateral speed 2<i>Sf</i>. Here <i>w</i> is lateral work per area and <i>k</i> ≥ 1.",
-   detail:"<p>"+ref("k","Ku et al.")+" used 0.30 mm/s at 60 Hz for 2 mm brain sections. We assume the starting stroke under load. The blade travels a full stroke in each direction during one cycle.</p><p>The result assumes continued cutting, a linearly viscoelastic layer with a positive retardation spectrum, and unchanged contact width and slip resistance. Peak shear can still rise. The detailed planner lets you include instrument tolerances.</p>",
+   why:"Starting at 0.30 mm/s and 60 Hz, we increase feed and frequency by the same factor and divide the stroke by that factor. The blade maintains its advance per cycle and mean lateral speed. Subscripts 1 and 2 denote the initial and proposed settings, respectively.",
+   eq:'<span>'+frac('<i>U</i><sub>2</sub>','<i>U</i><sub>1</sub>')+' = '+frac('<i>f</i><sub>2</sub>','<i>f</i><sub>1</sub>')+' = '+frac('<i>S</i><sub>1</sub>','<i>S</i><sub>2</sub>')+' = <i>k</i></span><span>'+frac('<i>P</i><sub><i>y</i>,2</sub>','<i>U</i><sub>2</sub>')+' ≤ '+frac('1','<i>k</i>')+' '+frac('<i>P</i><sub><i>y</i>,1</sub>','<i>U</i><sub>1</sub>')+'</span>',
+   defs:[
+     ["<i>U</i>","Forward speed of the blade relative to the block (mm/s)."],
+     ["<i>f</i>","Frequency of lateral oscillation along the blade edge (Hz)."],
+     ["<i>S</i>","Peak-to-peak lateral stroke under load (mm)."],
+     ["<i>k</i>","Factor by which we increase both feed and frequency (<i>k</i> ≥ 1)."],
+     ["<i>P</i><sub><i>y</i></sub>","Mean lateral power supplied at the blade–block contact per unit edge length (W/m), including slip dissipation."],
+     ["<i>P</i><sub><i>y</i></sub>/<i>U</i>","Lateral work per unit area cut (J/m²), using <i>U</i> in m/s."]
+   ],
+   detail:"<p>"+ref("k","Ku et al.")+" used 0.30 mm/s at 60 Hz for 2 mm brain sections. We assume the initial stroke under load. In each cycle the blade advances <i>U</i>/<i>f</i> and travels a distance <i>S</i> in each lateral direction, giving a mean lateral speed of 2<i>Sf</i>.</p><p>The result assumes continued cutting, a linearly viscoelastic layer with a positive retardation spectrum, and unchanged contact width and slip resistance. Peak shear can still rise. The detailed planner lets you include instrument tolerances.</p>",
    open:"Transfer settings to a vibratome",
-   controls:[sliders("freq","Frequency",60,150,1,85," Hz"),sliders("stroke","Initial stroke",.1,1.5,.05,1," mm")],
+   controls:[sliders("freq","Frequency <i>f</i><sub>2</sub>",60,150,1,85," Hz"),sliders("stroke","Initial stroke <i>S</i><sub>1</sub>",.1,1.5,.05,1," mm")],
    calc({freq,stroke}){
      const k=freq/60, S=stroke/k;
      return {head:k===1?'Reference setting':f(100*(k-1),1)+'% faster feed',note:'Set the feed to '+(.30*k).toFixed(3)+' mm/s and the stroke to '+S.toFixed(3)+' mm. '+(k===1?'This gives 5 µm per cycle and a lateral speed of '+f(stroke*120)+' mm/s.':'At 5 µm per cycle and '+f(stroke*120)+' mm/s lateral speed, the model gives at least '+f(100*(1-1/k),1)+'% less lateral work per area.'),href:'index.html#vibration?s1='+stroke+'&f2='+freq+'&match=1',
@@ -85,10 +110,16 @@ const cases={
    claim:"A shallower bevel reduces the strain needed to clear the blade",
    why:"A section that separates farther ahead of the tip can turn more gradually. We estimate the smallest separation distance needed for a 5 µm section to clear each of three blade inclinations tested by "+ref("o","Omura et al.")+".",
    eq:'<span><i>h</i> &lt; <i>h</i><sub>g</sub> = '+frac('2<i>ε</i><sub>f</sub> <i>d</i>','(1 + <i>ε</i><sub>f</sub>) tan(<i>θ</i><sub>b</sub> / 2)')+'</span>',
-   defs:"The distance <i>d</i> from the tip to the separation front is assumed. The blade face makes an angle θ<sub>b</sub> with the cutting plane. The tensile failure strain ε<sub>f</sub> is 1.05% in the wax tested by "+ref("v","Veale et al.")+".",
+   defs:[
+     ["<i>h</i>","Thickness of the section at separation (5 µm in this example)."],
+     ["<i>h</i><sub>g</sub>","Upper limit on thickness imposed by bending around the bevel (µm). A thinner section can still fail."],
+     ["<i>d</i>","Distance from the blade tip to the separation front, measured along the cutting plane (µm)."],
+     ["<i>θ</i><sub>b</sub>","Angle between the bevel face and the cutting plane (degrees)."],
+     ["<i>ε</i><sub>f</sub>","Tensile strain at failure. We use 1.05% (0.0105) for the wax tested by "+ref("v","Veale et al.")+"."]
+   ],
    detail:"<p>We use a failure strain measured at 23 °C and a tensile test speed of 1 mm/min. Omura’s rake angles of 67°, 60° and 50° correspond to face inclinations of 23°, 30° and 40°. The two studies supply different inputs.</p><p>The calculation requires the blade-facing surface to leave horizontally, with an inextensible mid-plane. For a bevel of projected span <i>c</i> ≥ <i>d</i> cos θ<sub>b</sub>, the least peak curvature is tan(θ<sub>b</sub>/2)/<i>d</i>. We use <i>c</i> = 1 mm. Satisfying the bending condition alone does not ensure an intact section.</p>",
    open:"Check another blade or medium",
-   controls:[sliders("lead","Assumed d",20,120,1,50," µm"),choose("face","Blade inclination",["23°","30°","40°"],0)],
+   controls:[sliders("lead","Separation distance <i>d</i>",20,120,1,50," µm"),choose("face","Blade inclination <i>θ</i><sub>b</sub>",["23°","30°","40°"],0)],
    calc({lead,face}){
      const theta=[23,30,40][face],r=Calc.bevel({h:.005,c:1,d:lead/1000,theta,eps:1.05});
      return {head:'Thickness limit of '+(1000*r.max).toFixed(2)+' µm',note:'A 5 µm section requires d > '+f(1000*r.minLead,1)+' µm. At the assumed distance of '+lead+' µm, the section '+(r.pass?'meets':'falls outside')+' the bending criterion.',warn:!r.pass,href:'index.html#bevel?preset=2&micro=1&h=0.005&theta='+theta+'&d='+lead/1000,
@@ -144,12 +175,13 @@ function display(id){
   for(const b of tabs.children){const on=b.id==='tab-'+id;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1}
   $('example').setAttribute('aria-labelledby','tab-'+id);
   $('label').textContent=mode.label;$('claim').textContent=mode.claim;
-  $('why').innerHTML=mode.why;$('definitions').innerHTML=mode.defs;$('eq').innerHTML=mode.eq;$('limits').innerHTML=mode.detail;
+  $('why').innerHTML=mode.why;$('eq').innerHTML=mode.eq;$('limits').innerHTML=mode.detail;
+  $('definitions').innerHTML=mode.defs.map(([symbol,meaning])=>'<dt>'+symbol+'</dt><dd>'+meaning+'</dd>').join('');
   $('continue').innerHTML=mode.open+' <span>→</span>';
   $('settings').replaceChildren();
   mode.controls.forEach(q=>{
     const label=document.createElement('label'), input=document.createElement(q.choices?'select':'input');
-    label.htmlFor=q.id;label.innerHTML='<span>'+q.txt+(q.choices?'':'<output id="out-'+q.id+'" for="'+q.id+'"></output>')+'</span>';
+    label.htmlFor=q.id;label.innerHTML='<span><span>'+q.txt+'</span>'+(q.choices?'':'<output id="out-'+q.id+'" for="'+q.id+'"></output>')+'</span>';
     input.id=q.id;
     if(q.choices)q.choices.forEach((name,k)=>input.add(new Option(name,String(k))));
     else Object.assign(input,{type:"range",min:q.min,max:q.max,step:q.step});

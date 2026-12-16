@@ -598,18 +598,18 @@ if (location.protocol === 'file:') {
     <div class="vField"><label for="vb_fmin">Minimum (Hz)</label><input id="vb_fmin" data-vb="fmin" type="number" value="5" min="0.0001" max="1000000" step="any" required></div>
     <div class="vField"><label for="vb_fmax">Maximum (Hz)</label><input id="vb_fmax" data-vb="fmax" type="number" value="250" min="0.0001" max="1000000" step="any" required></div>
    </div>
-   <p class="explain">The example uses an allowance ε<i>h</i> for forward motion and tests stress at depth <i>b</i> = α<i>h</i>. Replace the illustrative inputs with values for your block and blade.</p>
+   <p class="explain">We allow forward motion up to ε<i>h</i>, where ε is a fraction of section thickness <i>h</i>. The region to protect begins at depth <i>b</i> = α<i>h</i> below the cutting plane. The contact extends a distance <i>a</i> on either side of its center.</p>
    <div class="sectionHead"><h2>Forward motion · <i>x</i></h2></div>
    <div class="vGrid">
     <div class="vField"><label for="vb_C">Geometry factor, <i>C</i></label><input id="vb_C" data-vb="C" type="number" value="0.5" min="0.000001" max="10000" step="any" required></div>
-    <div class="vField"><label for="vb_E">Relaxed modulus (kPa)</label><input id="vb_E" data-vb="E" type="number" value="120" min="0.00001" max="1000000000" step="any" required></div>
+    <div class="vField"><label for="vb_E">Relaxed modulus, <i>E</i><sub>rel</sub> (kPa)</label><input id="vb_E" data-vb="E" type="number" value="120" min="0.00001" max="1000000000" step="any" required></div>
     <div class="vField"><label for="vb_qbar">Mean load, q̄ (N/m)</label><input id="vb_qbar" data-vb="qbar" type="number" value="0.8" min="0" max="1000000" step="any" required></div>
     <div class="vField"><label for="vb_beta">Amplitude / mean, β</label><input id="vb_beta" data-vb="beta" type="number" value="1" min="0" max="1" step="any" required></div>
     <div class="vField"><label for="vb_j">Harmonic, <i>j</i></label><select id="vb_j" data-vb="j" aria-label="Harmonic"><option value="1">1</option><option value="2">2</option></select></div>
     <div class="vField"><label for="vb_taux">Retardation, τ<sub>x</sub> (ms)</label><input id="vb_taux" data-vb="taux" type="number" value="5" min="0.000001" max="10000000" step="any" required></div>
     <div class="vField"><label for="vb_rhox">Compliance ratio, ρ<sub>x</sub></label><input id="vb_rhox" data-vb="rhox" type="number" value="4" min="1" max="100000" step="any" required></div>
    </div>
-   <p class="explain">The mean load must represent the marker response. The total forward force per engaged length requires calibration for the actual load distribution, including the departing section. Harmonic 1 corresponds to <i>f</i> and 2 to 2<i>f</i>.</p>
+   <p class="explain">The mean load must represent the marker response. The total forward force per engaged length requires calibration for the actual load distribution, including the departing section. For blade frequency <i>f</i>, the forward load oscillates at <i>jf</i>.</p>
    <div class="sectionHead"><h2>Contact and lateral stroke · <i>y</i></h2></div>
    <div class="vGrid">
     <div class="vField"><label for="vb_qn">Normal load, <i>q</i><sub>n</sub> (N/m)</label><input id="vb_qn" data-vb="qn" type="number" value="0.2" min="0" max="1000000" step="any" required></div>
@@ -619,7 +619,7 @@ if (location.protocol === 'file:') {
     <div class="vField"><label for="vb_tauy">Retardation, τ<sub>y</sub> (ms)</label><input id="vb_tauy" data-vb="tauy" type="number" value="5" min="0.000001" max="10000000" step="any" required></div>
     <div class="vField"><label for="vb_rhoy">Compliance ratio, ρ<sub>y</sub></label><input id="vb_rhoy" data-vb="rhoy" type="number" value="4" min="1" max="100000" step="any" required></div>
    </div>
-   <p class="explain">Enter the peak-to-peak stroke under load and the low-frequency line stiffness at zero feed. Normal and lateral loads here act on the retained tissue. The instrument can also measure force on the departing section.</p>
+   <p class="explain">Enter the peak-to-peak stroke <i>S</i> under load and the low-frequency line stiffness at zero feed. Normal and lateral loads here act on the retained tissue. The instrument can also measure force on the departing section.</p>
    <div class="sectionHead"><h2>Time under load</h2></div>
    <div class="vGrid">
     <div class="vField"><label for="vb_U">Feed, <i>U</i> (mm/s)</label><input id="vb_U" data-vb="U" type="number" value="0.2" min="1e-7" max="1000000" step="any"></div>
@@ -659,6 +659,7 @@ if (location.protocol === 'file:') {
         <tr><th scope="row">Same lateral speed</th><td id="vbFreq2"></td><td id="vbStroke2"></td><td id="vbLoad2"></td></tr>
        </tbody>
       </table>
+      <p class="note">The peak lateral force per unit edge length is <i>Q</i><sub>y</sub>. Its critical value <i>Q</i><sub>c</sub> corresponds to the onset of yield at depth <i>b</i> under the prescribed normal load.</p>
       <p class="note" id="vbProtocol"></p>
       <section class="movingBox" aria-labelledby="vbPhiTitle">
         <div class="intervalHead"><h2 id="vbPhiTitle">Force bounds from one phase</h2>
@@ -668,11 +669,11 @@ if (location.protocol === 'file:') {
       </section>
       <section class="movingBox" aria-labelledby="vbSlipTitle">
         <div class="intervalHead"><h2 id="vbSlipTitle">Local slip and trial stress</h2>
-        <label for="vbZeta">Slip resistance (kPa·s/m) <input type="number" id="vbZeta" min="0.000001" max="1000000000" step="any" value="500" required></label></div>
+        <label for="vbZeta">Slip resistance ζ (kPa·s/m) <input type="number" id="vbZeta" min="0.000001" max="1000000000" step="any" value="500" required></label></div>
         <p class="note" id="vbFromSlip" aria-live="polite"></p>
         <p class="note">The half-space stress estimate uses the normal pressure above and a work bound on the lateral traction. It assumes linear viscous slip and quasistatic loading. It does not solve absolute motion of a two-dimensional half-space. An equality in this bound leaves actual onset unresolved.</p>
         <details class="layerCheck"><summary>Check a bonded layer instead</summary>
-         <p class="note">Use the thickness L of the supported material and an independent bound B<sub>L</sub> on its equivalent stress from normal load divided by yield stress, for b ≤ z ≤ L. The half-space value B does not transfer automatically.</p>
+         <p class="note">Measure depth <i>z</i> from the cutting plane. For a layer of thickness <i>L</i>, enter an independent bound <i>B</i><sub>L</sub> on the ratio of equivalent stress from normal loading to yield stress throughout <i>b</i> ≤ <i>z</i> ≤ <i>L</i>. The half-space ratio <i>B</i> assumes a different support.</p>
          <div class="intervalHead">
           <label for="vbLayer">Layer thickness, L/a <input type="number" id="vbLayer" min="1" max="1000000" step="any" value="5" required></label>
           <label for="vbBL">Layer bound, B<sub>L</sub> <input type="number" id="vbBL" min="0" max="1000000" step="any" placeholder="Enter" required></label>
@@ -688,7 +689,8 @@ if (location.protocol === 'file:') {
       <h2 id="vpTitle">Frequency change from one power measurement</h2>
       <button id="vpReset" class="subtle" type="button">Reset power example</button>
      </div>
-     <p class="note">Independent bonded-layer calculation. Keep feed, support, contact geometry and material fixed. The initial power below comes from a numerical solution with Ω₁ = 0.5, χ = 0.5, λ = 0.1, ρ<sub>y</sub> = 50 and L/a = 3. The target θ is illustrative.</p>
+     <p class="note">Compare the initial and proposed frequencies <i>f</i>₁ and <i>f</i>₂ at fixed feed, support, contact geometry and material. The contact half-width is <i>a</i> and the layer thickness is <i>L</i>. The ratio Ω₁/λ = 2π<i>f</i>₁ζ<i>a</i>/<i>G</i><sub>∞</sub> depends on slip resistance ζ and relaxed shear modulus <i>G</i><sub>∞</sub>.</p>
+     <p class="note">Enter normalized initial power <i>u</i>₁ and the target θ, the allowable stroke–frequency product divided by its proposed value. The calculation bounds the normalized lateral traction at the new frequency by <i>r</i>₂.</p>
      <div class="powerGrid">
       <label for="vpD">L/a<input id="vpD" data-power="D" type="number" min="1" max="1000000" step="any" value="3" required></label>
       <label for="vpBase">Ω₁/λ<input id="vpBase" data-power="base" type="number" min="0.0000001" max="10000000" step="any" value="5" required></label>
@@ -699,9 +701,10 @@ if (location.protocol === 'file:') {
      <p id="vpVerdict" role="status"></p>
      <p id="vpInverse"></p>
      <details class="layerCheck"><summary>Define the inputs and compare the bounds</summary>
-      <p class="note">With actual full stroke S under load and peak blade speed V<sub>b</sub> = πSf, u₁ is the mean lateral blade power at the retained contact per edge length divided by aζV<sub>b,1</sub>². This includes slip dissipation. Equivalently divide the retained line force component in phase with blade velocity by 2aζV<sub>b,1</sub>. Even after taring for drag and inertia, total force can include the departing section.</p>
+      <p class="note">For full stroke S under load at frequency f, the peak blade speed is V<sub>b</sub> = πSf. The normalized initial power u₁ is the mean lateral blade power at the retained contact per edge length divided by aζV<sub>b,1</sub>². This includes slip dissipation. Equivalently divide the retained line force component in phase with blade velocity by 2aζV<sub>b,1</sub>. Even after taring for drag and inertia, total force can include the departing section.</p>
       <p class="note">An upper bound on u₁ may replace it. Without phase, divide the retained lateral line force amplitude by 2aζV<sub>b,1</sub> and cap at one. For the example settings and 10% higher frequency at fixed Sf, u₁ = 0.132925 is sufficient. The amplitude-only bound of 0.17828 leaves the outcome unresolved. Without any retained-side data the general bound is r₂ = 1.</p>
-      <p class="note">Ω₁/λ = 2πf₁ζa/G<sub>∞</sub> uses the relaxed shear modulus and consistent SI units. Use a positive retardation spectrum, viscous slip, negligible inertia and a ≤ b ≤ L. The layer stress threshold R<sub>*</sub> is the limit on Sf from the layer calculation above with an independent B<sub>L</sub> &lt; 1. Enter θ = R<sub>*</sub>/(S₂f₂) for the target stroke and frequency.</p>
+      <p class="note">The numerical example uses lateral retardation time τ<sub>y</sub> and feed speed U. The dimensionless frequency Ω₁ = 2πf₁τ<sub>y</sub> and feed χ = Uτ<sub>y</sub>/a are both 0.5. The slip parameter λ = G<sub>∞</sub>τ<sub>y</sub>/(ζa) is 0.1, the relaxed-to-instantaneous shear compliance ratio ρ<sub>y</sub> is 50 and L/a = 3.</p>
+      <p class="note">Use consistent SI units, a positive retardation spectrum, viscous slip, negligible inertia and a protected depth b between a and L. The layer stress threshold R<sub>*</sub> is the limit on Sf from the layer calculation above with an independent normal stress bound B<sub>L</sub> &lt; 1. Enter θ = R<sub>*</sub>/(S₂f₂) for the proposed full stroke S₂ and frequency f₂.</p>
       <p class="note">The normalized traction norm at the second frequency has upper bound r₂. Apply r₂S₂f₂ &lt; R<sub>*</sub> to exclude trial yield. The basic estimate uses L. The tighter estimate accounts for finite contact width. Both are sufficient screens. An inconclusive result does not imply yielding. The inverse range assumes fixed S₂f₂. No fields in this panel are linked to other examples.</p>
      </details>
     </section>
@@ -736,7 +739,7 @@ if (location.protocol === 'file:') {
  <details id="coatCalc8"><summary>After cutting · Strain from a coating on one face</summary>
   <div class="detailsBody">
     <section><h3>Bonded layer</h3>
-     <p>Uses the section thickness above. Enter the thickness at attachment and the swelling of the coating relative to the free tissue. A positive difference means the coating expands more.</p>
+     <p>We use the section thickness above. The modulus ratio compares Young’s modulus of the coating, <i>E</i><sub>c</sub>, with that of the section, <i>E</i><sub>s</sub>. Enter the thickness at attachment and the swelling of the coating relative to the free tissue. A positive difference means the coating expands more.</p>
      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
       <div class="vField"><label for="coatT">Layer (µm)</label><input required id="coatT" type="number" min="0" max="1000000" step="any" value="5"></div>
       <div class="vField"><label for="coatM">Modulus ratio, E<sub>c</sub>/E<sub>s</sub></label><input required id="coatM" type="number" min="0.000001" max="1000000" step="any" value="1"></div>
@@ -757,19 +760,19 @@ if (location.protocol === 'file:') {
   <details id="vbTheory"><summary>Inputs, equations and limits</summary>
   <div class="detailsBody">
    <section><h3>Motion during repeated loading</h3>
-    <p>The forward load coupled to the marker has mean q̄ and harmonic amplitude βq̄ at <i>jf</i>. Using the total forward force per engaged width requires calibration against the measured displacement of that marker relative to the holder. For each direction, ρ is the ratio of relaxed to instantaneous creep compliance and τ is the retardation time.</p>
+    <p>At blade frequency <i>f</i>, the forward line load driving the marker has mean q̄ and amplitude βq̄ at harmonic <i>j</i>. For each direction <i>i</i> (forward <i>x</i> or lateral <i>y</i>), τ<sub>i</sub> is the retardation time and ρ<sub>i</sub> the ratio of relaxed to instantaneous compliance. The dimensionless frequency <i>w</i><sub>i</sub> sets the ratio <i>H</i><sub>i</sub> of harmonic compliance magnitude to relaxed compliance.</p>
     <div class="equation">w<sub>i</sub> = 2π j<sub>i</sub> f τ<sub>i</sub><br>H<sub>i</sub> = √[(1 + w<sub>i</sub>²/ρ<sub>i</sub>²) / (1 + w<sub>i</sub>²)]<br>M = C q̄ (1 + β H<sub>x</sub>) / (E<sub>rel</sub> ε h)</div>
-    <p>Use seconds for τ in these equations. The input fields use milliseconds. The forward force varies at harmonic <i>j</i><sub>x</sub> = <i>j</i>. The blade moves along its edge at <i>j</i><sub>y</sub> = 1. A nonzero mean force leaves a displacement even at high frequency.</p>
+    <p>The motion ratio <i>M</i> compares peak forward displacement with the allowance ε<i>h</i> for a section of thickness <i>h</i>. The factor <i>C</i> accounts for geometry and <i>E</i><sub>rel</sub> is the relaxed block modulus. Use τ in seconds, <i>j</i><sub>x</sub> = <i>j</i> and <i>j</i><sub>y</sub> = 1. A nonzero mean force leaves a displacement even at high frequency.</p>
    </section>
    <section><h3>Stress during lateral motion</h3>
-    <p>Measure the lateral line load per unit peak displacement at low frequency to determine <i>K</i><sub>0</sub>. A linear contact under a prescribed stroke gives a peak line load <i>Q</i><sub>y</sub> = <i>K</i><sub>0</sub><i>S</i> / (2<i>H</i><sub>y</sub>). Measure the normal force transmitted to the retained tissue per engaged width to obtain <i>q</i><sub>n</sub>.</p>
+    <p>Measure the lateral line load per unit peak displacement at low frequency to determine <i>K</i><sub>0</sub>. A linear contact under a prescribed full stroke <i>S</i> gives a peak line load <i>Q</i><sub>y</sub> = <i>K</i><sub>0</sub><i>S</i> / (2<i>H</i><sub>y</sub>). Measure the normal force transmitted to the retained tissue per engaged width to obtain <i>q</i><sub>n</sub>.</p>
     <div class="equation">B = √3 q<sub>n</sub> b / [π Y (a² + b²)]<br>R = √3 Q<sub>y</sub> atan(a/b) / (π a Y)<br>Z = √(B² + R²)</div>
-    <p>For uniform tractions on an incompressible elastic half-space and <i>b</i> ≥ <i>a</i>, both contributions peak beneath the strip center at that depth. Local contact traction along <i>x</i> is zero. The signed shear in Thickness acts along <i>x</i> and is independent of this calculation.</p>
+    <p>At depth <i>b</i> below the strip center, <i>B</i> and <i>R</i> are the equivalent stresses from the normal and lateral loads, each divided by the yield stress <i>Y</i>. Their combined ratio is <i>Z</i>. Both contributions peak there for uniform tractions on an incompressible elastic half-space when <i>b</i> is at least the contact half-width <i>a</i>. The forward contact traction is zero in this calculation.</p>
    </section>
    <section><h3>Frequency selection</h3>
     <p>This illustrative objective minimizes the larger of <i>M</i> and <i>Z</i> within the machine range, weighing the two normalized limits equally. The curves meet at the optimum when they cross. Otherwise the limiting curve sets the choice of endpoint. A flat limiting curve can give several equally good settings.</p>
     <div class="equation">M ≤ 1 and Z &lt; 1<br>Cycles = f ℓ / U<br>Settling time ratio = ℓ / (U τ<sub>x</sub>)</div>
-    <p>Measure ℓ from the blade advance during loading. The forward response assumes many cycles and enough time to reach steady motion. Check that the stroke, mean force, harmonic amplitude, normal load and contact width remain stable over the measured frequency range. Slip, loss of contact or instrument resonance can invalidate the estimate. Equality Z = 1 marks incipient yield. The trial stress alone cannot predict permanent damage.</p>
+    <p>At feed speed <i>U</i>, the blade traverses the loading distance ℓ in time ℓ/<i>U</i>. The forward response assumes many cycles and enough time to reach steady motion. Check that the stroke, mean force, harmonic amplitude, normal load and contact width remain stable over the measured frequency range. Slip, loss of contact or instrument resonance can invalidate the estimate. Equality Z = 1 marks incipient yield. The trial stress alone cannot predict permanent damage.</p>
    </section>
   </div>
  </details>
@@ -840,18 +843,19 @@ if (location.protocol === 'file:') {
   <div class="detailsBody">
    <section><h3>Depth from the exposed face</h3>
     <p>After each soak and a fixed cooling schedule, maintain the face within the temperature window. Measure from the exposed face to the last consecutive cut meeting the geometry and integrity limits. If warming ends the run, the depth reached gives only a lower bound on <i>L</i>. Ribbon length and water uptake by the wax cannot establish this depth.</p>
+    <p>After a soak of duration <i>t</i>, the usable depth <i>L</i> depends on the measured uptake coefficient <i>K</i>. Trimming removes depth <i>d</i>, leaving room for <i>N</i><sub>H</sub> complete sections of thickness <i>h</i>.</p>
     <div class="equation">L = K√t<br>N<sub>H</sub> = floor[max(0, L − d) / h]</div>
     <p>Measure several times for each solution and hold back a time to test the square-root law. Compare usable depth and residual strain for matched blocks. If swelling or surface damage interrupts the acceptable cuts, this model no longer applies. Ignore extrapolated times outside the calibration range.</p>
    </section>
    <section><h3>Cooling and transfer</h3>
-    <p>Use the face temperatures that gave acceptable sections at this soak time and speed. The time constant τ describes warming after removal from the cold plate. The first section sets the time origin.</p>
+    <p>At the <i>j</i>th retained cut, the face temperature <i>T</i><sub>j</sub> approaches ambient temperature <i>T</i><sub>a</sub> with warming time constant τ. Use the temperature limits measured for this soak time and speed.</p>
     <div class="equation">T<sub>j</sub> = T<sub>a</sub> + (T<sub>1</sub> − T<sub>a</sub>) exp[−(j − 1) Δt / τ]</div>
-    <p>Δt is elapsed time between successive passes including handling. The selected T<sub>1</sub> is measured at the first retained cut. A balanced start equalizes the first and last temperature margins, subject to the face drift bound.</p>
+    <p>The first retained cut has temperature <i>T</i><sub>1</sub>. The interval Δ<i>t</i> between cuts includes handling. A balanced start equalizes the first and last temperature margins, subject to the drift bound. The slope <i>A</i> is the magnitude of the normal face shift per degree of warming. We limit this shift per cut to a fraction ε<sub>h</sub> of <i>h</i>.</p>
     <div class="equation">A (T<sub>a</sub> − T<sub>1</sub>) [1 − exp(−Δt / τ)] ≤ ε<sub>h</sub> h</div>
     <p>The first interval has the largest thermal shift. If it fails, at most the first cut is available.</p>
    </section>
    <section><h3>Combining limits</h3>
-    <p>Usable capacity is the smaller of the depth and temperature limits, subject to the optional drift test. The thermal limit includes the first cut.</p>
+    <p>For a start within the temperature window and ambient temperature above its upper limit <i>T</i><sub>high</sub>, <i>N</i><sub>T</sub> counts the cuts before the face exceeds that limit. The smaller of <i>N</i><sub>T</sub> and <i>N</i><sub>H</sub> governs the run, subject to the drift limit. For <i>N</i> requested sections, <i>t</i><sub>min</sub> is the minimum soak time for sufficient depth.</p>
     <div class="equation">N<sub>T</sub> = 1 + floor[(τ / Δt) ln((T<sub> a</sub> − T<sub>1</sub>) / (T<sub>a</sub> − T<sub>high</sub>))]<br>t<sub>min</sub> = [(d + Nh) / K]²</div>
     <p>The optional depth model assumes fixed nominal advance and a stable, uniformly acceptable layer. It cannot select a solution or establish a universal exposure time. A cold start outside the measured band is excluded. If the time constant or the temperature band changes with soak, use matched calibrations. Swelling of a released section in a bath is a separate process.</p>
    </section>
@@ -868,11 +872,11 @@ if (location.protocol === 'file:') {
    <div class="field row"><label for="tH">Target thickness, <i>h</i> (µm)</label><input type="number" id="tH" value="50" min="0.0001" max="1000000" step="any" required></div>
    <div class="field row"><label for="tD">Allowed motion / <i>h</i>, ε<sub>d</sub></label><input type="number" id="tD" value="0.1" min="0.000001" max="1" step="any" required></div>
    <div class="field row"><label for="tAlpha">Protected depth / <i>h</i>, α</label><input type="number" id="tAlpha" value="0.1" min="0.000001" max="1" step="any" required></div>
-   <p class="explain">Enter both limits as fractions. With α = 0.1 and <i>h</i> = 50 µm, the protected region begins 5 µm below the surface.</p>
+   <p class="explain">The protected region begins at depth <i>b</i> = α<i>h</i> below the cutting plane. With α = 0.1 and <i>h</i> = 50 µm, the protected region begins 5 µm below the surface.</p>
    <div class="sectionHead"><h2>Block motion</h2></div>
    <div class="field row"><label for="tE">Effective block modulus, <i>E</i><sub>eff</sub> (kPa)</label><input type="number" id="tE" value="120" min="0.00001" max="1000000000" step="any" required></div>
    <div class="field row"><label for="tQ">Marker line load, <i>q</i> (N/m)</label><input type="number" id="tQ" value="1" min="0" max="1000000" step="any" required></div>
-   <p class="explain">The total forward line load is <i>q</i><sub>x</sub> = <i>F</i><sub>x</sub>/<i>W</i>. The departing section carries some of the load. The transfer factor κ<sub>x</sub> relates the measured line load to the load driving the marker, <i>q</i> = κ<sub>x</sub><i>q</i><sub>x</sub>.</p>
+   <p class="explain">A forward force <i>F</i><sub>x</sub> over engaged edge length <i>W</i> gives the line load <i>q</i><sub>x</sub> = <i>F</i><sub>x</sub>/<i>W</i>. The departing section carries some of the load. The transfer factor κ<sub>x</sub> relates the measured line load to the load driving the marker, <i>q</i> = κ<sub>x</sub><i>q</i><sub>x</sub>.</p>
    <details id="lineHelper"><summary>Convert measured force to marker load</summary>
     <p class="explain">Use the length of edge in contact at the instant of the force measurement. The default κ<sub>x</sub> = 1 assigns the full line load to the block.</p>
     <div class="field row"><label for="tForce">Forward force, <i>F</i><sub>x</sub> (mN)</label><input id="tForce" type="number" value="10" min="0" step="any" required></div>
@@ -916,13 +920,13 @@ if (location.protocol === 'file:') {
  </div>
  <details><summary>Model, measurements and scope</summary>
   <div class="detailsBody">
-   <section><h3>Motion during cutting</h3><p>Estimate the peak displacement of an embedded block under a pulse using the load per unit blade width in the direction of motion. Calibrate C/E<sub>eff</sub> by tracking a marker in the retained tissue for the specific load pattern and duration. The measured forward force can include bending of the departing sheet.</p>
+    <section><h3>Motion during cutting</h3><p>The peak forward displacement δ of a retained marker depends on the effective line load <i>q</i>, geometry factor <i>C</i> and effective block modulus <i>E</i><sub>eff</sub> over the loading time. We allow motion up to a fraction ε<sub>d</sub> of section thickness <i>h</i>. Calibrate <i>C</i>/<i>E</i><sub>eff</sub> for the load pattern and duration at that marker.</p>
     <p class="equation">δ = Cq / E<sub>eff</sub><br>δ ≤ ε<sub>d</sub>h</p>
     <p>Use Cutting speed to compare the same block at different rates.</p></section>
-   <section><h3>Elastic trial stress</h3><p>The tissue is a homogeneous incompressible half-plane in plane strain. Uniform pressure acts across a moving strip of width 2<i>a</i>. At depth <i>b</i>, the calculation includes a signed tangential traction μ<i>p</i><sub>n</sub> and locates the peak numerically along the passage. The center is ξ = 0 and the leading edge is ξ = <i>a</i>. The remaining limits assume zero shear. The model omits cracking and stress redistribution following yield.</p>
+   <section><h3>Elastic trial stress</h3><p>The tissue is a homogeneous incompressible half-plane in plane strain. Uniform pressure acts across a moving strip of width 2<i>a</i>. At the protected depth <i>b</i> = α<i>h</i>, the calculation includes a signed tangential traction μ<i>p</i><sub>n</sub> and locates the peak numerically along the passage. We measure ξ from the center toward the leading edge at ξ = <i>a</i>. The remaining limits assume zero shear. The model omits cracking and stress redistribution following yield.</p>
     <p class="equation">L = √3 q<sub>n</sub> / (πY)<br>First yield at L = 2a</p>
-    <p>Use the normal load transmitted to tissue per unit contact length. This can differ from the load controlling block motion. For any nonnegative normal pressure with no shear, the plane-strain incompressible half-space solution gives a stress bound √3 <i>q</i><sub>n</sub> / (π<i>b</i>) at and below depth <i>b</i>. Keeping this below <i>Y</i> is sufficient even when the pressure profile is unknown.</p></section>
-   <section><h3>Depth from the loaded surface</h3><p>For L &lt; 2<i>a</i>, both trial depths vanish. Otherwise the depths ahead of the leading edge and over a complete passage are</p>
+    <p>The length <i>L</i> compares the normal line load <i>q</i><sub>n</sub> on the retained tissue with its yield stress <i>Y</i>. The normal line load can differ from the load controlling block motion. For any nonnegative normal pressure with no shear, the plane-strain incompressible half-space solution gives a stress bound √3 <i>q</i><sub>n</sub> / (π<i>b</i>) at and below depth <i>b</i>. Keeping this below <i>Y</i> is sufficient even when the pressure profile is unknown.</p></section>
+    <section><h3>Depth from the loaded surface</h3><p>The yield contour reaches depth <i>d</i><sub>a</sub> ahead of the leading edge and a maximum depth <i>d</i><sub>p</sub> over the full passage. Both vanish for <i>L</i> &lt; 2<i>a</i>. Otherwise the depths and the limiting section thickness <i>h</i><sub>min</sub> are</p>
     <p class="equation">d<sub>a</sub> = √(L² − 4a²)<br>d<sub>p</sub> = (L + d<sub>a</sub>) / 2<br>h<sub>min</sub> = max(δ / ε<sub>d</sub>, d<sub>p</sub> / α).</p>
     <p>Compare both depths with <i>b</i> = α<i>h</i>. The full passage governs the thickness requirement. If L ≥ 2<i>a</i> and <i>b</i> &lt; <i>a</i>, the incipient-yield contour reaches beyond <i>b</i>. For L &lt; 2<i>a</i> there is no yield under uniform pressure alone. Equality with the stress threshold marks onset.</p></section>
   </div>
@@ -944,7 +948,7 @@ if (location.protocol === 'file:') {
    <div class="sectionHead" style="padding:0;border:0;margin-top:0">
     <h2>Material response</h2><button type="button" id="rateReset" class="subtle">Reset example</button>
    </div>
-   <p class="explain">Use the response of a retained marker to forward load at fixed block temperature and hydration.</p>
+   <p class="explain">Use the response of a retained marker to forward load at fixed block temperature and hydration. The compliance ratio ρ compares the relaxed creep compliance <i>J</i><sub>∞</sub> with the instantaneous compliance <i>J</i><sub>0+</sub>.</p>
    <div class="field row"><label for="rTau">Retardation time, τ (ms)</label><input type="number" id="rTau" value="10" min="0.000001" max="10000000" step="any"></div>
    <div class="field row"><label for="rRho">Compliance ratio, J<sub>∞</sub> / J<sub>0+</sub></label><input type="number" id="rRho" value="4" min="1" max="100000" step="any"></div>
    <div class="sectionHead"><h2 id="loadTitle">Rectangular pulse</h2></div>
@@ -952,7 +956,7 @@ if (location.protocol === 'file:') {
     <div class="field row"><label for="rLength">Loading length, ℓ (µm)</label><input type="number" id="rLength" value="100" min="0.000001" max="1000000" step="any"></div>
     <div class="field row"><label for="rPulseGrowth">Force change per doubling of speed (%)</label><input type="number" id="rPulseGrowth" value="20" min="-99" max="1000" step="any"></div>
     <div class="field ratioInput"><label for="rLoadRatio">Load per thickness ratio, P</label><input type="number" id="rLoadRatio" value="1.5810526315789433" min="0.001" max="1000" step="any" required></div>
-    <p class="explain">P = (F₂/h₂)/(F₁/h₁) compares two thickness settings at the same speed. Enter a ratio or choose a liver example. P affects only the two-cut comparison.</p>
+    <p class="explain">For cuts 1 and 2, <i>F</i> is forward force and <i>h</i> section thickness. The ratio P = (F₂/h₂)/(F₁/h₁) compares force per thickness at the same speed. Enter a ratio or choose a liver example. P affects only the two-cut comparison.</p>
     <div id="ffpeChoices" aria-label="Thickness settings in FFPE porcine liver" role="group">
      <button type="button" class="subtle" id="ffpe2">6 → 2 µm</button>
      <button type="button" class="subtle" id="ffpe4">6 → 4 µm</button>
@@ -985,7 +989,7 @@ if (location.protocol === 'file:') {
     <p class="note" id="ffpeSource"></p>
     <p class="note">The comparison assumes a rectangular pulse on a relaxed block, a common positive retardation spectrum and unchanged loading distance, edge length and load transfer.</p>
     <details><summary>Bounds and load transfer</summary>
-     <p>Let D = δ/h, with δ the peak forward motion before blade arrival. The ratio D₂(2V)/D₁(V) lies between Pg(1 + 1/√ρ)/2 and Pg. Here g = F₂(2V)/F₂(V). The bounds use the compliance ratio ρ and hold for any retardation time. The speed range affects the graph only.</p>
+     <p>At cutting speed V, divide peak forward motion δ before blade arrival by thickness h to obtain D = δ/h. The ratio D₂(2V)/D₁(V) lies between Pg(1 + 1/√ρ)/2 and Pg. Here g = F₂(2V)/F₂(V) measures the change in forward force when the speed doubles. The bounds use the compliance ratio ρ and hold for any retardation time. The speed range affects the graph only.</p>
      <p>When loading conditions differ, multiply Pg by (C₂κₓ₂/C₁κₓ₁)(W₁/W₂) J₂[ℓ₂/(2V)] / J₁[ℓ₁/V] to obtain the motion ratio. For each cut, C is the geometry factor, κₓ the transfer factor from the measured force to the retained block, W the engaged edge length, ℓ the loading distance and J the creep compliance.</p>
     </details>
    </div>
@@ -1008,8 +1012,8 @@ if (location.protocol === 'file:') {
  </div>
  <details><summary>Equations and selection criterion</summary>
  <div class="detailsBody">
-  <section><h3>Force and creep</h3><p>Let r be the selected speed or blade frequency. The force scales as r<sup>n</sup> with n = log<sub>2</sub>(1 + percentage change / 100). Define a = J<sub>0+</sub> / J<sub>∞</sub>. The plotted ratio is (r / r<sub>min</sub>)<sup>n</sup> M(x) / M(x<sub>min</sub>).</p></section>
-  <section><h3>Compliance factor M</h3><p>For a pulse, x = Vτ / ℓ and M = 1 − (1 − a) exp(−1/x). For a harmonic force, x = 2πkfτ and M = 1 + β√[(1 + a²x²) / (1 + x²)]. The crossover x = 1 identifies a time scale.</p></section>
+  <section><h3>Force and creep</h3><p>The rate <i>r</i> is the cutting speed <i>V</i> or blade frequency <i>f</i>. Force scales as <i>r</i><sup>n</sup> with exponent <i>n</i> = log<sub>2</sub>(1 + percentage change / 100). The ratio <i>a</i> = <i>J</i><sub>0+</sub> / <i>J</i><sub>∞</sub> compares instantaneous and relaxed compliance. We plot displacement relative to its value at the minimum rate <i>r</i><sub>min</sub>. The ratio is (<i>r</i> / <i>r</i><sub>min</sub>)<sup>n</sup> M(x) / M(x<sub>min</sub>), with dimensionless rate x and its value x<sub>min</sub> at the minimum rate.</p></section>
+  <section><h3>Compliance factor M</h3><p>For a pulse over loading distance ℓ with retardation time τ, x = Vτ / ℓ and M = 1 − (1 − a) exp(−1/x). For a harmonic force with <i>k</i> oscillations per blade cycle and amplitude β times its mean, x = 2πkfτ and M = 1 + β√[(1 + a²x²) / (1 + x²)]. The crossover occurs at x = 1.</p></section>
   <section><h3>Minimum on a finite interval</h3><p>The largest value of −d ln M / d ln x gives n<sub>c</sub>. For 0 &lt; n &lt; n<sub>c</sub> the larger root of n = −d ln M / d ln x is a local minimum. Compare that candidate, if feasible, with both endpoints. This test uses continuous rates. Check neighboring instrument settings.</p></section>
  </div></details>
 </div>
@@ -1040,14 +1044,14 @@ if (location.protocol === 'file:') {
         <g font-family="Arial,sans-serif" font-size="12" font-style="italic" fill="#142a32"><text x="30" y="21">B</text><text id="radiusText" x="46" y="53">R</text></g>
       </svg>
       <div><h2>Embedded section</h2>
-        <p>Tissue of radius <i>R</i> bonded to a gel of outer radius <i>B</i>.</p>
+        <p>The tissue has radius <i>R</i> and the gel has outer radius <i>B</i>. Subscripts <i>t</i> and <i>g</i> identify tissue and gel for Young’s modulus <i>E</i> and Poisson’s ratio ν.</p>
       </div>
     </div>
     <div id="geometry"></div>
     <div class="pair" id="poisson"></div>
     <div class="sectionHead"><h2>Free strains</h2><span class="faint">Percent (%)</span></div>
     <div id="strains"></div>
-    <p class="explain">Unconstrained tissue strains are <i>a</i><sub>t</sub> ± <i>b</i><sub>0</sub>. The gel expands equally in both directions. Negative gel strain means contraction.</p>
+    <p class="explain">The free principal strains of the tissue are <i>a</i><sub>t</sub> ± <i>b</i><sub>0</sub>, with mean <i>a</i><sub>t</sub> and half-difference <i>b</i><sub>0</sub>. The free gel strain <i>a</i><sub>g</sub> is isotropic. A negative value means contraction.</p>
     <div class="sectionHead"><h2>Design limit</h2><span class="faint">Percent (%)</span></div>
     <div id="limit"></div>
     <p id="warning" role="status" hidden></p>
@@ -1059,7 +1063,7 @@ if (location.protocol === 'file:') {
       <div class="measure"><div class="label"><span class="marker dash"></span>Tolerance</div><div id="target" class="value"></div></div>
     </div>
     <div id="verdict" role="status" aria-live="polite"><strong id="status"></strong><span id="result"></span></div>
-    <p class="explain"><strong>Rectangular boundary, fixed finite element examples.</strong> For a circular tissue disk at area fraction φ = 0.4, matched incompressible phases, zero free dilation and 1% free directional strain, the central and mean strain factors (<i>K</i><sub>c</sub>, <i>K</i><sub>m</sub>) are (1.0860, 0.9507) for a square and (1.0235, 0.9294) for <i>L</i><sub>x</sub>/<i>L</i><sub>y</sub> = 1.6. The controls recalculate the circular case only.</p>
+    <p class="explain"><strong>Rectangular boundary, fixed finite element examples.</strong> For a circular tissue disk at area fraction φ = 0.4, matched incompressible phases, zero free dilation and 1% free directional strain, the central and mean strain factors (<i>K</i><sub>c</sub>, <i>K</i><sub>m</sub>) are (1.0860, 0.9507) for a square and (1.0235, 0.9294) for a rectangle with a width-to-height ratio of 1.6. The controls recalculate the circular case only.</p>
     <div class="chartbar">
       <div class="chartActions">
         <span>Vary</span>
@@ -1098,12 +1102,12 @@ if (location.protocol === 'file:') {
   <summary>How to interpret the calculation</summary>
   <div class="detailsBody">
     <section><h3>Strain limit</h3>
-      <p>The largest absolute in-plane principal strain in the tissue is attained at the center for these inputs. The teal value applies that same measure to the area-averaged strain tensor. Averaging can hide a local excess. The reference is the section before the prescribed free strains.</p>
+      <p>The largest absolute in-plane principal strain ε<sub>max</sub> in the tissue is attained at the center for these inputs. The teal value applies that same measure to the area-averaged strain tensor. Averaging can hide a local excess. The reference is the section before the prescribed free strains.</p>
       <div class="equation">ε<sub>max</sub> = |(1 − χ)a<sub>t</sub> + χa<sub>g</sub>| + A<sub>c</sub>|b<sub>0</sub>|</div>
       <p id="transfer"></p>
     </section>
     <section><h3>Effect of the gel</h3>
-      <p>χ is the fraction of isotropic mismatch borne by the tissue. <i>A</i><sub>c</sub> and <i>A</i><sub>av</sub> multiply the directional strain at the center and in the mean. The allowed interval solves ε<sub>max</sub> ≤ ε* with every other input fixed. Matching the free strains of the two materials need not minimize distortion relative to the original shape.</p>
+      <p>χ is the fraction of isotropic mismatch borne by the tissue. <i>A</i><sub>c</sub> and <i>A</i><sub>av</sub> multiply the directional strain at the center and in the mean. The allowed interval keeps ε<sub>max</sub> within the prescribed tolerance ε* with every other input fixed. Matching the free strains of the two materials need not minimize distortion relative to the original shape.</p>
     </section>
     <section><h3>Model assumptions</h3>
       <p>Flat, perfectly bonded, isotropic linear elastic phases of equal thickness, in plane stress, with a free outer edge. Use small strains and independently measured recovery values. Check for buckling, gaps and sliding. The calculation does not predict sectioning success, blade loads, adhesion failure, time dependence or cell viability.</p>
@@ -1324,7 +1328,7 @@ function frames(){
  return line(name,fmt(a),fmt(dev),'<b style="color:var('+(peak>state.eps?'--oxide':'--teal')+')">'+fmt(peak)+'</b>')};
  const present=state.r>1+1e-8;
  const q=theta>=-1e-8;
- $("fmout").innerHTML=present?line('Boundary','Mean dilation','Directional','Peak strain')+row('Fixed anchors, ξ = 3',aFlat,k)+row('Shared radius',aShared,k)+(q?row('Separate springs',aShared,split):'<p style="font-size:13px;color:var(--muted)">Separate springs would require negative tangential stiffness at this radius ratio.</p>'):'No gel rim at B/R = 1. Increase the radius ratio to compare frames.';
+ $("fmout").innerHTML=present?line('Boundary','Mean dilation','Directional','Peak strain')+row('Fixed anchors',aFlat,k)+row('Shared radius',aShared,k)+(q?row('Separate springs',aShared,split):'<p style="font-size:13px;color:var(--muted)">Separate springs would require negative tangential stiffness at this radius ratio.</p>'):'No gel rim at B/R = 1. Increase the radius ratio to compare frames.';
  const nums=['fg','fb','fh'].map(s=>$(s).valueAsNumber);
  if(!nums.every(x=>x>0&&Number.isFinite(x))){$('fdesc').textContent='Enter a positive size, thickness and shear modulus.';return}
  const [G,B,h]=nums,j=2*G*h/B,kt=6*Math.PI*G*h*.001,f=n=>Number(n.toPrecision(4)).toString();
