@@ -96,6 +96,10 @@ h3{font-size:clamp(29px,2.65vw,40px);letter-spacing:-.035em;line-height:1.14}
 #why a,#limits a,#definitions a{text-decoration:underline;text-decoration-color:#98b2ab;text-underline-offset:3px;color:var(--forest)}
 #eq{margin:26px 0 15px;display:flex;align-items:center;flex-wrap:wrap;gap:20px 30px;font-family:'Cambria Math','Times New Roman',serif;font-size:clamp(21px,1.7vw,25px);line-height:1.4;color:#0b3238}
 #eq math{font-size:.98em;font-family:"Cambria Math",math}
+.elastic-equations{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px 28px;width:100%}
+.elastic-equations math:first-child{flex-basis:100%}
+#eq .elastic-equations math{font-size:.93em}
+@media(max-width:390px){#eq .elastic-equations math{font-size:5.25vw}}
 @media(max-width:390px){#eq math{font-size:5.35vw}}
 #eq sub,#eq sup,#limits sub,#definitions sub{font-size:.68em;line-height:1;vertical-align:-.24em}
 #eq sup{vertical-align:.5em}
@@ -132,6 +136,7 @@ select{border:1px solid #bdcec9;border-radius:6px;font-size:14px;padding:8px 7px
 .legend i{width:20px;border-bottom:3px solid var(--green)}
 .legend .second{border-color:#d95a71}
 .legend .limit{border-bottom:1.6px dashed #596668}
+.legend.contact-key{margin-top:18px;border-top:1px solid var(--line);padding-top:15px}
 #answers{font-size:15px;color:var(--ink);background:#eff6f3;border-radius:8px;padding:16px 20px}
 #answers strong{color:var(--forest);display:block;font-size:21px;line-height:1.27;letter-spacing:-.5px;margin-bottom:5px}
 #answers[data-warn=true]{background:#fff2ef}

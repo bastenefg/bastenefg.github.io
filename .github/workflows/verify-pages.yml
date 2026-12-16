@@ -14,18 +14,18 @@ jobs:
           import io, urllib.request, urllib.error, zipfile, re, concurrent.futures
           urls = {
             '': b'Mechanics of',
-            '?v=3036b44': b'explore.js?v=4',
+            '?v=02ceb75': b'explore.js?v=5',
             'index.html': b'Sectioning Lab',
             'sectioning/': b'Section planner',
             'sectioning/index.html': b'Section planner',
-            'sectioning/materials.html': b'the larger peak displacement',
+            'sectioning/materials.html': b'strain_bound_pct',
             'sectioning/models.html': b'The motion ratio',
-            'sectioning/planner.js?v=4': b'The full stroke S',
+            'sectioning/planner.js?v=5': b'The new strain bound is',
             'sectioning/math.js?v=3': b'first:strain(angle)',
             'sectioning/motion.js': b'Motion',
             'sectioning/pass.js': b'canvas',
-            'sectioning/explore.js?v=4': b'Effective modulus, the inverse of creep compliance',
-            'sectioning/home.css?v=4': b'#definitions dt',
+            'sectioning/explore.js?v=5': b'Strain and contact pressure',
+            'sectioning/home.css?v=5': b'.elastic-equations',
             'sectioning/styles.css': b'.brand',
             'sectioning/Sectioning-Lab.zip': b'PK',
             'sq-histology/': b'Interface Atlas',
@@ -40,7 +40,7 @@ jobs:
                       if path.endswith('.zip'):
                           archive=zipfile.ZipFile(io.BytesIO(data))
                           ok=ok and archive.testzip() is None and len(archive.namelist())==8
-                          ok=ok and b'The full stroke S' in archive.read('planner.js')
+                          ok=ok and b'The new strain bound is' in archive.read('planner.js')
                       title=re.search(b'<title>(.*?)</title>',data[:40000],re.S)
                       print('CHECK',url,response.status,len(data),'OK' if ok else 'UNEXPECTED CONTENT', title.group(1).decode('utf-8')[:86] if title else '',response.headers.get('Cache-Control',''),flush=True)
                       return ok
@@ -60,15 +60,18 @@ jobs:
           assert chrome
           checks=[
               ('','−3.88% along both axes'),
-              ('?v=3036b44#explore?model=stiffness&E=0.4&load=2','Upper bound on the ratio of each landmark'),
-              ('#explore?model=stiffness','Effective modulus, the inverse of creep compliance'),
+              ('?v=02ceb75#explore?model=stiffness&E=0.4&load=2','|ε| ≤ 5.00%'),
+              ('#explore?model=stiffness','contact half-width is 1.55 µm and the peak pressure is 0.412 MPa'),
+              ('#explore?model=stiffness&E=0.8&load=2','contact half-width is 1.09 µm and the peak pressure is 0.583 MPa'),
+              ('#explore?model=stiffness&E=0.8&load=2','|ε| ≤ 2.50%'),
+              ('sectioning/materials.html#papers','Strain at imaging'),
               ('#explore?model=vibration','Mean lateral power supplied'),
               ('#explore?model=speed','Assumed forward force at 3'),
               ('#explore?model=bending','Upper limit on thickness imposed by bending'),
-              ('?v=3036b44#explore?model=orientation&sample=1&angle=45','−5.22% along both axes'),
+              ('?v=02ceb75#explore?model=orientation&sample=1&angle=45','−5.22% along both axes'),
               ('#explore?model=vibration&freq=85&stroke=1','41.7% faster feed'),
               ('sectioning/','3.88% at 45°'),
-              ('sectioning/?v=3036b44#orientation?preset=2&pair=1&angle=45&eta=5','5.22% at 45°'),
+              ('sectioning/?v=02ceb75#orientation?preset=2&pair=1&angle=45&eta=5','5.22% at 45°'),
               ('sectioning/#orientation?preset=0&pair=1&angle=45&s=20&tol=1','3.88% at 45°'),
               ('sectioning/index.html#bevel?preset=2&micro=1&h=0.005&theta=23&d=0.05','1.03% minimum tensile strain')]
           results=[]
