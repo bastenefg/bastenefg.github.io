@@ -70,6 +70,35 @@ input[type=range]::-moz-range-thumb{border:2px solid white;box-shadow:0 0 0 1px 
   .findings p{grid-column:1/-1;max-width:none;font-size:14px}
 }
 @media(max-width:380px){.findings span{font-size:10px;letter-spacing:0}.findings strong{font-size:21px}}
+.findings .comparisons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(32px,5.6vw,78px);padding-block:31px}
+.findings .comparisons a{display:grid;grid-template-rows:auto auto 1fr auto auto;padding:0;position:relative;border:0;align-items:start;min-width:0}
+@supports(grid-template-rows:subgrid){
+  .findings .comparisons a{grid-row:span 5;grid-template-rows:subgrid}
+}
+.comparisons a+a:before{content:"";position:absolute;left:calc(-1 * clamp(16px,2.8vw,39px));inset-block:0;border-left:1px solid #c8d7cf}
+.findings .comparisons strong{font:400 clamp(25px,2.42vw,36px)/1.12 var(--serif);letter-spacing:-.036em;text-wrap:balance;margin:12px 0}
+.comparisons p{max-width:none;text-wrap:pretty;line-height:1.46}
+.finding-measures{display:grid;grid-template-columns:auto minmax(24px,1fr) auto;align-items:center;gap:8px 12px;margin:19px 0 21px;font-size:13px;line-height:1.3;color:#375058}
+.finding-row{display:contents}
+.finding-row div:last-child{text-align:right;font-weight:600;color:var(--ink)}
+.finding-row i{display:block;height:6px;border-radius:4px;background:#dce6e1;overflow:hidden}
+.finding-row i:before{display:block;content:"";width:var(--amount);height:100%;background:#839b9e;border-radius:4px}
+.finding-row+.finding-row i:before{background:var(--green)}
+.finding-action{display:flex;align-items:center;gap:9px;color:var(--forest);font-weight:600;font-size:14px}
+.comparisons a:hover .finding-action{text-decoration:underline;text-underline-offset:4px}
+@media(min-width:731px) and (max-width:1000px){
+  .finding-measures{gap:8px 6px;font-size:12px;grid-template-columns:auto minmax(16px,1fr) auto}
+  .comparisons p{font-size:14px}
+}
+@media(max-width:730px){
+  .findings .comparisons{grid-template-columns:1fr;padding-block:0}
+  .findings .comparisons a{display:block;padding:21px 0}
+  .findings .comparisons a+a{border-top:1px solid #c8d7cf}
+  .comparisons a+a:before{display:none}
+  .findings .comparisons span{display:block;font-size:11px;letter-spacing:.8px}
+  .findings .comparisons strong{display:block;margin:8px 0;font-size:clamp(24px,6vw,28px)}
+  .finding-measures{margin:14px 0}
+}
 .explorer{background:#fff;border-block:1px solid var(--line);padding:50px 0 66px}
 h2{font-size:clamp(35px,3.2vw,48px);letter-spacing:-.046em}
 .section-head{justify-content:space-between;gap:24px;margin-bottom:20px}

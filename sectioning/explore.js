@@ -7,6 +7,8 @@ const ref=(key,text)=>'<a href="#ref-'+key+'">'+text+'</a>';
 const sliders=(id,txt,min,max,step,initial,unit)=>({id,txt,min,max,step,initial,unit});
 const choose=(id,txt,choices,initial)=>({id,txt,choices,initial});
 const orient=[[.934*.984*1.010,.994*.994*1.005],[.928*.977*1.005,.987*.992*1.004]];
+const featureLength=100; // µm in the block
+const brainCut={frequency:60,feed:.30};
 const cases={
  orientation:{
    title:"Orientation",icon:"M4 9l12-6 5 12-12 6zM5 18l14-12M13 7l6-1-2 6",
@@ -30,7 +32,9 @@ const cases={
      const head=angle===45?pct(r.first)+" along both axes":"ML&nbsp;"+pct(r.first)+" · DV&nbsp;"+pct(r.second);
      const status=r.pass?"Both axes meet the 5% tolerance.":"Shortening exceeds 5% along the "+(Math.abs(r.first)>5?"ML":"DV")+" axis.";
      const note=r.min==null?"No orientation meets the 5% tolerance on both axes."+(angle===45?"":" At 45°, both shorten by "+pct(r.best)+"."):status+" The allowable range is "+f(r.min,1)+"° to "+f(r.max,1)+"°.";
-     return {head,note,warn:!r.pass,diagram:coronalView(angle),href:'index.html#orientation?preset='+(sample?2:0)+'&pair=1&angle='+angle+'&eta=5',
+     const length=featureLength*(1+r.first/100);
+     const example='A '+featureLength+' µm feature at '+angle+'° to blade travel would measure '+length.toFixed(1)+' µm on the slide. ';
+     return {head,note:example+note,warn:!r.pass,diagram:coronalView(angle),href:'index.html#orientation?preset='+(sample?2:0)+'&pair=1&angle='+angle+'&eta=5',
        chart:{xx:[0,15,30,45,60,75,90],yy:[-10,-8,-6,-4,-2,0],x:angle,xLabel:"Angle φ to blade travel (°)",yLabel:"Engineering strain (%)",lines:[["Left–right (ML)",r.strain],["Dorsal–ventral (DV)",x=>r.strain(90-x)]],level:[-5,"−5% limit"],shade:r.min===null?null:[r.min,r.max]}};
    }
  },
@@ -131,8 +135,8 @@ const cases={
    open:"Transfer settings to a vibratome",
    controls:[sliders("freq","Frequency <i>f</i><sub>2</sub>",60,150,1,85," Hz"),sliders("stroke","Initial stroke <i>S</i><sub>1</sub>",.1,1.5,.05,1," mm")],
    calc({freq,stroke}){
-     const k=freq/60, S=stroke/k;
-     const feed=.30*k;
+     const k=freq/brainCut.frequency, S=stroke/k;
+     const feed=brainCut.feed*k;
      return {head:k===1?'Reference setting at 60 Hz':f(100*(k-1),1)+'% faster feed',note:'At '+freq+' Hz, a feed of '+feed.toFixed(3)+' mm/s and a stroke of '+S.toFixed(3)+' mm maintain 5 µm per cycle and a mean lateral speed of '+f(stroke*120)+' mm/s.'+(k===1?'':' We predict at least '+f(100*(1-1/k),1)+'% less lateral work per unit area.'),
        diagram:bladePath({freq,feed,S,k}),href:'index.html#vibration?s1='+stroke+'&f2='+freq+'&match=1',
        chart:{xx:[60,75,90,105,120,135,150],yy:[0,50,100,150,200,250],x:freq,xLabel:"Frequency (Hz)",yLabel:"Relative to 60 Hz (%)",lines:[["Feed",x=>100*x/60],["Work bound",x=>6000/x]],level:[100,"Reference"]}};
@@ -372,6 +376,57 @@ const ids=Object.keys(cases),tabs=document.querySelector('.topics');
 let active='orientation',current=null,timer;
 const defaults=id=>Object.fromEntries(cases[id].controls.map(c=>[c.id,c.initial]));
 const values=Object.fromEntries(ids.map(id=>[id,defaults(id)]));
+// Use the same inputs for the comparisons, their links and the interactive plots.
+function showFindings(){
+  const strip=document.querySelector('.findings .wrap');
+  if(!strip)return;
+  const [along,across]=orient[0].map(stretch=>Math.round(featureLength*stretch));
+  const speed={...defaults('speed'),delay:4};
+  const {setup}=cases.speed.calc(speed).serial;
+  const {t1,t2,n1,n2,cut1,cut2}=Calc.time(setup);
+  const vibration=defaults('vibration');
+  const {frequency:base,feed}=brainCut,k=vibration.freq/base;
+  const findings=[
+    {
+      id:'orientation',inputs:{sample:0,angle:90},label:'Block orientation',
+      headline:'A 90° turn can change a measurement by '+(across-along)+'&nbsp;µm',
+      copy:'For a '+featureLength+'&nbsp;µm feature in 5&nbsp;µm rat testis sections, we predict less shortening when its long axis lies parallel to the blade edge.',
+      rows:[['Along blade travel',along,'µm'],['Along the blade edge',across,'µm']],
+      action:'Rotate the block'
+    },{
+      id:'speed',inputs:speed,label:'Serial sections',
+      headline:'Twice the speed, one extra minute',
+      copy:'Over '+f(1000*setup.depth)+'&nbsp;µm of tissue, thinner sections add '+(n2-n1)+' passes. At '+speed.delay+'&nbsp;s each for return and collection, that’s '+(n2-n1)*speed.delay+'&nbsp;s of extra handling for '+(cut1-cut2)+'&nbsp;s saved cutting.',
+      rows:[[setup.h1+' µm at '+setup.v1+' mm/s',t1/60,'min'],[setup.h2+' µm at '+setup.v2+' mm/s',t2/60,'min']],
+      action:'Compare cutting times'
+    },{
+      id:'vibration',inputs:vibration,label:'Vibratome settings',
+      headline:Math.round(100*(k-1))+'% faster feed, still '+f(1000*feed/base)+'&nbsp;µm per cycle',
+      copy:'In the model for 2&nbsp;mm brain sections, shortening the stroke by '+Math.round(100*(1-1/k))+'% as frequency rises from '+base+' to '+vibration.freq+'&nbsp;Hz keeps the blade’s average sideways speed unchanged.',
+      rows:[[base+' Hz',feed.toFixed(3),'mm/s'],[vibration.freq+' Hz',(feed*k).toFixed(3),'mm/s']],
+      action:'Adjust the frequency'
+    }
+  ];
+  const cards=findings.map(({id,inputs,label,headline,copy,rows,action})=>{
+    const a=document.createElement('a');
+    a.href='#explore?'+new URLSearchParams({model:id,...inputs});
+    // A fragment containing settings has no native scroll target on a repeat visit.
+    a.addEventListener('click',event=>{
+      if(event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&location.hash===a.hash){
+        event.preventDefault();route();
+      }
+    });
+    const max=Math.max(...rows.map(row=>+row[1]));
+    const lines=rows.map(([setting,value,unit])=>'<div class="finding-row"><div>'+setting+'</div>'+
+      '<i aria-hidden="true" style="--amount:'+100*value/max+'%"></i><div>'+value+'&nbsp;'+unit+'</div></div>').join('');
+    a.innerHTML='<span>'+label+'</span><strong>'+headline+'</strong><p>'+copy+'</p>'+
+      '<div class="finding-measures">'+lines+'</div><div class="finding-action">'+action+' <b aria-hidden="true">↘</b></div>';
+    return a;
+  });
+  strip.replaceChildren(...cards);
+  strip.classList.add('comparisons');
+}
+showFindings();
 // Presets and rotation gestures share the native slider's input and history logic.
 const presets=document.createElement('div');
 presets.className="angle-presets";
