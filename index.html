@@ -18,10 +18,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Sectioning Lab · Mechanics of tissue sectioning</title>
 <link rel="icon" type="image/svg+xml" href="sectioning/mark.svg">
-<link rel="stylesheet" href="sectioning/home.css?v=5">
+<link rel="stylesheet" href="sectioning/home.css?v=6">
 <script defer src="sectioning/math.js?v=3"></script>
 <script defer src="sectioning/pass.js?v=2"></script>
-<script defer src="sectioning/explore.js?v=5"></script>
+<script defer src="sectioning/explore.js?v=6"></script>
 </head>
 <body>
 <a href="#explore" class="skip">Skip to equations</a>
@@ -60,7 +60,7 @@
       </a>
       <a href="#explore?model=vibration&amp;freq=85&amp;stroke=1">
         <span>Vibratome settings <b>↘</b></span><strong>42% faster</strong>
-        <p>At fixed advance per cycle and lateral speed, raising the frequency from 60 to 85&nbsp;Hz cuts lateral work per area by at least 29% in the model.</p>
+        <p>Raising the frequency from 60 to 85&nbsp;Hz and reducing the stroke by 29% allows 42% faster feed with at least 29% less lateral work per unit area in the model.</p>
       </a>
     </div>
   </section>
@@ -84,6 +84,7 @@
         </div>
         <div class="simulation">
           <div id="settings"></div>
+          <figure id="geometry" hidden></figure>
           <div id="chart"></div>
           <div id="answers" aria-live="polite" aria-atomic="true"></div>
         </div>

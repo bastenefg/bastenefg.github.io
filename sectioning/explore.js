@@ -11,8 +11,8 @@ const cases={
  orientation:{
    title:"Orientation",icon:"M4 9l12-6 5 12-12 6zM5 18l14-12M13 7l6-1-2 6",
    label:"Paraffin sections · Rat testis",
-   claim:"Strain along an anatomical axis",
-   why:"In the first series of 5 µm sections studied by "+ref("x","Xiang et al.")+", we estimate 7.2% shortening along the cut and 0.7% across it after coverslipping. Rotating the block changes how much a structure shortens along its length and width.",
+   claim:"A 45° cut balances shortening in length and width",
+   why:"From the first 5 µm series reported by "+ref("x","Xiang et al.")+", we estimate 7.2% shortening along blade travel and 0.7% across it. To minimize shortening along one axis, orient it across the cut. When length and width matter equally, a 45° cut gives 3.9% shortening along both axes.",
    eq:'<math aria-label="Engineering strain along an axis at angle phi equals the stretch along that axis minus one"><mi>ε</mi><mo stretchy="false">(</mo><mi>φ</mi><mo stretchy="false">)</mo><mo>=</mo><msqrt><msubsup><mi>λ</mi><mo>∥</mo><mn>2</mn></msubsup><msup><mi>cos</mi><mn>2</mn></msup><mi>φ</mi><mo>+</mo><msubsup><mi>λ</mi><mo>⊥</mo><mn>2</mn></msubsup><msup><mi>sin</mi><mn>2</mn></msup><mi>φ</mi></msqrt><mo>−</mo><mn>1</mn></math>',
    defs:[
      ["<i>φ</i>","Angle in the block between the structure’s long axis and blade travel (degrees)."],
@@ -28,7 +28,8 @@ const cases={
      const r=Calc.orientation({along,across,angle,eta:5,pair:true});
      const pct=x=>x.toFixed(2).replace("-","−")+"%";
      const head=angle===45?pct(r.first)+" along both axes":"Length&nbsp;"+pct(r.first)+" · Width&nbsp;"+pct(r.second);
-     const note=r.min==null?"No angle keeps shortening within 5% along both axes."+(angle===45?"":" At 45°, both shorten by "+pct(r.best)+"."):"Shortening stays within 5% along both axes between "+f(r.min,1)+"° and "+f(r.max,1)+"°.";
+     const status=r.pass?"Both dimensions meet the 5% tolerance.":"Shortening exceeds 5% along the "+(Math.abs(r.first)>5?"length.":"width.");
+     const note=r.min==null?"No orientation meets the 5% tolerance on both dimensions."+(angle===45?"":" At 45°, both shorten by "+pct(r.best)+"."):status+" The allowable range is "+f(r.min,1)+"° to "+f(r.max,1)+"°.";
      return {head,note,warn:!r.pass,href:'index.html#orientation?preset='+(sample?2:0)+'&pair=1&angle='+angle+'&eta=5',
        chart:{xx:[0,15,30,45,60,75,90],yy:[-10,-8,-6,-4,-2,0],x:angle,xLabel:"Angle to blade travel (°)",yLabel:"Engineering strain (%)",lines:[["Length",r.strain],["Width",x=>r.strain(90-x)]],level:[-5,"−5% limit"],shade:r.min===null?null:[r.min,r.max]}};
    }
@@ -36,8 +37,8 @@ const cases={
  stiffness:{
    title:"Stiffness",icon:"M3 15h18M5 12h14M7 3v3a5 5 0 0 0 10 0V3M9 19h6M12 15v6",
    label:"Embedding media · Elastic example",
-   claim:"Strain and contact pressure",
-   why:"At fixed loads, doubling Young’s modulus halves the upper bound on the magnitude of the strain at imaging. The contact narrows by 29%, so the same normal force produces a 41% higher peak pressure.",
+   claim:"Stiffening the block lowers the strain bound but raises peak pressure",
+   why:"At fixed loads, geometry and recovery, doubling Young’s modulus halves the strain bound at imaging. The contact narrows by 29%, so the same normal force produces a 41% higher peak pressure. Among blocks that meet the strain tolerance, the least stiff one gives the lowest peak pressure.",
    eq:`<div class="elastic-equations">
      <math displaystyle="true" aria-label="Engineering strain is the change in length divided by the initial length. Its magnitude is at most twice r I times C q divided by E times the initial length.">
        <mi>ε</mi><mo>=</mo><mfrac><mrow><msub><mi>s</mi><mi mathvariant="normal">I</mi></msub><mo>−</mo><msub><mi>s</mi><mi mathvariant="normal">B</mi></msub></mrow><msub><mi>s</mi><mi mathvariant="normal">B</mi></msub></mfrac>
@@ -77,7 +78,8 @@ const cases={
      }
      const selected=contact(E),reference=contact(.2),passes=bound(E)<=tolerance+1e-10;
      const top=Math.max(10,Math.ceil(bound(.1)/10-1e-10)*10);
-     const note=(passes?'The bound meets':'The bound exceeds')+' the 5% strain tolerance. The contact half-width is '+selected.a.toFixed(2)+' µm and the peak pressure is '+selected.p0.toFixed(3)+' MPa.';
+     const minE=100*2*rI*load/(tolerance*sB);
+     const note='For this load, the minimum modulus that meets the 5% strain tolerance is '+minE.toFixed(2)+' MPa. At '+E.toFixed(2)+' MPa the contact half-width is '+selected.a.toFixed(2)+' µm and the peak pressure is '+selected.p0.toFixed(3)+' MPa.';
      return {head:'|ε| ≤ '+bound(E).toFixed(2)+'%',note,warn:!passes,href:'materials.html#papers',
        chart:{xx:[.1,.2,.4,.6,.8,1],yy:Array.from({length:top/5+1},(_,i)=>5*i),x:E,xLabel:"Young’s modulus (MPa)",yLabel:"Strain bound (%)",lines:[["Strain bound",bound]],level:[tolerance,"5% tolerance"],profile:{selected,reference}}};
    }
@@ -85,8 +87,8 @@ const cases={
  speed:{
    title:"Cutting speed",icon:"M3 16a9 9 0 0 1 18 0M12 16l4-7M5 20h14M5 10l2 1M12 7V5M18 11l2-1",
    label:"Paraffin sections · Liver",
-   claim:"Thinner sections can leave room to cut faster",
-   why:"At 4 mm/s, "+ref("s","Satoh et al.")+" measured a force of 1.043 N at 5 µm and 0.787 N at 3 µm. We estimate how much the force could rise at 3 µm if we doubled the speed while keeping the original bound on strain magnitude.",
+   claim:"Finer sections can take longer even at twice the speed",
+   why:"At 4 mm/s, "+ref("s","Satoh et al.")+" measured a 25% drop in force when they reduced the setting from 5 to 3 µm. At 3 µm, doubling the speed allows a 32% rise in force without increasing the original strain bound. For 40 mm of travel, the extra passes erase the time saved at 2.5 s of handling per pass.",
    eq:'<span>0.75 '+frac('<i>F</i><sub>new</sub>','<i>F</i><sub>ref</sub>')+' ≤ '+frac('<i>Δ</i><sub>new</sub>','<i>Δ</i><sub>ref</sub>')+' ≤ '+frac('<i>F</i><sub>new</sub>','<i>F</i><sub>ref</sub>')+'</span>',
    defs:[
      ["<i>F</i><sub>ref</sub>","Forward cutting force measured at 5 µm and 4 mm/s (1.043 N)."],
@@ -99,7 +101,9 @@ const cases={
    calc({gain,delay}){
      const value=x=>.787*(1+x/100),hi=x=>value(x)/1.043,lo=x=>.75*hi(x);
      const a=Calc.time({h1:5,h2:3,v1:4,v2:8,travel:40,depth:.3,overhead:delay,fref:1.043,fbase:.787,rho:4});
-     return {head:f(100*lo(gain),1)+'–'+f(100*hi(gain),1)+'% of the original strain bound',note:'A force rise of up to '+f(a.headroom,1)+'% keeps the upper estimate within the original strain bound. '+(a.t1===a.t2?'Both protocols take the same time.':'Including handling, the new protocol takes '+f(Math.abs(a.t2-a.t1),1)+' s '+(a.t2<a.t1?'less.':'longer.')),warn:hi(gain)>1,
+     const outcome=hi(gain)<=1?'The assumed force of '+value(gain).toFixed(3)+' N stays below the 1.043 N reference.':lo(gain)>1?'The strain bound increases even with the greatest possible reduction in compliance.':'The strain bound may increase, depending on how quickly the tissue creeps.';
+     const timing=a.t1===a.t2?'Both settings take '+f(a.t1,1)+' s to cut 300 µm of tissue.':'Cutting 300 µm of tissue takes '+f(a.t2,1)+' s at 3 µm and '+f(a.t1,1)+' s at 5 µm. The finer setting '+(a.t2<a.t1?'saves ':'adds ')+f(Math.abs(a.t2-a.t1),1)+' s.';
+     return {head:f(100*lo(gain),1)+'–'+f(100*hi(gain),1)+'% of the original strain bound',note:outcome+' '+timing,warn:hi(gain)>1,
        href:'index.html#time?force='+value(gain).toFixed(5)+'&overhead='+delay,
        chart:{xx:[0,20,40,60,80],yy:[40,60,80,100,120,140],x:gain,xLabel:"Assumed force rise at 3 µm (%)",yLabel:"Relative strain bound (%)",lines:[["Lower estimate",x=>100*lo(x)],["Upper estimate",x=>100*hi(x)]],level:[100,"Reference"],shade:[0,a.headroom]}};
    }
@@ -107,10 +111,11 @@ const cases={
  vibration:{
    title:"Vibratome",icon:"M1 12h2c2 0 2-8 4-8s3 16 5 16 3-16 5-16 2 8 4 8h2",
    label:"Vibratome · Fixed human brain",
-   claim:"A faster cut can require less lateral work",
-   why:"Starting at 0.30 mm/s and 60 Hz, we increase feed and frequency by the same factor and divide the stroke by that factor. The blade maintains its advance per cycle and mean lateral speed. Subscripts 1 and 2 denote the initial and proposed settings, respectively.",
+   claim:"Faster feed with less lateral work",
+   why:ref("k","Ku et al.")+" cut at 0.30 mm/s and 60 Hz. Raising the frequency to 85 Hz and shortening the stroke by 29% allows a 42% faster feed at the same advance per cycle and mean lateral speed. We predict at least 29% less lateral work per unit area cut.",
    eq:'<span>'+frac('<i>U</i><sub>2</sub>','<i>U</i><sub>1</sub>')+' = '+frac('<i>f</i><sub>2</sub>','<i>f</i><sub>1</sub>')+' = '+frac('<i>S</i><sub>1</sub>','<i>S</i><sub>2</sub>')+' = <i>k</i></span><span>'+frac('<i>P</i><sub><i>y</i>,2</sub>','<i>U</i><sub>2</sub>')+' ≤ '+frac('1','<i>k</i>')+' '+frac('<i>P</i><sub><i>y</i>,1</sub>','<i>U</i><sub>1</sub>')+'</span>',
    defs:[
+     ["1, 2","Subscripts for the initial and proposed settings, respectively."],
      ["<i>U</i>","Forward speed of the blade relative to the block (mm/s)."],
      ["<i>f</i>","Frequency of lateral oscillation along the blade edge (Hz)."],
      ["<i>S</i>","Peak-to-peak lateral stroke under load (mm)."],
@@ -118,39 +123,115 @@ const cases={
      ["<i>P</i><sub><i>y</i></sub>","Mean lateral power supplied at the blade–block contact per unit edge length (W/m), including slip dissipation."],
      ["<i>P</i><sub><i>y</i></sub>/<i>U</i>","Lateral work per unit area cut (J/m²), using <i>U</i> in m/s."]
    ],
-   detail:"<p>"+ref("k","Ku et al.")+" used 0.30 mm/s at 60 Hz for 2 mm brain sections. We assume the initial stroke under load. In each cycle the blade advances <i>U</i>/<i>f</i> and travels a distance <i>S</i> in each lateral direction, giving a mean lateral speed of 2<i>Sf</i>.</p><p>The result assumes continued cutting, a linearly viscoelastic layer with a positive retardation spectrum, and unchanged contact width and slip resistance. Peak shear can still rise. The detailed planner lets you include instrument tolerances.</p>",
+   detail:"<p>"+ref("k","Ku et al.")+" used 0.30 mm/s at 60 Hz for 2 mm brain sections. The initial stroke under load is an assumption. We use 1 mm by default. In each cycle the blade advances <i>U</i>/<i>f</i> and travels a distance <i>S</i> in each lateral direction, giving a mean lateral speed of 2<i>Sf</i>.</p><p>The result assumes continued cutting, a linearly viscoelastic layer with a positive retardation spectrum, and unchanged contact width and slip resistance. Peak shear can still rise. The detailed planner lets you include instrument tolerances.</p>",
    open:"Transfer settings to a vibratome",
    controls:[sliders("freq","Frequency <i>f</i><sub>2</sub>",60,150,1,85," Hz"),sliders("stroke","Initial stroke <i>S</i><sub>1</sub>",.1,1.5,.05,1," mm")],
    calc({freq,stroke}){
      const k=freq/60, S=stroke/k;
-     return {head:k===1?'Reference setting':f(100*(k-1),1)+'% faster feed',note:'Set the feed to '+(.30*k).toFixed(3)+' mm/s and the stroke to '+S.toFixed(3)+' mm. '+(k===1?'This gives 5 µm per cycle and a lateral speed of '+f(stroke*120)+' mm/s.':'At 5 µm per cycle and '+f(stroke*120)+' mm/s lateral speed, the model gives at least '+f(100*(1-1/k),1)+'% less lateral work per area.'),href:'index.html#vibration?s1='+stroke+'&f2='+freq+'&match=1',
+     const feed=.30*k;
+     return {head:k===1?'Reference setting at 60 Hz':f(100*(k-1),1)+'% faster feed',note:'At '+freq+' Hz, a feed of '+feed.toFixed(3)+' mm/s and a stroke of '+S.toFixed(3)+' mm maintain 5 µm per cycle and a mean lateral speed of '+f(stroke*120)+' mm/s.'+(k===1?'':' We predict at least '+f(100*(1-1/k),1)+'% less lateral work per unit area.'),
+       diagram:bladePath({freq,feed,S,k}),href:'index.html#vibration?s1='+stroke+'&f2='+freq+'&match=1',
        chart:{xx:[60,75,90,105,120,135,150],yy:[0,50,100,150,200,250],x:freq,xLabel:"Frequency (Hz)",yLabel:"Relative to 60 Hz (%)",lines:[["Feed",x=>100*x/60],["Work bound",x=>6000/x]],level:[100,"Reference"]}};
    }
  },
  bending:{
    title:"Section bending",icon:"M3 18h18L19 11 9 18M2 14h5c3 0 4-2 6-6s5-6 8-5",
    label:"Blade geometry · Microcrystalline wax",
-   claim:"A shallower bevel reduces the strain needed to clear the blade",
-   why:"A section that separates farther ahead of the tip can turn more gradually. We estimate the smallest separation distance needed for a 5 µm section to clear each of three blade inclinations tested by "+ref("o","Omura et al.")+".",
+   claim:"A shallower bevel lets the section separate closer to the tip",
+   why:"For a 5 µm wax section, reducing the bevel angle from 40° to 23° lowers the required separation distance from about 88 to 49 µm. Of the three angles tested by "+ref("o","Omura et al.")+", only 23° meets the bending criterion at a separation distance of 50 µm.",
    eq:'<span><i>h</i> &lt; <i>h</i><sub>g</sub> = '+frac('2<i>ε</i><sub>f</sub> <i>d</i>','(1 + <i>ε</i><sub>f</sub>) tan(<i>θ</i><sub>b</sub> / 2)')+'</span>',
    defs:[
      ["<i>h</i>","Thickness of the section at separation (5 µm in this example)."],
      ["<i>h</i><sub>g</sub>","Upper limit on thickness imposed by bending around the bevel (µm). A thinner section can still fail."],
      ["<i>d</i>","Distance from the blade tip to the separation front, measured along the cutting plane (µm)."],
      ["<i>θ</i><sub>b</sub>","Angle between the bevel face and the cutting plane (degrees)."],
-     ["<i>ε</i><sub>f</sub>","Tensile strain at failure. We use 1.05% (0.0105) for the wax tested by "+ref("v","Veale et al.")+"."]
+     ["<i>ε</i><sub>f</sub>","Tensile strain at failure. We use 1.05% (0.0105) for the wax tested by "+ref("v","Veale et al.")]
    ],
-   detail:"<p>We use a failure strain measured at 23 °C and a tensile test speed of 1 mm/min. Omura’s rake angles of 67°, 60° and 50° correspond to face inclinations of 23°, 30° and 40°. The two studies supply different inputs.</p><p>The calculation requires the blade-facing surface to leave horizontally, with an inextensible mid-plane. For a bevel of projected span <i>c</i> ≥ <i>d</i> cos θ<sub>b</sub>, the least peak curvature is tan(θ<sub>b</sub>/2)/<i>d</i>. We use <i>c</i> = 1 mm. Satisfying the bending condition alone does not ensure an intact section.</p>",
+   detail:"<p>We use a failure strain measured at 23 °C and a tensile test speed of 1 mm/min. Omura’s rake angles of 67°, 60° and 50° correspond to face inclinations of 23°, 30° and 40°. The two studies supply different inputs.</p><p>The projected span <i>c</i> is the length of the bevel measured along the cutting plane. The calculation requires the blade-facing surface to leave horizontally, with an inextensible mid-plane. For <i>c</i> ≥ <i>d</i> cos θ<sub>b</sub>, the least peak curvature is tan(θ<sub>b</sub>/2)/<i>d</i>. We use <i>c</i> = 1 mm. Satisfying the bending condition alone does not ensure an intact section.</p>",
    open:"Check another blade or medium",
    controls:[sliders("lead","Separation distance <i>d</i>",20,120,1,50," µm"),choose("face","Blade inclination <i>θ</i><sub>b</sub>",["23°","30°","40°"],0)],
    calc({lead,face}){
      const theta=[23,30,40][face],r=Calc.bevel({h:.005,c:1,d:lead/1000,theta,eps:1.05});
-     return {head:'Thickness limit of '+(1000*r.max).toFixed(2)+' µm',note:'A 5 µm section requires d > '+f(1000*r.minLead,1)+' µm. At the assumed distance of '+lead+' µm, the section '+(r.pass?'meets':'falls outside')+' the bending criterion.',warn:!r.pass,href:'index.html#bevel?preset=2&micro=1&h=0.005&theta='+theta+'&d='+lead/1000,
+     const eligible=[23,30,40].filter(t=>r.limit(t,lead/1000)>.005);
+     const options=['none of the three angles meets the bending criterion.', 'only 23° meets the bending criterion.', 'both 23° and 30° meet the bending criterion.', 'all three angles meet the bending criterion.'];
+     return {head:'Thickness limit of '+(1000*r.max).toFixed(2)+' µm',note:'At '+theta+'°, a 5 µm section requires d > '+f(1000*r.minLead,1)+' µm. The minimum tensile strain is '+r.required.toFixed(Math.abs(r.required-1.05)<.005?3:2)+'% (failure at 1.05%). At d = '+lead+' µm, '+options[eligible.length],warn:!r.pass,diagram:sectionProfile({theta,lead}),href:'index.html#bevel?preset=2&micro=1&h=0.005&theta='+theta+'&d='+lead/1000,
        chart:{xx:[20,40,60,80,100,120],yy:[0,2,4,6,8,10,12,14],x:lead,xLabel:"Separation distance (µm)",yLabel:"Thickness limit (µm)",lines:[["Limit at "+theta+"°",x=>1000*r.limit(theta,x/1000)]],level:[5,"5 µm section"],shade:[1000*r.minLead,120]}};
    }
  }
 };
 const stroke=["#006c67","#d4516a"],ink="#132c32";
+// The displayed dimensions come from the same settings as the plot and planner link.
+function drawing(height,description,content,caption){
+  return `<svg viewBox="0 0 430 ${height}" role="img" aria-label="${description}">
+    <defs>
+      <marker id="dim-arrow" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="7" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0 0L8 3L0 6L1.6 3Z" fill="#005852"/>
+      </marker>
+    </defs>
+    ${content}
+  </svg><figcaption>${caption}</figcaption>`;
+}
+function bladePath({freq,feed,S,k}){
+  // The forward scale and the lateral scale differ. Both paths use the same scales.
+  // Keep small strokes readable by adjusting the vertical scale of both paths together.
+  const y=91, pitch=160, original=S*k, scale=50/(original+.075);
+  const reference=original*scale, amplitude=S*scale;
+  const path=A=>Array.from({length:161},(_,i)=>{
+    const x=i/80;
+    return (i?'L':'M')+(54+pitch*x)+' '+(y-A*Math.sin(2*Math.PI*x)).toFixed(2);
+  }).join('');
+  const high=y-amplitude,low=y+amplitude;
+  const label=`Top view of a point on the blade edge. At ${freq} Hz it advances 5 µm per cycle, with a peak-to-peak stroke of ${S.toFixed(3)} mm.`;
+  return drawing(184,label,`
+    <path d="M9 35H54V147H9" stroke="#70888f" fill="#e2ebed"/>
+    <path d="M46 35H54V147H46Z" fill="#b2c8cd"/>
+    <path d="M54 35V147" stroke="#193944" stroke-width="2"/>
+    <text transform="translate(35 91) rotate(-90)" text-anchor="middle">Blade</text>
+    <path class="guide" d="M94 26V${high}M254 26V${high}M254 ${high}H394M334 ${low}H394"/>
+    <path class="dimension" d="M94 29H254"/>
+    <path class="dimension" d="M390 ${high}V${low}"/>
+    <text class="measure" x="174" y="18" text-anchor="middle">Advance <tspan class="variable">U</tspan>₂/<tspan class="variable">f</tspan>₂ = 5 µm</text>
+    <text class="measure" text-anchor="middle" transform="translate(415 91) rotate(-90)">Stroke <tspan class="variable">S</tspan>₂ = ${S.toFixed(3)} mm</text>
+    ${k===1?'':`<path d="${path(reference)}" stroke="#859496" fill="none" stroke-width="1.8" stroke-dasharray="5 5"/>`}
+    <path d="${path(amplitude)}" stroke="#006b64" fill="none" stroke-width="3"/>
+    <circle cx="54" cy="91" r="5.2" fill="#b13b51" stroke="#fff" stroke-width="1.5"/>
+    <text x="199" y="172" text-anchor="middle">Feed <tspan class="variable">U</tspan>₂ = ${feed.toFixed(3)} mm/s</text>
+    <path d="M297 166H368" fill="none" stroke="#005852" stroke-width="1.8" marker-end="url(#dim-arrow)"/>`,
+    'Top view of the blade path. Forward travel is magnified.'+(k===1?'':' The dashed curve shows the reference path at 60 Hz.'));
+}
+function sectionProfile({theta,lead}){
+  // Illustrative section thickness. The lower face leaves the block horizontally
+  // and follows a circular arc tangent to the bevel, then a straight line.
+  const a=theta*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a);
+  const tip=249,plane=151,end=409,h=17,d=1.2*lead,front=tip-d;
+  const radius=d/Math.tan(a/2),top=plane-(end-tip)*Math.tan(a);
+  const tx=tip+d*cs,ty=plane-d*sn;
+  const curve=`M33 ${plane}H${front}A${radius} ${radius} 0 0 0 ${tx} ${ty}L${end} ${top}`;
+  const label=`Side view. The section is 5 µm thick. Separation starts ${lead} µm ahead of the blade tip. The bevel makes an angle of ${theta}° with the cutting plane.`;
+  return drawing(214,label,`
+    <path d="M33 151H249L292 184H33Z" fill="#eff5f2"/>
+    <path d="M249 151L409 ${top}V184H292Z" fill="#dae7e9" stroke="#5e7b83"/>
+    <path d="M249 151L409 ${top}v6Z" fill="#96b1b8"/>
+    <path d="M33 151H249" stroke="#496461" stroke-width="1.5"/>
+    <path class="guide" d="M249 151H411"/>
+    <path d="${curve}l${-h*sn} ${-h*cs}L${tx-h*sn} ${ty-h*cs}A${radius-h} ${radius-h} 0 0 1 ${front} ${plane-h}H33Z" fill="#f9e2dd" stroke="#ac6872" stroke-width="1.3"/>
+    <path d="${curve}" stroke="#b13b51" stroke-width="2.4" fill="none"/>
+    <path class="guide" d="M19 134H33M19 151H33M${front} 154V184M249 154V184"/>
+    <path class="dimension" d="M23 134V151"/>
+    <path class="dimension" d="M${front} 179H249"/>
+    <text x="5" y="148" class="measure"><tspan class="variable">h</tspan></text>
+    <text x="${(front+tip)/2}" y="204" class="measure" text-anchor="middle"><tspan class="variable">d</tspan> = ${lead} µm</text>
+    <path d="M298 151A49 49 0 0 0 ${tip+49*cs} ${plane-49*sn}" stroke="#005852" stroke-width="1.6" fill="none"/>
+    <text x="311" y="141" class="measure"><tspan class="variable">θ</tspan><tspan dy="4" font-size="12">b</tspan><tspan dy="-4"> = ${theta}°</tspan></text>
+    <text x="349" y="174" text-anchor="middle">Blade</text>
+    <text x="34" y="100">Section</text>
+    <path class="leader" d="M60 107V141M172 48V65L${front} 151M311 201H298L249 151"/>
+    <text x="172" y="40" text-anchor="middle">Separation front</text>
+    <text x="318" y="206">Blade tip</text>
+    <circle cx="${front}" cy="151" r="4.3" fill="#b13b51" stroke="white" stroke-width="1.4"/>
+    <circle cx="249" cy="151" r="4.1" fill="#122f39" stroke="white" stroke-width="1.4"/>`,
+    'Side view of a 5 µm section. The dashed line marks the cutting plane. Section thickness is exaggerated.');
+}
 // Two Hertz pressure profiles on the same axes. Their integrals are both q_n.
 function contactPlot({selected,reference},width,left,right,F,small){
   const top=14,bottom=small?157:166,height=bottom+47,mid=(left+right)/2;
@@ -211,7 +292,9 @@ function update(){
     $(q.id).setAttribute('aria-valuetext',$('out-'+q.id).textContent);
     $(q.id).style.setProperty('--p',100*(v[q.id]-q.min)/(q.max-q.min)+'%');
   });
-  let {chart,head,note,warn,href}=mode.calc(v);current=chart;
+  let {chart,head,note,warn,href,diagram}=mode.calc(v);current=chart;
+  $('geometry').hidden=!diagram;
+  $('geometry').innerHTML=diagram||'';
   plot(chart);$('answers').dataset.warn=String(!!warn);
   $('answers').innerHTML='<strong>'+head+'</strong>'+note;
   $('continue').href='sectioning/'+href;

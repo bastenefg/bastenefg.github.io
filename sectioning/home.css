@@ -93,7 +93,7 @@ article{display:grid;grid-template-columns: .91fr 1.13fr;gap:clamp(44px,6vw,106p
 h3{font-size:clamp(29px,2.65vw,40px);letter-spacing:-.035em;line-height:1.14}
 .explain h3{margin:14px 0 18px}
 #why,.tools>p,.refs p{font-size:17px;color:#3e555a;line-height:1.64;text-wrap:pretty}
-#why a,#limits a,#definitions a{text-decoration:underline;text-decoration-color:#98b2ab;text-underline-offset:3px;color:var(--forest)}
+#why a,#limits a,#definitions a{white-space:nowrap;text-decoration:underline;text-decoration-color:#98b2ab;text-underline-offset:3px;color:var(--forest)}
 #eq{margin:26px 0 15px;display:flex;align-items:center;flex-wrap:wrap;gap:20px 30px;font-family:'Cambria Math','Times New Roman',serif;font-size:clamp(21px,1.7vw,25px);line-height:1.4;color:#0b3238}
 #eq math{font-size:.98em;font-family:"Cambria Math",math}
 .elastic-equations{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px 28px;width:100%}
@@ -129,6 +129,14 @@ output{font-weight:bold;color:var(--green);font-size:15px;white-space:nowrap}
 select{border:1px solid #bdcec9;border-radius:6px;font-size:14px;padding:8px 7px;background:#fff;width:100%;cursor:pointer;margin-top:4px}
 #settings input{display:block;height:37px}
 #settings select:focus-visible{outline-offset:1px}
+#geometry{margin:12px 0 18px;padding:14px 0 13px;border-block:1px solid var(--line)}
+#geometry svg{display:block;width:100%;max-width:464px;margin:auto;font:15px Arial,Helvetica,sans-serif;fill:var(--ink);stroke-linejoin:round;stroke-linecap:round}
+#geometry .measure{fill:var(--forest);font-size:16px;font-weight:600}
+#geometry .variable{font:italic 1.12em 'Cambria Math','Times New Roman',serif}
+#geometry .guide{fill:none;stroke:#718887;stroke-width:1;stroke-dasharray:3 3}
+#geometry .dimension{stroke:var(--forest);stroke-width:1.25;fill:none;marker-start:url(#dim-arrow);marker-end:url(#dim-arrow)}
+#geometry .leader{stroke:var(--ink);stroke-width:1.2;fill:none}
+#geometry figcaption{font-size:13px;line-height:1.4;color:var(--muted);text-align:center;text-wrap:pretty;margin:6px auto 0;max-width:480px}
 #chart{margin:15px -6px 16px;font-size:13px}
 #chart svg{display:block;width:100%;height:auto;font-family:Arial,Helvetica,sans-serif}
 .legend{display:flex;align-items:center;flex-wrap:wrap;gap:3px 19px;margin:0 0 5px 7px;font-size:13px}
@@ -207,7 +215,8 @@ footer strong{color:var(--ink)}
   article{display:flex;flex-direction:column;gap:16px;padding-top:21px}
   .explain{display:contents}.kicker{margin-top:10px;font-size:11px}
   .explain h3{font-size:29px;margin:0}.simulation{width:100%;order:1;padding:18px 16px 16px}
-  #eq{margin:4px 0;font-size:22px}#definitions,#limits{font-size:14px}details{order:2;margin:0}#continue{order:3}
+  #eq{order:2;margin:4px 0;font-size:22px}#definitions{order:3}#definitions,#limits{font-size:14px}details{order:4;margin:0}#continue{order:5}
+  #geometry{margin:7px -6px 15px;padding:11px 0}#geometry figcaption{padding-inline:4px}
   #why,.tools>p{font-size:16px;line-height:1.55}#chart{margin:10px -7px 9px}.legend{font-size:12px;gap:2px 12px}
   #settings{grid-template-columns:1fr 1fr;gap:13px}#settings label{font-size:13px}#settings output{font-size:14px}
   .directory{grid-template-columns:1fr;gap:12px;margin:20px 0}.directory a{padding:18px 16px;display:grid;grid-template-columns:57px 1fr;column-gap:12px}.directory svg{width:57px;height:auto;margin:0;grid-row:1/3}
@@ -224,6 +233,9 @@ footer strong{color:var(--ink)}
   .wrap{width:calc(100% - 30px)}.head .cta{font-size:12px;padding:9px}.brand{font-size:17px}.brand img{width:28px}nav{font-size:12px}
   .hero-actions{gap:13px}.hero-actions .cta{font-size:13px;padding-inline:11px}.credit{font-size:11px} .credit span:before{display:none}
   .topics button{padding:8px}.directory a{display:block}.directory svg{display:none}
+}
+@media(max-width:395px),(min-width:731px) and (max-width:860px){
+  #geometry svg{font-size:17px}#geometry .measure{font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media print{
