@@ -412,54 +412,15 @@ const ids=Object.keys(cases),tabs=document.querySelector('.topics');
 let active='orientation',current=null,timer;
 const defaults=id=>Object.fromEntries(cases[id].controls.map(c=>[c.id,c.initial]));
 const values=Object.fromEntries(ids.map(id=>[id,defaults(id)]));
-// Use the same inputs for the comparisons, their links and the interactive plots.
-function showFindings(){
-  const strip=document.querySelector('.findings .wrap');
-  if(!strip)return;
-  const [along,across]=orient[0].map(stretch=>Math.round(featureLength*stretch));
-  const vibration=defaults('vibration');
-  const {frequency:base,feed}=brainCut,k=vibration.freq/base;
-  const findings=[
-    {
-      id:'orientation',inputs:{sample:0,angle:90},label:'Block orientation',
-      headline:'A 90° turn can change a measurement by '+(across-along)+'&nbsp;µm',
-      copy:'For a '+featureLength+'&nbsp;µm feature in 5&nbsp;µm rat testis sections, we predict less shortening when its long axis lies parallel to the blade edge.',
-      rows:[['Along blade travel',along,'µm'],['Along the blade edge',across,'µm']],
-      action:'Rotate the block'
-    },{
-      id:'agarose',inputs:defaults('agarose'),label:'Embedding medium',
-      headline:f(gelCrossover,1)+'% stiffer, twice the energy to tear',
-      copy:'If switching from 4% to 5% agarose raises the load on the tissue by more than '+f(gelCrossover,1)+'%, we predict more tissue motion in the stiffer gel.',
-      rows:gels.map(g=>[g.pct+'% agarose',g.G,'J/m²']),
-      action:'Compare agarose gels'
-    },{
-      id:'vibration',inputs:vibration,label:'Vibratome settings',
-      headline:Math.round(100*(k-1))+'% faster feed, still '+f(1000*feed/base)+'&nbsp;µm per cycle',
-      copy:'In the model for 2&nbsp;mm brain sections, shortening the stroke by '+Math.round(100*(1-1/k))+'% as frequency rises from '+base+' to '+vibration.freq+'&nbsp;Hz keeps the blade’s average sideways speed unchanged.',
-      rows:[[base+' Hz',feed.toFixed(3),'mm/s'],[vibration.freq+' Hz',(feed*k).toFixed(3),'mm/s']],
-      action:'Adjust the frequency'
+// Following the same example twice does not trigger a second hashchange.
+for(const a of document.querySelectorAll('#highlights a')){
+  a.addEventListener('click',event=>{
+    if(!event.button&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&location.hash===a.hash){
+      event.preventDefault();
+      route();
     }
-  ];
-  const cards=findings.map(({id,inputs,label,headline,copy,rows,action})=>{
-    const a=document.createElement('a');
-    a.href='#explore?'+new URLSearchParams({model:id,...inputs});
-    // A fragment containing settings has no native scroll target on a repeat visit.
-    a.addEventListener('click',event=>{
-      if(event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&location.hash===a.hash){
-        event.preventDefault();route();
-      }
-    });
-    const max=Math.max(...rows.map(row=>+row[1]));
-    const lines=rows.map(([setting,value,unit])=>'<div class="finding-row"><div>'+setting+'</div>'+
-      '<i aria-hidden="true" style="--amount:'+100*value/max+'%"></i><div>'+value+'&nbsp;'+unit+'</div></div>').join('');
-    a.innerHTML='<span>'+label+'</span><strong>'+headline+'</strong><p>'+copy+'</p>'+
-      '<div class="finding-measures">'+lines+'</div><div class="finding-action">'+action+' <b aria-hidden="true">↘</b></div>';
-    return a;
   });
-  strip.replaceChildren(...cards);
-  strip.classList.add('comparisons');
 }
-showFindings();
 // Presets and rotation gestures share the native slider's input and history logic.
 const gelButtons=document.createElement('div');
 gelButtons.className='gel-scenarios';

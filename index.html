@@ -18,7 +18,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Sectioning Lab · Mechanics of tissue sectioning</title>
 <link rel="icon" type="image/svg+xml" href="sectioning/mark.svg">
-<link rel="stylesheet" href="sectioning/home.css?v=9">
+<link rel="stylesheet" href="sectioning/home.css?v=680205b7c2">
 <link rel="stylesheet" href="sectioning/design.css?v=2">
 <script defer src="sectioning/math.js?v=3"></script>
 <script defer src="sectioning/pass.js?v=2"></script>
@@ -26,7 +26,7 @@
 <script defer src="sectioning/design-math.js?v=2"></script>
 <script defer src="sectioning/front.js?v=1"></script>
 <script defer src="sectioning/design-view.js?v=2"></script>
-<script defer src="sectioning/explore.js?v=10"></script>
+<script defer src="sectioning/explore.js?v=2eb5f597e6"></script>
 </head>
 <body>
 <a href="#explore" class="skip">Skip to equations</a>
@@ -53,19 +53,19 @@
       </figcaption>
     </figure>
   </section>
-  <section class="findings" aria-label="Three model predictions">
-    <div class="wrap">
-      <a href="#explore?model=orientation&amp;sample=0&amp;angle=45">
-        <span>Block orientation <b>↘</b></span><strong>35°–55°</strong>
-        <p>For the first series of 5&nbsp;µm rat testis sections, we predict at most 5% shortening along both axes when either axis lies 35° to 55° from blade travel.</p>
+  <section id="highlights" class="findings" aria-label="Sectioning highlights">
+    <div class="wrap comparisons">
+      <a href="#explore?model=orientation&amp;sample=0&amp;angle=90">
+        <span>Block orientation <b aria-hidden="true">↘</b></span>
+        <p>Rotating the block by 90° can change the apparent length of a 100&nbsp;µm feature by 6&nbsp;µm.</p>
       </a>
-      <a href="#explore?model=stiffness&amp;E=0.4&amp;load=2">
-        <span>Embedding medium <b>↘</b></span><strong>2× modulus</strong>
-        <p>At fixed loads, doubling Young’s modulus halves the bound on strain magnitude and raises peak pressure by 41%.</p>
+      <a href="#explore?model=agarose&amp;loadRise=0">
+        <span>Embedding medium <b aria-hidden="true">↘</b></span>
+        <p>5% agarose was 28.5% stiffer than 4% agarose and took twice as much energy to tear.</p>
       </a>
       <a href="#explore?model=vibration&amp;freq=85&amp;stroke=1">
-        <span>Vibratome settings <b>↘</b></span><strong>42% faster</strong>
-        <p>Raising the frequency from 60 to 85&nbsp;Hz and reducing the stroke by 29% allows 42% faster feed with at least 29% less lateral work per unit area in the model.</p>
+        <span>Vibratome settings <b aria-hidden="true">↘</b></span>
+        <p>Raising the frequency from 60 to 85&nbsp;Hz allows 42% faster feed at the same 5&nbsp;µm per cycle.</p>
       </a>
     </div>
   </section>
