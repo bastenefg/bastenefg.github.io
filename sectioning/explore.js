@@ -161,6 +161,28 @@ const cases={
      return {head:'Thickness limit of '+(1000*r.max).toFixed(2)+' µm',note:'At '+theta+'°, a 5 µm section requires d > '+f(1000*r.minLead,1)+' µm. The minimum tensile strain is '+r.required.toFixed(Math.abs(r.required-1.05)<.005?3:2)+'% (failure at 1.05%). At d = '+lead+' µm, '+options[eligible.length],warn:!r.pass,diagram:sectionProfile({theta,lead}),href:'index.html#bevel?preset=2&micro=1&h=0.005&theta='+theta+'&d='+lead/1000,
        chart:{xx:[20,40,60,80,100,120],yy:[0,2,4,6,8,10,12,14],x:lead,xLabel:"Separation distance (µm)",yLabel:"Thickness limit (µm)",lines:[["Limit at "+theta+"°",x=>1000*r.limit(theta,x/1000)]],level:[5,"5 µm section"],shade:[1000*r.minLead,120]}};
    }
+ },
+ design:{
+   title:"Design map",icon:"M3 3v18h18M4 18L20 6M4 19l16-3M9 20L19 3M14 12a1.5 1.5 0 1 1 0 .01",
+   label:"Embedding material · Illustrative calculation",
+   claim:"The work of separation determines how far the crack runs ahead of the blade",
+   why:"Increasing the work of separation brings the crack front closer to the blade tip. The section then bends more sharply and can fail in tension. Even if it stays intact, the force needed to cut it can deform the tissue beneath the blade.<span>Move the point into the shaded region to meet all three limits. The examples show how each limit can be exceeded while the other two are met.</span>",
+   eq:'<span>'+frac('<i>E</i>′<i>h</i>³<i>κ</i><sub>m</sub>(<i>d</i><sub>max</sub>)²','24')+' ≤ <i>G</i><sub>c</sub> &lt; '+frac('<i>E</i>′<i>h</i> ε<sub>f</sub>²','6')+'</span><span>Δ = '+frac('2<i>β</i>(<i>G</i><sub>c</sub> + 𝒟)','<i>s</i><sub>B</sub> <i>E</i><sub>eff</sub>')+' ≤ <i>η</i></span>',
+   defs:[
+    ["<i>G</i><sub>c</sub>","Work per unit area to advance the cut (J/m²). The energy measured in a separate tearing test can differ."],
+    ["<i>E</i>′, <i>h</i>","Bending modulus of the section (MPa) and its thickness at separation (µm)."],
+    ["<i>d</i>, <i>d</i><sub>max</sub>","Distance from the blade tip to the crack front and its allowed maximum (550 µm)."],
+    ["<i>κ</i><sub>m</sub>(<i>d</i>)","Mid-plane curvature at the front for a given distance <i>d</i>. The bevel rises at 25° over a horizontal span of 1.5 mm."],
+    ["<i>ε</i><sub>f</sub>","Tensile strain at failure of the outer face."],
+    ["Δ, <i>η</i>","Bound on the magnitude of engineering strain at imaging and the tolerance on that strain."],
+    ["<i>s</i><sub>B</sub>, <i>E</i><sub>eff</sub>","Initial length in the block (2 µm) and effective modulus during loading, taken equal to <i>E</i>′."],
+    ["<i>β</i>, 𝒟","Factor accounting for load transfer, geometry and recovery (1 here), and additional work lost per unit area outside the fracture process zone (0.060 J/m²)."]
+   ],
+   detail:"<p>We assume steady forward cutting, a thin elastic section sliding freely over the bevel and small strains. Other losses must leave the bend unchanged. The lead follows from the balance of bending energy released and work of separation. The dashed bending limit excludes equality. Strains in the equations are fractions.</p><p>The examples use hypothetical values. The map does not assess yielding, off-plane cracks or detachment of the tissue from the embedding medium.</p>",
+   open:"Open the full design map",
+   controls:[sliders("E","Bending modulus",10,200,1,100," MPa"),sliders("gc","Separation energy",.001,.15,.001,.05," J/m²"),
+    sliders("h","Thickness",10,60,1,30," µm"),sliders("ef","Failure strain",.4,3,.1,1.2,"%"),sliders("eta","Tolerance",.02,.5,.01,.12,"%")],
+   calc(v){return {design:CutWindow.solve({...CutWindow.defaults,...v}),href:'design.html#'+new URLSearchParams(v)}}
  }
 };
 const stroke=["#006c67","#d4516a"],ink="#132c32";
@@ -397,6 +419,11 @@ geometry.addEventListener('pointermove',e=>{
 geometry.addEventListener('lostpointercapture',e=>{
   if(drag&&drag.id===e.pointerId){drag=null;geometry.classList.remove('rotating')}
 });
+const designView=DesignView.init($('design-view'),point=>{
+  Object.assign(values.design,point);
+  for(const [key,val] of Object.entries(point))$(key).value=val;
+  update();sync();
+},true);
 function update(){
   const mode=cases[active],v=values[active];
   if(active==='orientation')for(const b of presets.children)b.setAttribute('aria-pressed',Number(b.value)===v.angle);
@@ -405,8 +432,16 @@ function update(){
     $(q.id).setAttribute('aria-valuetext',$('out-'+q.id).textContent);
     $(q.id).style.setProperty('--p',100*(v[q.id]-q.min)/(q.max-q.min)+'%');
   });
-  let {chart,head,note,warn,href,diagram,serial}=mode.calc(v);current=chart;
+  let {chart,head,note,warn,href,diagram,serial,design}=mode.calc(v);current=chart;
   cuts.update(serial);
+  $('design-view').hidden=!design;
+  $('chart').hidden=$('answers').hidden=!!design;
+  $('continue').href='sectioning/'+href;
+  if(design){
+    $('geometry').hidden=true;$('geometry').replaceChildren();
+    designView.update(design);return;
+  }
+  designView.hide();
   $('geometry').hidden=!diagram;
   // Keep the original touch target under the finger throughout a drag.
   if(drag&&active==='orientation'){
@@ -416,7 +451,6 @@ function update(){
   }else geometry.innerHTML=diagram||'';
   plot(chart);$('answers').dataset.warn=String(!!warn);
   $('answers').innerHTML='<strong>'+head+'</strong>'+note;
-  $('continue').href='sectioning/'+href;
 }
 function display(id){
   if(id==='speed')cuts.update(null);
@@ -473,7 +507,7 @@ function route(){
     }
     values[active]=v;
   }
-  if(shared||!current)display(active);
+  if(shared||!$('example').hasAttribute('aria-labelledby'))display(active);
   if(shared)requestAnimationFrame(()=>$('explore').scrollIntoView({behavior:"instant"}));
 }
 $('reset').onclick=()=>{values[active]=defaults(active);display(active);sync()};

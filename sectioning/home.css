@@ -236,6 +236,23 @@ select{border:1px solid #bdcec9;border-radius:6px;font-size:14px;padding:8px 7px
   .match-time{max-width:82px}
 }
 @media print{.transport,.match-time{display:none}}
+.topics{justify-content:space-between;gap:12px}
+#example[aria-labelledby=tab-design] #why span{display:block;margin-top:.8em}
+#example[aria-labelledby=tab-design] #settings{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 16px}
+#example[aria-labelledby=tab-design] #settings label{grid-column:span 2}
+#example[aria-labelledby=tab-design] #settings label:nth-child(-n+2){grid-column:span 3}
+#example[aria-labelledby=tab-design] #settings label>span{flex-wrap:wrap;line-height:1.3}
+#example[aria-labelledby=tab-design] #settings output{font-size:14px}
+#example[aria-labelledby=tab-design] #continue{display:inline-flex;text-wrap:pretty}
+@media(min-width:731px) and (max-width:920px){.topics button{flex-direction:column;font-size:13px;gap:4px}}
+@media(max-width:550px),(min-width:731px) and (max-width:1160px){
+  #example[aria-labelledby=tab-design] #settings{gap:5px 12px}
+  #example[aria-labelledby=tab-design] #settings label>span{flex-direction:column;align-items:start;gap:4px;font-size:12px}
+}
+@media(max-width:355px){
+  #example[aria-labelledby=tab-design] #settings label>span{font-size:11px}
+  #example[aria-labelledby=tab-design] #eq{font-size:18px}
+}
 .tools{padding-block:65px 60px}
 .tools>p{max-width:790px}
 .directory{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:31px 0 20px}

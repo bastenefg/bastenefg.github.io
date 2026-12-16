@@ -309,7 +309,7 @@ if (location.protocol === 'file:') {
 <header class="row">
 <div><h1>Compare materials</h1>
 <p class="info">Rank embedding media for a given section thickness. Use the example data or open a CSV of your own measurements.</p>
-<nav class="lablinks" aria-label="Comparison shortcuts"><a href="#papers">Wax and agarose data</a><a href="#live">Ranking</a><a href="#guide">CSV guide</a></nav></div>
+<nav class="lablinks" aria-label="Comparison shortcuts"><a href="design.html">Embedding design map ↗</a><a href="#papers">Wax and agarose data</a><a href="#live">Ranking</a><a href="#guide">CSV guide</a></nav></div>
 <div class="group actions">
 <input id="file" type="file" accept=".csv,text/csv" hidden>
 <button id="open" class="major" type="button">Open CSV</button>
@@ -370,6 +370,7 @@ if (location.protocol === 'file:') {
    </section>
    <section aria-labelledby="spacingTitle">
     <h3 id="spacingTitle">Strain at imaging</h3>
+    <p class="info">The fracture energies Γ below come from independent tests. For a thin section with a freely advancing front, use the <a href="design.html">design map</a> to check the work of separation along the cut, G<sub>c</sub>, against the limits on crack advance, bending and strain at imaging. A tearing test alone cannot supply that value.</p>
     <div class="field"><label for="refFactor">Assumed product α<i>r</i><sub>I</sub></label><input type="number" min="0" step="any" value="0.10" id="refFactor" required></div>
     <p class="info">The peak forward displacement scales with the length Γ/<i>E</i>, where Γ is the fracture energy and <i>E</i> is Young’s modulus. We write this displacement as αΓ/<i>E</i>, with α = (<i>Cq</i>/Γ)(<i>E</i>/<i>E</i><sub>eff</sub>). Here <i>q</i> is the forward force per unit edge length driving forward motion, <i>C</i> is a dimensionless geometry factor and <i>E</i><sub>eff</sub> is the effective modulus over the loading time.</p>
     <p class="info">We take two points an initial distance <i>s</i><sub>B</sub> apart. At imaging, each point’s displacement is at most <i>r</i><sub>I</sub> times the larger peak displacement. The engineering strain ε is the change in distance divided by <i>s</i><sub>B</sub>. We use the same product α<i>r</i><sub>I</sub> for all materials.</p>

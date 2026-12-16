@@ -180,4 +180,12 @@ footer{font-size:12px;padding:1px 2px 22px;gap:8px;flex-wrap:wrap}footer a,foote
  .intro .tools #export::after{margin:0}
  #work[data-task=measured] .scroll table th,#work[data-task=measured] .scroll table td{font-size:11px}
 }
+#links .short-label{display:none}
+#links .wide-label,#links .short-label{color:inherit}
+@media screen and (max-width:620px){
+ #links .wide-label{display:none}
+ #links .short-label{display:inline}
+ #links{flex-wrap:wrap}
+ #links #help{padding-inline:4px}
+}
 @media print{#feedback,.examples{display:none!important}}

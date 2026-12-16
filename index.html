@@ -18,11 +18,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Sectioning Lab · Mechanics of tissue sectioning</title>
 <link rel="icon" type="image/svg+xml" href="sectioning/mark.svg">
-<link rel="stylesheet" href="sectioning/home.css?v=8">
+<link rel="stylesheet" href="sectioning/home.css?v=9">
+<link rel="stylesheet" href="sectioning/design.css?v=1">
 <script defer src="sectioning/math.js?v=3"></script>
 <script defer src="sectioning/pass.js?v=2"></script>
 <script defer src="sectioning/serial.js?v=1"></script>
-<script defer src="sectioning/explore.js?v=8"></script>
+<script defer src="sectioning/design-math.js?v=1"></script>
+<script defer src="sectioning/front.js?v=1"></script>
+<script defer src="sectioning/design-view.js?v=1"></script>
+<script defer src="sectioning/explore.js?v=9"></script>
 </head>
 <body>
 <a href="#explore" class="skip">Skip to equations</a>
@@ -85,6 +89,7 @@
         </div>
         <div class="simulation">
           <div id="settings"></div>
+          <div id="design-view" hidden></div>
           <figure id="geometry" hidden></figure>
           <figure id="serial" hidden aria-label="Time to section the same depth of tissue">
             <div class="serial-head"><strong>First 15 µm</strong><span>Elapsed <output id="elapsed" aria-live="off">0.0 s</output></span></div>
@@ -109,7 +114,7 @@
     </div>
   </section>
   <section id="tools" class="wrap tools">
-    <div class="section-head"><h2>Work with your data</h2><a class="text-link download" href="sectioning/Sectioning-Lab.zip" download>Offline tools <span>↓</span></a></div>
+    <div class="section-head"><h2>Work with your data</h2><a class="text-link download" href="sectioning/Sectioning-Lab.zip?v=6" download>Offline tools <span>↓</span></a></div>
     <p>Calculations run in your browser. You can export results as a CSV or share a planner link with the values you enter.</p>
     <div class="directory">
       <a href="sectioning/index.html">
@@ -120,7 +125,7 @@
       <a href="sectioning/materials.html">
         <svg viewBox="0 0 92 72" aria-hidden="true"><path d="M9 39 48 25 82 39 43 55z" fill="#9cccc4"/><path d="M9 39v8l34 16 39-16v-8L43 55zm34 16v8" fill="#bfdfd4"/><path d="M9 22 48 8 82 22 43 37z" fill="#f9d0d2"/><path d="M9 22v7l34 16 39-16v-7L43 37zm34 15v8" fill="#f8a8ae"/><ellipse cx="46" cy="22" rx="14" ry="6" fill="#eb7583"/></svg>
         <h3>Material selector <span>↗</span></h3>
-        <p>Compare wax and agarose, or load a table of candidate media. Rank them against your measurement tolerance.</p>
+        <p>Compare wax and agarose, explore the embedding design map or rank a table of candidate media.</p>
       </a>
       <a href="sectioning/models.html">
         <svg viewBox="0 0 92 72" aria-hidden="true"><path d="M12 8v51h70M12 30h70" stroke-dasharray="0"/><path d="M12 16C38 17 30 50 78 50" stroke="#bd4554" stroke-width="2.5"/><path d="M12 51C39 51 43 16 78 16" stroke-width="2.5"/><circle cx="35" cy="34" r="3" fill="#fff"/></svg>
