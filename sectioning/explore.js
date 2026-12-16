@@ -9,6 +9,17 @@ const choose=(id,txt,choices,initial)=>({id,txt,choices,initial});
 const orient=[[.934*.984*1.010,.994*.994*1.005],[.928*.977*1.005,.987*.992*1.004]];
 const featureLength=100; // µm in the block
 const brainCut={frequency:60,feed:.30};
+// Muir (2021), Tables 7.1 and 7.2. Tensile modulus (kPa) and bulk
+// fracture energy (J/m²) for the same gels. Cutting loads are hypothetical.
+const gels=[{pct:4,E:172,G:.72},{pct:5,E:221,G:1.49}];
+const gelModulus=gels[1].E/gels[0].E;
+const gelCrossover=100*(gelModulus-1);
+const gelEnergyRise=100*(gels[1].G/gels[0].G-1);
+const gelMotion=loadRise=>(100+loadRise)/gelModulus; // percent of the motion in 4% agarose
+const gelScenarios=[
+  ['Same load',0],['Equal motion',+gelCrossover.toFixed(1)],
+  ['Load scales with fracture energy',+gelEnergyRise.toFixed(1)]
+];
 const cases={
  orientation:{
    title:"Orientation",icon:"M4 9l12-6 5 12-12 6zM5 18l14-12M13 7l6-1-2 6",
@@ -86,6 +97,31 @@ const cases={
      const note='For this load, the minimum modulus that meets the 5% strain tolerance is '+minE.toFixed(2)+' MPa. At '+E.toFixed(2)+' MPa the contact half-width is '+selected.a.toFixed(2)+' µm and the peak pressure is '+selected.p0.toFixed(3)+' MPa.';
      return {head:'|ε| ≤ '+bound(E).toFixed(2)+'%',note,warn:!passes,href:'materials.html#papers',
        chart:{xx:[.1,.2,.4,.6,.8,1],yy:Array.from({length:top/5+1},(_,i)=>5*i),x:E,xLabel:"Young’s modulus (MPa)",yLabel:"Strain bound (%)",lines:[["Strain bound",bound]],level:[tolerance,"5% tolerance"],profile:{selected,reference}}};
+   }
+ },
+ agarose:{
+   title:"Agarose",icon:"M2 9l10-5 10 5-10 5zM2 9v6l10 5 10-5V9M12 14v6",
+   label:"Embedding medium · Low-melting agarose",
+   claim:"When a stiffer gel lets the tissue move more",
+   why:'In <a href="https://doi.org/10.7488/ERA/1495" target="_blank" rel="noopener noreferrer">Muir’s tests ↗</a>, increasing the agarose concentration from 4% to 5% raised the tensile modulus from '+gels[0].E+' to '+gels[1].E+' kPa. At the same load, we predict '+f(100-gelMotion(0),0)+'% less tissue motion in the stiffer gel.<span>The energy needed to tear the gel more than doubled. If the load on the tissue rose in the same proportion during cutting, we would instead expect '+f(gelMotion(gelEnergyRise)-100,0)+'% more motion.</span>',
+   eq:'<span>'+frac('δ<sub>5</sub>','δ<sub>4</sub>')+' = '+frac('<i>q</i><sub>5</sub>','<i>q</i><sub>4</sub>')+' '+frac('<i>E</i><sub>4</sub>','<i>E</i><sub>5</sub>')+'</span>',
+   defs:[
+     ["4, 5","Agarose concentration in grams per 100 mL of solution."],
+     ["δ","Peak forward displacement of a point in the tissue as the blade approaches (µm)."],
+     ["<i>q</i>","Forward force transmitted to the block per unit length of blade edge (N/m)."],
+     ["<i>E</i>","Young’s modulus of the gel in tension (kPa)."]
+   ],
+   detail:'<p>Muir measured fracture energies of '+gels[0].G+' and '+gels[1].G+' J/m² in pure shear for 4% and 5% agarose in M9 medium (Tables 7.1 and 7.2). These tests characterize a precracked gel. The force during cutting also depends on blade contact and friction.</p><p>We hold the geometry and the ratio of effective to tensile modulus fixed. For equal initial lengths and recovery, the upper bound on strain at imaging changes in the same proportion as the displacement. The shaded region shows when the 5% gel reduces motion.</p>',
+   open:'Compare more agarose concentrations',
+   controls:[sliders('loadRise','Assumed load increase in the 5% gel',0,120,.1,0,'%')],
+   calc({loadRise}){
+     const change=gelMotion(loadRise)-100;
+     const head=Math.abs(change)<.05?'Nearly equal tissue motion':f(Math.abs(change),1)+'% '+(change>0?'more':'less')+' tissue motion in the 5% gel';
+     const note='The two gels give the same motion at a load increase of about '+f(gelCrossover,1)+'%. Above this point, the 4% gel limits motion more effectively.';
+     return {head,note,warn:change>=.05,href:'materials.html#spacingTitle',
+       chart:{xx:[0,20,40,60,80,100,120],yy:[60,80,100,120,140,160,180],x:loadRise,
+       xLabel:'Load increase in the 5% gel (%)',yLabel:'Motion relative to 4% gel (%)',
+       lines:[['5% agarose',gelMotion]],level:[100,'4% agarose'],shade:[0,gelCrossover]}};
    }
  },
  speed:{
@@ -381,9 +417,6 @@ function showFindings(){
   const strip=document.querySelector('.findings .wrap');
   if(!strip)return;
   const [along,across]=orient[0].map(stretch=>Math.round(featureLength*stretch));
-  const speed={...defaults('speed'),delay:4};
-  const {setup}=cases.speed.calc(speed).serial;
-  const {t1,t2,n1,n2}=Calc.time(setup);
   const vibration=defaults('vibration');
   const {frequency:base,feed}=brainCut,k=vibration.freq/base;
   const findings=[
@@ -394,11 +427,11 @@ function showFindings(){
       rows:[['Along blade travel',along,'µm'],['Along the blade edge',across,'µm']],
       action:'Rotate the block'
     },{
-      id:'speed',inputs:speed,label:'Serial sections',
-      headline:'From '+setup.h1+' to '+setup.h2+'&nbsp;µm, '+Math.round(100*(n2/n1-1))+'% more passes',
-      copy:'Cutting through '+f(1000*setup.depth)+'&nbsp;µm of tissue takes '+n2+' passes instead of '+n1+'. At '+speed.delay+'&nbsp;s per pass for return and collection, the thinner sections take a minute longer even at twice the cutting speed.',
-      rows:[[setup.h1+' µm at '+setup.v1+' mm/s',t1/60,'min'],[setup.h2+' µm at '+setup.v2+' mm/s',t2/60,'min']],
-      action:'Compare cutting times'
+      id:'agarose',inputs:defaults('agarose'),label:'Embedding medium',
+      headline:f(gelCrossover,1)+'% stiffer, twice the energy to tear',
+      copy:'If switching from 4% to 5% agarose raises the load on the tissue by more than '+f(gelCrossover,1)+'%, we predict more tissue motion in the stiffer gel.',
+      rows:gels.map(g=>[g.pct+'% agarose',g.G,'J/m²']),
+      action:'Compare agarose gels'
     },{
       id:'vibration',inputs:vibration,label:'Vibratome settings',
       headline:Math.round(100*(k-1))+'% faster feed, still '+f(1000*feed/base)+'&nbsp;µm per cycle',
@@ -428,6 +461,19 @@ function showFindings(){
 }
 showFindings();
 // Presets and rotation gestures share the native slider's input and history logic.
+const gelButtons=document.createElement('div');
+gelButtons.className='gel-scenarios';
+gelButtons.setAttribute('role','group');
+gelButtons.setAttribute('aria-label','Assumptions about the load on the tissue');
+for(const [label,value] of gelScenarios){
+  const button=document.createElement('button');
+  button.type='button';button.textContent=label;button.value=value;
+  button.onclick=()=>{
+    $('loadRise').value=value;
+    $('loadRise').dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  gelButtons.append(button);
+}
 const presets=document.createElement('div');
 presets.className="angle-presets";
 for(const [angle,label] of [[0,"Align the dorsoventral axis with the blade edge"],[45,"Balance the two strains"],[90,"Align the left–right axis with the blade edge"]]){
@@ -503,6 +549,7 @@ const designView=DesignView.init($('design-view'),point=>{
 function update(){
   const mode=cases[active],v=values[active];
   if(active==='orientation')for(const b of presets.children)b.setAttribute('aria-pressed',Number(b.value)===v.angle);
+  if(active==='agarose')for(const b of gelButtons.children)b.setAttribute('aria-pressed',Number(b.value)===v.loadRise);
   controlsFor(active,v).filter(i=>!i.choices).forEach(q=>{
     $('out-'+q.id).textContent=f(v[q.id]*(q.factor||1),3)+q.unit;
     $(q.id).setAttribute('aria-valuetext',$('out-'+q.id).textContent);
@@ -555,6 +602,7 @@ function display(id){
     $(q.id==='sample'?'strain-source':q.id==='gain'?'force-setting':'settings').append(label);
   });
   if(id==='orientation')$('settings').append(presets);
+  if(id==='agarose')$('settings').append(gelButtons);
   if(id==='speed')$('settings').append(cuts.equal);
   update();
 }
