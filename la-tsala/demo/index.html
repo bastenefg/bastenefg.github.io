@@ -219,19 +219,9 @@ dialog .reference{width:100%;display:block;max-width:370px;margin:16px auto 0}
 body{font-family:Arial,Helvetica,sans-serif}
 header{background:var(--ink)}
 #layoutBtn{max-width:clamp(110px,13vw,196px)}
-#examples{display:flex;position:absolute;bottom:19px;z-index:1;left:50%;transform:translateX(-50%);background:var(--sheet);padding:4px;box-shadow:0 2px 14px #2c211622;border:1px solid #c4c5c0;white-space:nowrap}
-#examples button{padding:0 15px;height:36px;font-size:14px;font-weight:600;gap:7px;letter-spacing:-.25px}
-#examples small{font-size:12px;font-weight:400;color:#686d64;font-variant-numeric:tabular-nums}
-#examples [aria-pressed=true]{color:#fff;background:var(--ink)}
-#examples [aria-pressed=true] small{color:#efece2}
-#examples button:not([aria-pressed=true]):hover{background:#eae8df}
-#examples .ic{width:17px;height:17px}
 #intro{margin-top:auto;padding:23px 0 9px;font-size:14px}
-#intro b{font-size:18px;letter-spacing:-.5px;overflow-wrap:anywhere}
+
 #intro p{margin:5px 0 10px;line-height:1.42;color:#575951}
-#intro #planStats{color:var(--red);font-size:13px;line-height:1.45;font-weight:600}
-#resetExamples{font-size:13px;text-decoration:underline;text-underline-offset:4px;min-height:33px;color:#54584f}
-#resetExamples:hover{color:var(--red)}
 #about{font-size:14px}
 #layoutBtn i{flex-shrink:0}
 #layouts,#exports{width:251px}
@@ -242,19 +232,16 @@ header{background:var(--ink)}
 #hint b{margin-left:7px}
 @media (max-width:1190px){
  .mode{gap:10px}.mode button{gap:6px}.actions{gap:8px}.history{margin-left:4px}#layoutBtn{max-width:114px}
- #examples button{font-size:13px;padding:0 11px}
 }
 @media (max-width:1040px){
  #exportBtn span{display:none}#layoutBtn{max-width:95px}
  header{grid-template-columns:1fr auto auto;gap:16px}.tabs button{font-size:17px}
  #hint{font-size:11px}#hint b{margin-left:4px}#status{font-size:11px}
- #examples .ic{display:none}
 }
 @media (max-width:960px){
  :root{--rail:238px}
  .history{display:none}.mode{gap:12px}.mode button{font-size:14px}
  .colophon{font-size:11px}#hint,#hint b{font-size:11px}#status{display:none}footer{display:flex;justify-content:space-between}
- #examples button{padding:0 9px}
 }
 @media (max-width:800px),(pointer:coarse) and (max-height:480px){
  :root{--rail:min(310px,90vw)}
@@ -264,8 +251,6 @@ header{background:var(--ink)}
  #mobile button{font-size:13px}
  footer{justify-content:center}#hint{white-space:normal;text-align:center}
  #zones button{padding:12px 0}
- #examples{bottom:9px}
- #examples button{height:36px}
 }
 @media (max-width:655px){
  header{grid-template-columns:1fr auto;gap:0}
@@ -273,12 +258,6 @@ header{background:var(--ink)}
  .brand{font-size:18px;padding-right:7px}.brand svg{width:24px}
  #mobile button{font-size:12px;gap:4px;padding:0 7px}
  .history{display:flex}
- #examples{max-width:96%;padding:3px;bottom:max(8px,env(safe-area-inset-bottom))}
- #examples button{font-size:13px;gap:5px;padding:0 11px}
- #examples small{font-size:12px}
- #nav{bottom:62px}#scale{bottom:71px}
- #examples[hidden]~#nav{bottom:10px}
- #examples[hidden]~#scale{bottom:20px}
  #exports{width:247px}
  #intro{padding-top:19px}
  .tabs{height:54px}
@@ -287,13 +266,10 @@ header{background:var(--ink)}
 @media(max-width:490px){
  .history{display:none}#layoutBtn{max-width:78px}#speedBtn i{display:none}#speedBtn{font-size:12px}
  #mobile i{display:none}
- #examples button{padding:0 9px}
  #hint{font-size:11px;line-height:1.1;gap:3px}
 }
 @media(max-width:375px){
  #layoutBtn{max-width:60px}#mobile button{padding:0 6px}
- #examples button{padding:0 8px;font-size:12px}
- #examples small{font-size:11px}
  #nav button,.tools button{width:30px}
  #speeds{right:-61px}
 }
@@ -301,19 +277,22 @@ header{background:var(--ink)}
  :root{--head:47px;--foot:26px}header{display:flex;gap:9px}.mode{gap:9px}.mode button{font-size:13px}
  .brand{font-size:17px}.history{display:none}#layoutBtn{max-width:76px}
  #zones button{padding:9px 0}
- #examples{bottom:7px;padding:3px}#examples button{height:30px;font-size:12px;padding:0 9px}
  #intro{margin:0}
  #scale{bottom:17px}#nav{bottom:8px}
  #hint{font-size:11px;line-height:1.1}
 }
 @media(max-height:480px) and (max-width:710px){#layoutBtn{max-width:60px}#speedBtn i{display:none}}
-@media(max-height:480px) and (max-width:570px){.brand svg{display:none}.brand{font-size:15px}#speedBtn{font-size:0}#speedBtn i{display:inline-flex}.mode{gap:6px}.mode button{font-size:12px}#scale{display:none}#examples{left:12px;transform:none}}
-@media(max-width:480px) and (max-height:480px){.brand{display:none}#examples small{display:none!important}#layoutBtn{max-width:55px}}
+@media(max-height:480px) and (max-width:570px){.brand svg{display:none}.brand{font-size:15px}#speedBtn{font-size:0}#speedBtn i{display:inline-flex}.mode{gap:6px}.mode button{font-size:12px}#scale{display:none}}
+@media(max-width:480px) and (max-height:480px){.brand{display:none}#layoutBtn{max-width:55px}}
 #alpineView{justify-content:flex-start;min-height:46px;color:var(--ink);font-size:15px;letter-spacing:-.25px;font-weight:600;border-bottom:1px solid var(--line);gap:14px}
 #alpineView:hover{color:var(--red)}
 .alpsCredits{margin:0 0 14px;overflow-wrap:anywhere}.alpsCredits summary{font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}.alpsCredits p{font-size:12px}
 @media(max-width:800px),(max-height:720px){#alpineView{min-height:42px}.quickGuide{margin:0}}
 @media(max-width:655px){#layoutBtn{max-width:100px}}@media(max-width:358px){#layoutBtn{max-width:88px}}@media(max-height:480px) and (min-width:640px){#layoutBtn{max-width:101px}}
+.demoCredit{font-size:12px;color:#62695e;margin-top:14px}
+
+@media(min-width:961px) and (min-height:481px){.demoCredit{display:none}}
+
 
 </style>
 </head>
@@ -362,7 +341,7 @@ header{background:var(--ink)}
   <section id="explore">
    <div class="scroll">
     <div id="zones"></div>
-    <button id="alpineView" title="Voir le relief depuis le jardin"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round"><path d="m1 19 8-14 8 14H1Zm12-8 3-4 7 12h-6M6 11l2 1 2-2 2 1"/></svg>Panorama des Alpes</button><div id="intro"><div id="heroTitle">Aménagement</div><b id="planTitle"></b><p id="planStats"></p><p>Déplacez le mobilier, puis passez en mode <strong>Visite</strong> pour vérifier les passages.</p><button id="resetExamples">Rétablir les exemples</button></div>
+    <button id="alpineView" title="Voir le relief depuis le jardin"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round"><path d="m1 19 8-14 8 14H1Zm12-8 3-4 7 12h-6M6 11l2 1 2-2 2 1"/></svg>Panorama des Alpes</button><div id="intro"><div id="heroTitle">Visite et aménagement</div><p>Choisissez un espace, puis passez en mode <strong>Visite</strong> pour le parcourir.</p><p>Dans <strong>Plan</strong>, ouvrez <strong>Mobilier</strong> pour ajouter des tables ou des chaises.</p><div class="demoCredit">Maquette de Bastien Aymon</div></div>
    </div>
    <button id="about">Échelle et sources<i data-i="diagonal"></i></button>
   </section>
@@ -390,7 +369,6 @@ header{background:var(--ink)}
     </div>
    </div>
   </div>
-  <div id="examples" role="group" aria-label="Aménagements"><button data-example="0"><i data-i="banquet"></i>Repas<small></small></button><button data-example="1"><i data-i="arch"></i>Cérémonie<small></small></button><button data-example="2"><i data-i="plan"></i>Plan libre<small></small></button></div>
   <div id="nav">
    <button id="zoomOut" title="Dézoomer" data-i="minus"></button>
    <button id="zoomIn" title="Zoomer" data-i="plus"></button>
@@ -404,7 +382,7 @@ header{background:var(--ink)}
  </div>
 </main>
 <footer>
- <div class="colophon">La Tsâla · Démonstration</div>
+ <div class="colophon">Bastien Aymon · Démonstration</div>
  <div id="hint"></div>
  <span id="status"></span>
 </footer>
@@ -1751,7 +1729,7 @@ function about(){
    <p>Le plan cadastral et l’orthophoto SWISSIMAGE donnent un contour extérieur d’environ 19,2 × 21,5 m. Les surfaces et la cote de 10 m du guide ont servi à ajuster la maquette à partir des fenêtres, des piliers et des tables visibles sur les photos.</p>
    <p>La terrasse longe le jardin sur environ 21 m. Sa largeur passe de 5,6 à 8,6 m. La grande salle mesure environ 10 m de large et sa profondeur varie de 9,2 à 12,3 m à hauteur du hall d’entrée.</p>
    <p>Pour afficher les dimensions, choisissez un espace dans le mode Plan. La position des équipements de cuisine et des cloisons de l’entrée, de l’annexe, des WC et du local privé reste approximative.</p>
-   <p>Les deux aménagements sont des exemples. La décoration, la vaisselle et l’arche sont données à titre indicatif.</p><h3>Relief alpin</h3><p>Les reliefs visibles depuis le jardin sont issus du modèle <a href="https://www.swisstopo.admin.ch/en/height-model-swissaltiregio" target="_blank" rel="noreferrer">swissALTIRegio</a> de swisstopo. Le terrain a été simplifié pour la 3D. La végétation, les couleurs et l’enneigement sont illustratifs.</p><details class="alpsCredits"><summary>Sources du modèle de terrain</summary><p>Bundesamt für Landestopografie swisstopo; Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1). Istituto Nazionale di Geofisica e Vulcanologia (INGV). https://doi.org/10.13127/tinitaly/1.1; DGM Österreich, geoland.at; DGM1, Bayerische Vermessungsverwaltung – www.geodaten.bayern.de; DGM1, Baden-Württemberg: LGL, www.lgl-bw.de, dl-de/by-2-0; RGEAlti, Institut National de l’information géographique et forestière, données originales téléchargées sur https://geoservices.ign.fr/rgealti#telechargement5m, mise à jour du juillet 2023
+   <p>Les éléments de décoration et les accessoires proposés dans le catalogue sont donnés à titre indicatif.</p><h3>Relief alpin</h3><p>Les reliefs visibles depuis le jardin sont issus du modèle <a href="https://www.swisstopo.admin.ch/en/height-model-swissaltiregio" target="_blank" rel="noreferrer">swissALTIRegio</a> de swisstopo. Le terrain a été simplifié pour la 3D. La végétation, les couleurs et l’enneigement sont illustratifs.</p><details class="alpsCredits"><summary>Sources du modèle de terrain</summary><p>Bundesamt für Landestopografie swisstopo; Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1). Istituto Nazionale di Geofisica e Vulcanologia (INGV). https://doi.org/10.13127/tinitaly/1.1; DGM Österreich, geoland.at; DGM1, Bayerische Vermessungsverwaltung – www.geodaten.bayern.de; DGM1, Baden-Württemberg: LGL, www.lgl-bw.de, dl-de/by-2-0; RGEAlti, Institut National de l’information géographique et forestière, données originales téléchargées sur https://geoservices.ign.fr/rgealti#telechargement5m, mise à jour du juillet 2023
 </p></details><h3>Jardin</h3>
    <p>Suisse Tourisme indique un jardin de 1 000 m². L’orthophoto SWISSIMAGE de 2023 (© swisstopo) suggère environ 42 à 45 m de la baie vitrée au chemin et 28 à 30 m de la haie à la terrasse voisine. Le gravier s’étend sur environ 12 m depuis la façade.</p>
    <p>Le jardin se rétrécit près de la rocaille. Le pavillon sert de repère visuel. Confirmez auprès de l’équipe de La Tsâla les limites de l’espace loué et la place disponible pour une tente.</p>
@@ -1818,7 +1796,7 @@ const walls=[...h.barriers,footprint(pot,.46),...gardenTrees.map(p=>footprint(p,
 const casks=barrelPoints.map(p=>footprint(p,.38))
 function obstacles(){return prefs.barrels?walls.concat(casks):walls}
 function fit(id=0){
-  if(showcase())return
+  if(view==='three'&&!id){const portrait=W/H<.86;az=portrait?-1.405:-.47;el=portrait?1.02:.77}
   const [x1,z1,x2,z2]=zones[id].bounds
   tx=(x1+x2)/2;tz=(z1+z2)/2;ty=view==='plan'?0:id===0?.82:1.2
   const c=Math.abs(Math.cos(az)),s=Math.abs(Math.sin(az)),w=x2-x1,d=z2-z1
@@ -2003,7 +1981,6 @@ function drawGardenDims(c){
   c.restore()
 }
 function drawOverlay(){
-  updateExamples()
   const show=view!=='walk'&&prefs.labels&&$('furnish').hidden&&!(view==='three'&&prefs.roof)&&!pending&&selection<0&&!tool
   gardenDims.hidden=!(show&&view==='plan'&&[1,2,3].includes(focusId))
   if(!gardenDims.hidden){
@@ -2019,7 +1996,7 @@ function drawOverlay(){
     let [sx,sy]=project(x,z)
     if(k&&sx>W-75&&sy>H-120)continue
     const w=k?(mobile()&&!focusId?17:(node.name.length*6.3+45)/2):(node.name.length*5.4+10)/2
-    if(focusId&&current().items.some(p=>{let [a,b]=project(p.x,p.z,.55),r=scale*Math.max(...catalog[p.type].size)*.58;return Math.abs(sx-a)<w+r&&Math.abs(sy-(k?30:0)-b)<15+r}))continue
+    if(current().items.some(p=>{let [a,b]=project(p.x,p.z,.55),r=scale*Math.max(...catalog[p.type].size)*.58;return Math.abs(sx-a)<w+r&&Math.abs(sy-(k?30:0)-b)<15+r}))continue
     if(sx<w||sx>W-w||sy<65||sy>H-30||seen.some(([a,b,c])=>Math.abs(sx-a)<w+c&&Math.abs(sy-(k?32:0)-b)<28))continue
     if(k)btn.classList.toggle('active',focusId===k)
     btn.style.left=sx+'px';btn.style.top=sy+'px';btn.hidden=false;seen.push([sx,sy-(k?32:0),w])
@@ -2074,7 +2051,7 @@ const walker={x:-10,z:8.4,yaw:Math.PI/2,pitch:-.08}
 // A rate of 1 preserves the original controls. Store preferences separately
 // from the layout so importing or switching plans leaves them unchanged.
 const navigationRates=(()=>{
-  const storage='tsala-essai-navigation-fr-v1'
+  const storage='tsala-visite-navigation-fr-v1'
   const defaults={move:1.6,camera:1.7},rates={...defaults}
   try{
     const saved=JSON.parse(localStorage.getItem(storage))
@@ -2169,7 +2146,7 @@ function stopWalking(){
 }
 function goToStart(id){
   stopWalking();setBlocks()
-  let [x,z,yaw,pitch]=id===3&&current().example===1?[-18.72,15,-Math.PI/2,-.15]:id===1&&current().example===0?[9.1,3.52,2.3,-.17]:walkPoints[id]
+  let [x,z,yaw,pitch]=walkPoints[id]
   if(!passable(x,z)){
     let p=nearest(x,z,3.4)
     if(!p){p=nearest(-10,8.4,8)}
@@ -2325,9 +2302,8 @@ const catalog={
   dj:{name:'Régie DJ',size:[2,.8],icon:'music',info:'2 × 0,80 m'},
   arch:{name:'Arche de cérémonie',size:[2.4,.65],icon:'arch',info:'2,40 × 0,65 m'}
 }
-const storageKey='tsala-essai-fr-v1',legacyStorageKey='tsala-essai-fr-ancien'
-const examples=[{"name":"Repas en salle","items":[{"type":"set","x":10.7,"z":5.5,"a":1.5707963267948966},{"type":"set","x":10.7,"z":7.3,"a":1.5707963267948966},{"type":"set","x":10.7,"z":9.1,"a":1.5707963267948966},{"type":"set","x":15.85,"z":5.5,"a":1.5707963267948966},{"type":"set","x":15.85,"z":7.3,"a":1.5707963267948966},{"type":"set","x":15.85,"z":9.1,"a":1.5707963267948966},{"type":"set","x":15.85,"z":10.9,"a":1.5707963267948966},{"type":"round80","x":-12,"z":19,"a":0},{"type":"round80","x":-19,"z":19,"a":0},{"type":"round70","x":-15.5,"z":17,"a":0},{"type":"round70","x":-22.5,"z":17,"a":0},{"type":"round80","x":-12,"z":11,"a":0},{"type":"round80","x":-19,"z":11,"a":0},{"type":"round70","x":-15.5,"z":13,"a":0},{"type":"round70","x":-22.5,"z":13,"a":0}],"example":0},{"name":"Cérémonie au jardin","items":[{"type":"arch","x":-29.5,"z":15,"a":1.5707963267948966},{"type":"chair","x":-25.5,"z":16.1,"a":1.5707963267948966},{"type":"chair","x":-25.5,"z":16.75,"a":1.5707963267948966},{"type":"chair","x":-25.5,"z":17.4,"a":1.5707963267948966},{"type":"chair","x":-25.5,"z":18.05,"a":1.5707963267948966},{"type":"chair","x":-25.5,"z":13.9,"a":1.5707963267948966},{"type":"chair","x":-25.5,"z":13.25,"a":1.5707963267948966},{"type":"chair","x":-25.5,"z":12.6,"a":1.5707963267948966},{"type":"chair","x":-25.5,"z":11.95,"a":1.5707963267948966},{"type":"chair","x":-24.4,"z":16.1,"a":1.5707963267948966},{"type":"chair","x":-24.4,"z":16.75,"a":1.5707963267948966},{"type":"chair","x":-24.4,"z":17.4,"a":1.5707963267948966},{"type":"chair","x":-24.4,"z":18.05,"a":1.5707963267948966},{"type":"chair","x":-24.4,"z":13.9,"a":1.5707963267948966},{"type":"chair","x":-24.4,"z":13.25,"a":1.5707963267948966},{"type":"chair","x":-24.4,"z":12.6,"a":1.5707963267948966},{"type":"chair","x":-24.4,"z":11.95,"a":1.5707963267948966},{"type":"chair","x":-23.3,"z":16.1,"a":1.5707963267948966},{"type":"chair","x":-23.3,"z":16.75,"a":1.5707963267948966},{"type":"chair","x":-23.3,"z":17.4,"a":1.5707963267948966},{"type":"chair","x":-23.3,"z":18.05,"a":1.5707963267948966},{"type":"chair","x":-23.3,"z":13.9,"a":1.5707963267948966},{"type":"chair","x":-23.3,"z":13.25,"a":1.5707963267948966},{"type":"chair","x":-23.3,"z":12.6,"a":1.5707963267948966},{"type":"chair","x":-23.3,"z":11.95,"a":1.5707963267948966},{"type":"chair","x":-22.2,"z":16.1,"a":1.5707963267948966},{"type":"chair","x":-22.2,"z":16.75,"a":1.5707963267948966},{"type":"chair","x":-22.2,"z":17.4,"a":1.5707963267948966},{"type":"chair","x":-22.2,"z":18.05,"a":1.5707963267948966},{"type":"chair","x":-22.2,"z":13.9,"a":1.5707963267948966},{"type":"chair","x":-22.2,"z":13.25,"a":1.5707963267948966},{"type":"chair","x":-22.2,"z":12.6,"a":1.5707963267948966},{"type":"chair","x":-22.2,"z":11.95,"a":1.5707963267948966},{"type":"chair","x":-21.1,"z":16.1,"a":1.5707963267948966},{"type":"chair","x":-21.1,"z":16.75,"a":1.5707963267948966},{"type":"chair","x":-21.1,"z":17.4,"a":1.5707963267948966},{"type":"chair","x":-21.1,"z":18.05,"a":1.5707963267948966},{"type":"chair","x":-21.1,"z":13.9,"a":1.5707963267948966},{"type":"chair","x":-21.1,"z":13.25,"a":1.5707963267948966},{"type":"chair","x":-21.1,"z":12.6,"a":1.5707963267948966},{"type":"chair","x":-21.1,"z":11.95,"a":1.5707963267948966},{"type":"chair","x":-20,"z":16.1,"a":1.5707963267948966},{"type":"chair","x":-20,"z":16.75,"a":1.5707963267948966},{"type":"chair","x":-20,"z":17.4,"a":1.5707963267948966},{"type":"chair","x":-20,"z":18.05,"a":1.5707963267948966},{"type":"chair","x":-20,"z":13.9,"a":1.5707963267948966},{"type":"chair","x":-20,"z":13.25,"a":1.5707963267948966},{"type":"chair","x":-20,"z":12.6,"a":1.5707963267948966},{"type":"chair","x":-20,"z":11.95,"a":1.5707963267948966},{"type":"round80","x":1.6,"z":3,"a":0},{"type":"round80","x":4.1,"z":3,"a":0},{"type":"round80","x":1.6,"z":12.5,"a":0},{"type":"round80","x":4.1,"z":12.5,"a":0},{"type":"round80","x":1.6,"z":17.8,"a":0},{"type":"round80","x":4.1,"z":17.8,"a":0}],"example":1},{"name":"Plan libre","items":[],"example":2}]
-let doc={version:2,active:0,plans:structuredClone(examples)},past=[],future=[],ghost=null,overlaps=new Set(),objects=[]
+const storageKey='tsala-visite-fr-v1',legacyStorageKey='tsala-visite-fr-ancien'
+let doc={version:2,active:0,plans:[{name:'Plan A',items:[]}]},past=[],future=[],ghost=null,overlaps=new Set(),objects=[]
 function current(){return doc.plans[doc.active]}
 // Move centres within their original rooms. Furniture dimensions and
 // rotations are independent of the revised floor plan.
@@ -2377,11 +2353,11 @@ function migrationNotice(){toast('Plans adaptés aux nouvelles dimensions. Véri
 try{
   // Write only to v2. Retain the original v1 plans as an untouched backup.
   const saved=localStorage.getItem(storageKey)??localStorage.getItem(legacyStorageKey)
-  if(saved){doc=parseDoc(saved,migrationNotice);const prev=JSON.parse(saved);doc.plans.forEach((p,i)=>{const n=prev.plans[i].example;if(Number.isInteger(n)&&examples[n])p.example=n})}
+  if(saved)doc=parseDoc(saved,migrationNotice)
 }catch{}
 function save(){
   $('undo').disabled=past.length===0;$('redo').disabled=future.length===0
-  $('layoutName').textContent=(current().name===examples[current().example]?.name?['Repas','Cérémonie','Plan libre'][current().example]:current().name)
+  $('layoutName').textContent=current().name
   try{localStorage.setItem(storageKey,JSON.stringify(doc));$('status').innerHTML=icon('check')+'Enregistré ici'}
   catch{$('status').textContent='Exportez pour conserver le plan'}
 }
@@ -2436,10 +2412,9 @@ function stock(){
   return count
 }
 function showCatalog(){
-  showExampleInfo()
   let count=stock()
   $('catalog').innerHTML=Object.entries(catalog).map(([id,o])=>{
-    const title={set:'Tables avec chaises',oak:'Mobilier sur place',floor:'Exemples d’options'}[id]
+    const title={set:'Tables avec chaises',oak:'Mobilier sur place',floor:'Éléments facultatifs'}[id]
     return (title?'<h3>'+title+'</h3>':'')+'<button data-type="'+id+'" class="'+(pending===id?'active':'')+'"><span class="badge">'+icon(o.icon)+'</span><span><b>'+o.name+'</b><small>'+o.info+'</small></span>'+(o.qty?'<span class="stock '+(count[id]>o.qty?'warn':'')+'">'+count[id]+'/'+o.qty+'</span>':'')+'</button>'
   }).join('')
   for(let b of $('catalog').querySelectorAll('button'))b.onclick=()=>prepare(b.dataset.type)
@@ -2794,76 +2769,13 @@ $('exportPNG').onclick=()=>{
   sheet.toBlob(blob=>download(blob,'La-Tsala-'+view+'.png'),'image/png')
 }
 new ResizeObserver(resize).observe(map)
-// The demonstration has its own storage and two editable examples.
-
-function countSeats(plan){
-  return plan.items.reduce((n,p)=>n+(catalog[p.type].base?6:p.type==='chair'?1:0),0)
-}
-function chooseExample(which){
-  let idx=doc.plans.findIndex(p=>p.example===which)
-  if(idx<0){
-    if(doc.plans.length>=100){toast('Vous avez atteint la limite de 100 plans.');return}
-    remember()
-    idx=doc.plans.push(structuredClone(examples[which]))-1
-  }
-  stopWalking();cancelMode();closeMenus()
-  doc.active=idx;refresh()
-  panel(false);focusZone([1,3,0][which])
-}
-function updateExamples(){
-  const panel=$('examples')
-  const show=view!=='walk'&&$('furnish').hidden&&selection<0&&!pending&&!tool
-  panel.hidden=!show
-  if(!show)return
-  for(const btn of panel.children){
-    let i=+btn.dataset.example, plan=doc.plans.find(x=>x.example===i)||examples[i]
-    const active=current().example===i, total=countSeats(plan)
-    btn.setAttribute('aria-pressed',String(active))
-    const count=btn.querySelector('small')
-    const next=total?total+' pl.':''
-    if(count.textContent!==next)count.textContent=next
-    count.hidden=!total
-  }
-}
-for(const b of $('examples').children)b.onclick=()=>chooseExample(+b.dataset.example)
-$('resetExamples').onclick=()=>{
-  confirmChange('Rétablir les deux exemples ?','Les modifications du repas et de la cérémonie seront remplacées. Vos autres plans seront conservés.','Rétablir',()=>{
-    if(doc.plans.filter(p=>p.example!==0&&p.example!==1).length>98){toast('La limite est de 100 plans.');return}
-    remember()
-    doc.plans=[...structuredClone(examples.slice(0,2)),...doc.plans.filter(p=>p.example!==0&&p.example!==1)]
-    doc.active=0;chooseExample(0)
-    toast('Exemples rétablis.')
-  })
-}
-function showExampleInfo(){
-  const plan=current(),s=stock(),count=s.chair,t=s.oak+s.fold,a=s.round80+s.round70+s.square
-  $('planTitle').textContent=plan.name
-  $('planStats').textContent=(count?[count+' place'+(count>1?'s':'')]:[]).concat(t?[t+' table'+(t>1?'s':'')]:[],a?[a+' table'+(a>1?'s':'')+' haute'+(a>1?'s':'')]:[]).join(' · ')||'Sélectionnez du mobilier pour commencer.'
-}
-function showcase(){
-  if(view!=='three'||prefs.roof)return false
-  const meal=current().example===0&&focusId===1
-  const garden=current().example===1&&focusId===3
-  if(!meal&&!garden)return false
-  const tall=W/H<.94
-  tx=meal?13.46:-23.5;tz=meal?8.48:15;ty=.98
-  az=meal?(tall?-.26:-1.06):(tall?.92:1.04)
-  el=meal?.94:.84
-  const roomH=H-Math.min(H*.27,mobile()?138:97)
-  scale=Math.min(W/(tall?13.9:17.9),roomH/(tall?14.8:12.65))*(garden?1.12:1)
-  requestDraw();return true
-}
-function startDemo(){
-  showZone();refresh();mode('three');resize()
-  focusZone([1,3,0][current().example]??0)
-}
 $('alpineView').onclick=()=>{
   focusId=3;mode('walk');showZone()
   const p=nearest(-17,10.5,5)
   if(p)Object.assign(walker,{x:p[0],z:p[1],yaw:-2.10,pitch:.077})
   requestDraw()
 }
-startDemo()
+showZone();refresh();mode('three');resize();focusZone(0)
 
 
 </script>
