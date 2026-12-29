@@ -294,6 +294,62 @@ header{background:var(--ink)}
 @media(min-width:961px) and (min-height:481px){.demoCredit{display:none}}
 
 
+/* Venue entrance */
+:root{--ink:#49362e;--sheet:#f4f1e7;--line:#cec4b4;--pencil:#766458;--red:#935640;--signal:#efbf96}
+header{background:#624c44}
+.brand{font-weight:700;letter-spacing:-.7px}
+.brand svg{color:currentColor}
+.tabs button,#zones button b{letter-spacing:-.22px}
+#zones button.active .num,.num{font-family:inherit}
+.tools,#nav,#mobile{border-color:var(--line);background:#fffdf9}
+#heroTitle{font:600 15px Arial;letter-spacing:0;text-transform:none}
+#intro p{color:#665248}
+#sign,#welcome{display:none}
+.front{--head:85px;--foot:0px;color:#624c44}
+.front>header,.front footer,.front aside,.front #map>:is(#labels,#top,#nav,#scale,#mobile,#mini){display:none!important}
+.front #sign{height:var(--head);margin-inline:4.2vw;display:flex;align-items:center;border-bottom:1px solid #624c4444;justify-content:space-between}
+#sign .wordmark{display:flex;align-items:center;gap:12px;font:700 21px Arial;letter-spacing:-.8px}
+.wordmark svg{height:28px;width:44px}
+#sign span+span{font:16px Georgia,serif}
+.front main{width:100%;padding:0 2vw 0 4.2vw}
+.front #welcome{width:clamp(268px,24vw,430px);display:flex;margin-right:1vw;flex-direction:column;justify-content:center}
+#welcome h1{font:700 clamp(49px,5.7vw,98px)/1 Arial;letter-spacing:-.06em;margin:0 0 46px}
+#visitList button{width:100%;justify-content:space-between;font:20px Arial;padding:19px 0;border-top:1px solid var(--line)}
+#visitList button:last-child{border-bottom:1px solid var(--line)}
+#visitList button:hover{color:var(--red)}
+#visitList svg{width:20px;height:20px}
+#editPlace{margin-top:46px;font-size:15px;font-weight:700;background:#935640;color:white;letter-spacing:.15px;padding:0 22px;height:51px;border-radius:26px;align-self:start;gap:24px}
+#editPlace:hover{background:#624c44}
+#editPlace svg{width:20px;height:20px}
+@media(min-width:801px) and (max-height:620px){.front{--head:58px}#welcome h1{margin-bottom:15px;font-size:45px}#editPlace{margin-top:20px}#visitList button{padding:10px 0}}
+@media(max-width:800px) and (orientation:portrait){
+ .front{--head:62px}
+ .front main{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-columns:100%;padding:0 0 max(24px,env(safe-area-inset-bottom))}
+ .front #welcome{display:contents}
+ #welcome h1{grid-row:1;justify-self:center;font-size:clamp(36px,5.7dvh,67px);margin:3.4dvh 0 0}
+ .front #map{grid-row:2;grid-column:1}
+ #visitList{grid-row:3;display:flex;margin:0 5vw;gap:7px;justify-content:space-between}
+ #visitList button{font-size:16px;padding:6px 0 13px;width:auto;gap:4px;border:none!important}
+ #visitList svg{width:16px;height:16px}
+ #editPlace{grid-row:4;justify-self:stretch;margin:9px 5vw 0;height:49px;font-size:14px;gap:17px}
+ .front #sign{margin-inline:5vw}
+ #sign .wordmark{font-size:18px;gap:6px}.wordmark svg{width:34px}
+ #sign span+span{font-size:14px}
+}
+@media(max-width:800px) and (orientation:landscape){
+ .front{--head:44px}
+ .front #welcome{width:30vw}
+ #welcome h1{font-size:33px;margin:0 0 15px}
+ #visitList button{font-size:15px;padding:7px 0}
+ #editPlace{font-size:12px;margin-top:16px;gap:4px;height:34px;padding:0 14px}
+ #sign .wordmark{font-size:16px}.wordmark svg{width:33px}
+}
+@media(max-height:650px) and (orientation:portrait){
+ #welcome h1{margin-top:13px}
+ #visitList button{font-size:14px}
+ #editPlace{height:42px;margin-top:1px}
+}
+
 </style>
 </head>
 <body>
@@ -335,7 +391,18 @@ header{background:var(--ink)}
    </div></div>
  </div>
 </header>
+<div id="sign"><span class="wordmark"><svg viewBox="0 0 54 36" aria-hidden="true" fill="currentColor">
+    <path d="M0 8 22 1l32 5v5L22 6 0 13z"/>
+    <path d="M1 15 5 13.8V32L1 34zm7-2 4-1.3V30l-4 1.2zm7-2.3 4-1.3V28l-4 1.2zm7-2.3 4 .6v19l-4-.65zm7 1.1 4 .62v19l-4-.62zm7 1.1 4 .62v19l-4-.62zm7 1.1 4 .62v19l-4-.62zm7 1.1 4 .62v19l-4-.62z"/>
+   </svg> FOL’TERRES</span><span>Fully, Valais</span></div>
 <main>
+<section id="welcome"><h1>La Tsâla</h1>
+<div id="visitList">
+<button data-see="1">La salle <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20 20 4M6 4h14v14"/></svg></button>
+<button data-see="2">La véranda <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20 20 4M6 4h14v14"/></svg></button>
+<button data-see="3">Le jardin <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20 20 4M6 4h14v14"/></svg></button>
+</div><button id="editPlace">AMÉNAGER LA SALLE <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></button></section>
+
  <aside id="side">
   <div class="tabs"><button id="venueTab" class="active">Espaces</button><button id="addTab">Mobilier</button><button data-i="collapse" id="closeMobile" title="Masquer le volet"></button></div>
   <section id="explore">
@@ -1359,82 +1426,6 @@ function buildItem(h, parent, type) {
     const outline = profile.map(([k, y]) => new T.Vector2(r * k, y));
     solid(new T.LatheGeometry(outline, 24), linen, 0, 0, 0);
     post(0, 1.083, 0, r, r, 0.034, linen, 24);
-  } else if (type === 'floor') {
-    // Modular parquet panels alternate grain direction, with a slim brass border.
-    board(0, 0.014, 0, 4, 0.028, 4, edge);
-    for (const s of [-1, 1]) {
-      board(1.974 * s, 0.033, 0, 0.052, 0.01, 4, brass);
-      board(0, 0.033, 1.974 * s, 3.896, 0.01, 0.052, brass);
-    }
-    const pitch = 3.896 / 6;
-    const palette = [0xebcd9e, 0xce9966, 0xc99361, 0xe6c292, 0xb88154, 0xe9c89b];
-    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) {
-      const alongX = (i + j) % 2 === 0;
-      for (let k = -1; k <= 1; ++k) {
-        const shade = palette[(i * 2 + j * 4 + k * 2 + (alongX ? 3 : 4)) % 6];
-        board((i - 2.5 + (alongX ? 0 : k / 3)) * pitch, 0.033,
-          (j - 2.5 + (alongX ? k / 3 : 0)) * pitch,
-          pitch / (alongX ? 1 : 3) - 0.003, 0.01,
-          pitch / (alongX ? 3 : 1) - 0.003, shade);
-      }
-    }
-  } else if (type === 'dj') {
-    board(0, 0.047, 0, 1.74, 0.094, 0.64, iron);
-    board(0, 0.47, 0, 1.92, 0.812, 0.73, 0x454b45);
-    for (let i = -13; i <= 13; i++) {
-      board(i * 0.07, 0.47, 0.379, 0.047, 0.804, 0.028, lightWood);
-    }
-    board(0, 0.9, 0, 2, 0.048, 0.8, edge);
-    board(0, 0.961, -0.025, 1.25, 0.074, 0.52, iron);
-    for (const s of [-1, 1]) {
-      const x = 0.824 * s;
-      board(x, 1.153, 0.117, 0.274, 0.458, 0.31, iron);
-      for (const [y, radius] of [[1.075, 0.107], [1.276, 0.046]]) {
-        post(x, y, 0.277, radius, radius, 0.019, ink, 16).rotation.x = Math.PI / 2;
-        post(x, y, 0.29, radius * 0.39, radius * 0.39, 0.015, 0x747870, 12).rotation.x = Math.PI / 2;
-      }
-      post(s * 0.389, 1.01, -0.061, 0.169, 0.169, 0.024, 0xa8a593, 24);
-      post(s * 0.389, 1.025, -0.061, 0.15, 0.15, 0.007, ink, 24);
-      post(s * 0.389, 1.03, -0.061, 0.051, 0.051, 0.004, brass, 12);
-      board(s * 0.389, 1.002, 0.158, 0.22, 0.008, 0.054, 0x8dbdb5);
-    }
-    for (let i = -2; i <= 2; i++) {
-      board(i * 0.057, 1.003, -0.08, 0.018, 0.01, 0.21, ink);
-      board(i * 0.057, 1.017, -0.08 + 0.065 * Math.sin(i * 2), 0.038, 0.018, 0.021, 0xe8dbc9);
-    }
-  } else if (type === 'arch') {
-    // The two hoops share a straight spring line. Ornament stays inside the feet.
-    const radius = 1.025, spring = 1.33;
-    const hoop = new T.TorusGeometry(radius, 0.025, 6, 36, Math.PI);
-    for (const s of [-1, 1]) {
-      board(s * radius, 0.029, 0, 0.35, 0.058, 0.65, edge);
-      solid(hoop, brass, 0, spring, s * 0.072);
-      for (const end of [-1, 1]) {
-        post(s * radius, spring / 2, end * 0.072, 0.025, 0.025, spring, brass, 8);
-      }
-    }
-    const petal = new T.IcosahedronGeometry(1, 0);
-    const leaves = [0x587252, 0x768e66, 0x39593f, 0x99a880];
-    const blooms = [0xfff4dc, 0xf0b9a5, 0xfff8ed, 0xe6c0a1];
-    function bouquet(x, y, z, seed) {
-      for (let n = 0; n < 9; n++) {
-        const a = n * 2.4 + seed;
-        const leaf = n < 5;
-        const p = solid(petal, (leaf ? leaves : blooms)[(n + seed) % 4],
-          x + Math.cos(a) * (leaf ? 0.052 : 0.064),
-          y + Math.sin(a) * (leaf ? 0.091 : 0.079),
-          z + (leaf ? 0 : 0.102) + 0.029 * Math.sin(a * 5));
-        if (leaf) p.scale.set(0.052, 0.127, 0.053);
-        else p.scale.setScalar(n === 6 ? 0.084 : 0.061);
-        p.rotation.set(Math.sin(a), Math.cos(a), a);
-      }
-    }
-    for (let i = 0; i < 7; i++) {
-      const angle = 1.79 + 0.177 * i;
-      bouquet(radius * Math.cos(angle), spring + radius * Math.sin(angle), 0.062, i);
-    }
-    for (let i = 0; i < 3; i++) bouquet(1.01, 1.15 + 0.145 * i, 0.055, i + 1);
-    for (let i = 0; i < 3; i++) bouquet(-1, 0.19 + 0.148 * i, 0.057, i + 2);
   } else {
     throw new Error('Unknown venue item ' + type);
   }
@@ -1729,7 +1720,7 @@ function about(){
    <p>Le plan cadastral et l’orthophoto SWISSIMAGE donnent un contour extérieur d’environ 19,2 × 21,5 m. Les surfaces et la cote de 10 m du guide ont servi à ajuster la maquette à partir des fenêtres, des piliers et des tables visibles sur les photos.</p>
    <p>La terrasse longe le jardin sur environ 21 m. Sa largeur passe de 5,6 à 8,6 m. La grande salle mesure environ 10 m de large et sa profondeur varie de 9,2 à 12,3 m à hauteur du hall d’entrée.</p>
    <p>Pour afficher les dimensions, choisissez un espace dans le mode Plan. La position des équipements de cuisine et des cloisons de l’entrée, de l’annexe, des WC et du local privé reste approximative.</p>
-   <p>Les éléments de décoration et les accessoires proposés dans le catalogue sont donnés à titre indicatif.</p><h3>Relief alpin</h3><p>Les reliefs visibles depuis le jardin sont issus du modèle <a href="https://www.swisstopo.admin.ch/en/height-model-swissaltiregio" target="_blank" rel="noreferrer">swissALTIRegio</a> de swisstopo. Le terrain a été simplifié pour la 3D. La végétation, les couleurs et l’enneigement sont illustratifs.</p><details class="alpsCredits"><summary>Sources du modèle de terrain</summary><p>Bundesamt für Landestopografie swisstopo; Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1). Istituto Nazionale di Geofisica e Vulcanologia (INGV). https://doi.org/10.13127/tinitaly/1.1; DGM Österreich, geoland.at; DGM1, Bayerische Vermessungsverwaltung – www.geodaten.bayern.de; DGM1, Baden-Württemberg: LGL, www.lgl-bw.de, dl-de/by-2-0; RGEAlti, Institut National de l’information géographique et forestière, données originales téléchargées sur https://geoservices.ign.fr/rgealti#telechargement5m, mise à jour du juillet 2023
+   <h3>Relief alpin</h3><p>Les reliefs visibles depuis le jardin sont issus du modèle <a href="https://www.swisstopo.admin.ch/en/height-model-swissaltiregio" target="_blank" rel="noreferrer">swissALTIRegio</a> de swisstopo. Le terrain a été simplifié pour la 3D. La végétation, les couleurs et l’enneigement sont illustratifs.</p><details class="alpsCredits"><summary>Sources du modèle de terrain</summary><p>Bundesamt für Landestopografie swisstopo; Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1). Istituto Nazionale di Geofisica e Vulcanologia (INGV). https://doi.org/10.13127/tinitaly/1.1; DGM Österreich, geoland.at; DGM1, Bayerische Vermessungsverwaltung – www.geodaten.bayern.de; DGM1, Baden-Württemberg: LGL, www.lgl-bw.de, dl-de/by-2-0; RGEAlti, Institut National de l’information géographique et forestière, données originales téléchargées sur https://geoservices.ign.fr/rgealti#telechargement5m, mise à jour du juillet 2023
 </p></details><h3>Jardin</h3>
    <p>Suisse Tourisme indique un jardin de 1 000 m². L’orthophoto SWISSIMAGE de 2023 (© swisstopo) suggère environ 42 à 45 m de la baie vitrée au chemin et 28 à 30 m de la haie à la terrasse voisine. Le gravier s’étend sur environ 12 m depuis la façade.</p>
    <p>Le jardin se rétrécit près de la rocaille. Le pavillon sert de repère visuel. Confirmez auprès de l’équipe de La Tsâla les limites de l’espace loué et la place disponible pour une tente.</p>
@@ -1803,7 +1794,7 @@ function fit(id=0){
   let rw=w*c+d*s, rh=(d*c+w*s)*Math.sin(el)+(id?3.1:3.65)*Math.cos(el)
   let hor=Math.max(22,W*.046),ver=mobile()?125:Math.min(H*.135,115)
   scale=Math.min((W-hor*2)/rw,Math.max(90,H-ver)/rh)
-  if(!id && view==='three' && W/H>1.18)scale*=1.045
+  if(!id && view==='three' && W/H>1.18)scale*=1.045; if(!id&&document.body.classList.contains('front'))scale=Math.min(W*.964/rw,H*.965/rh)
   requestDraw()
 }
 function updateCamera(){
@@ -2298,11 +2289,9 @@ const catalog={
   round80:{name:'Table haute ronde',size:[.8,.8],icon:'round',info:'Ø 80 cm · haut. 110 cm',qty:7},
   round70:{name:'Table haute ronde',size:[.7,.7],icon:'round',info:'Ø 70 cm · haut. 110 cm',qty:6},
   square:{name:'Table haute carrée',size:[.7,.7],icon:'table',info:'70 × 70 cm · haut. 103 cm',qty:4},
-  floor:{name:'Piste de danse',size:[4,4],icon:'grid',info:'4 × 4 m'},
-  dj:{name:'Régie DJ',size:[2,.8],icon:'music',info:'2 × 0,80 m'},
-  arch:{name:'Arche de cérémonie',size:[2.4,.65],icon:'arch',info:'2,40 × 0,65 m'}
+
 }
-const storageKey='tsala-visite-fr-v1',legacyStorageKey='tsala-visite-fr-ancien'
+const storageKey='tsala-visite-fr-v2',legacyStorageKey='tsala-visite-fr-v1'
 let doc={version:2,active:0,plans:[{name:'Plan A',items:[]}]},past=[],future=[],ghost=null,overlaps=new Set(),objects=[]
 function current(){return doc.plans[doc.active]}
 // Move centres within their original rooms. Furniture dimensions and
@@ -2339,7 +2328,7 @@ function parseDoc(s,onMigrate){
   if(!d||![1,2].includes(d.version)||!Array.isArray(d.plans)||d.plans.length<1||d.plans.length>100||!Number.isInteger(d.active)||!d.plans[d.active])throw new Error()
   let plans=d.plans.map(p=>{
     if(typeof p.name!=='string'||!Array.isArray(p.items)||p.items.length>400)throw new Error()
-    let items=p.items.map(({x,z,a,type})=>{
+    let items=p.items.filter(item=>!['floor','dj','arch'].includes(item?.type)).map(({x,z,a,type})=>{
       if(typeof type!=='string'||!Object.hasOwn(catalog,type)||![x,z,a].every(Number.isFinite)||x<site.left||x>site.right||z<site.back||z>site.front)throw new Error()
       if(d.version===1)[x,z]=migratePosition(x,z)
       return {type,x,z,a}
@@ -2414,7 +2403,7 @@ function stock(){
 function showCatalog(){
   let count=stock()
   $('catalog').innerHTML=Object.entries(catalog).map(([id,o])=>{
-    const title={set:'Tables avec chaises',oak:'Mobilier sur place',floor:'Éléments facultatifs'}[id]
+    const title={set:'Tables avec chaises',oak:'Mobilier sur place'}[id]
     return (title?'<h3>'+title+'</h3>':'')+'<button data-type="'+id+'" class="'+(pending===id?'active':'')+'"><span class="badge">'+icon(o.icon)+'</span><span><b>'+o.name+'</b><small>'+o.info+'</small></span>'+(o.qty?'<span class="stock '+(count[id]>o.qty?'warn':'')+'">'+count[id]+'/'+o.qty+'</span>':'')+'</button>'
   }).join('')
   for(let b of $('catalog').querySelectorAll('button'))b.onclick=()=>prepare(b.dataset.type)
@@ -2777,6 +2766,25 @@ $('alpineView').onclick=()=>{
 }
 showZone();refresh();mode('three');resize();focusZone(0)
 
+
+
+;function entrance(on){
+  releaseLook();stopWalking();cancelMode();closeMenus();panel(false)
+  document.body.classList.toggle('front',on)
+  if(on){mode('three');prefs.roof=false;layers();focusZone(0)}
+  resize()
+  if(on)fit(0)
+}
+$('home').onclick=()=>entrance(true)
+$('home').title='Retour à l’accueil'
+for(const item of document.querySelectorAll('[data-see]'))item.onclick=()=>{
+  const i=+item.dataset.see;entrance(false);focusZone(i)
+  if(i===3)$('alpineView').click()
+  else mode('walk')
+  resize()
+}
+$('editPlace').onclick=()=>{entrance(false);mode('plan');focusZone(1);panel(true,true);resize();fit(1)}
+entrance(true)
 
 </script>
 </body></html>
