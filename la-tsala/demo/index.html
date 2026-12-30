@@ -572,6 +572,125 @@ body.lapseOpen #map>:not(#scene),body.lapseOpen>header,body.lapseOpen>footer{dis
 }
 @media(max-width:374px) and (orientation:portrait){.front #welcome h1{font-size:31px}.front #welcome #visitTour{font-size:11px}}
 
+#sunMenu #startStudy{width:100%;justify-content:center;gap:12px;border:1px solid #b8a695;min-height:39px;margin:-5px 0 12px;color:#503326}
+#studyMap{width:100%;height:auto;aspect-ratio:50/32;display:block;cursor:crosshair;touch-action:none;user-select:none}
+#shadeStudy{width:min(1120px,calc(100% - 32px));max-width:none;max-height:calc(100% - 32px);max-height:calc(100dvh - 32px);background:#faf8f0;padding:0;border:0;color:#3f3028;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;box-shadow:0 12px 54px #12121238;font:14px/1.35 Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+body.lapseOpen #shadeStudy,body.lapseOpen #shadeStudy::backdrop{visibility:hidden;pointer-events:none}
+#shadeStudy::backdrop{background:#21161090}
+.studySheet{padding:24px 30px 18px}
+.studyHead,.studyNote,.studyRow,.studyLegend,.studyActions{display:flex;align-items:center;gap:14px}
+.studyHead,.studyNote{justify-content:space-between}
+.studyHead small{font-size:12px;letter-spacing:.045em;color:#7f6556}
+#shadeStudy h2{font:normal 34px/1.18 Georgia,serif;letter-spacing:-1px;margin:2px 0 0}
+#shadeStudy #studyExit{font:30px/1 Arial;width:44px;height:44px;align-self:flex-start;margin-right:-8px}
+#shadeStudy button:hover{color:#8d4021}
+#shadeStudy button:focus-visible,#shadeStudy input:focus-visible,#shadeStudy select:focus-visible{outline:2px solid #853b16;outline-offset:1px}
+.studyFields{display:flex;align-items:center;gap:14px;margin:18px 0 20px;border-block:1px solid #cfc5b6;padding:13px 0}
+.studyFields label{display:flex;align-items:center;gap:8px;color:#736356;font-size:13px;min-width:0}
+.studyFields label:last-child{margin-left:auto}
+#shadeStudy input,#shadeStudy select{appearance:auto;background:#fffdf9;padding:6px 8px;border:1px solid #cfc5b6;border-radius:0;height:38px;min-width:0;max-width:100%;font:14px Arial;color:#39281e;font-variant-numeric:tabular-nums}
+#shadeStudy input{width:146px}
+#shadeStudy input[type=time]{width:118px}
+.studyMain{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,31vw,355px);align-items:start;gap:28px}
+.studyLeft{min-width:0}
+#studyArt{position:relative;background:#e5dfd3}
+#studyLoading{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);padding:10px 18px;background:#faf8f0;box-shadow:0 1px 12px #34261124}
+.studyLegend{font-size:13px;gap:6px;margin-top:12px;white-space:nowrap}
+.studyLegend i{background:linear-gradient(90deg,#456975,#83a5ab,#c6d4ca,#f3e4ba,#f4cf83,#efb451);height:11px;width:44%;max-width:250px;margin-inline:5px}
+.studyShelter{display:flex;align-items:end;flex-wrap:wrap;gap:6px 16px;margin-top:16px;padding-top:11px;border-top:1px solid #d5cbbd;font-size:13px;color:#715c49}
+.studyShelter label{display:flex;align-items:center;gap:7px}
+.studyShelter button{height:36px;text-decoration:underline;text-underline-offset:3px}
+.shelterMessage{color:#842b11}
+@media(max-width:1120px){.studyShelter{gap:7px 12px;align-items:center}.studyShelter label{align-items:stretch;flex-direction:column;gap:3px}.studyShelter button{align-self:flex-end}}
+@media(max-width:765px){.studyShelter{margin:11px 0;padding:8px 0;border-bottom:1px solid #d5cbbd;font-size:12px}.studyShelter label:first-child:last-of-type{flex-direction:row}.studyShelter label:first-child:has(+label[hidden]){flex-direction:row;align-items:center}.studyShelter button{height:32px}}
+.studyRight{min-width:0}
+.studyInstruction{line-height:1.36;font-size:14px;max-width:330px;margin-bottom:14px}
+#studyRows{border-bottom:1px solid #d7cabb}
+#studyRows button{display:flex;align-items:stretch;flex-direction:column;width:100%;text-align:left;padding:13px 12px;gap:8px;border-top:1px solid #d7cabb}
+#studyRows button[aria-pressed=true]{background:#eee6d7}
+#studyRows button[aria-pressed=true] b{background:#422e24;color:#fffef7}
+.studyRow{gap:10px}
+.studyRow b{width:26px;line-height:24px;text-align:center;border:1px solid #644e40;border-radius:50%}
+.studyRow strong{font-size:15px;letter-spacing:-.15px}
+.studyRow em{margin-left:auto;font:20px/1 Georgia,serif;white-space:nowrap}
+.studyTimeline{display:block;height:9px;position:relative;background:#456975}
+.studyTimeline i{position:absolute;inset:0;background:#efb451}
+.studyReason{font-size:13px;color:#715c49}
+.studyActions{gap:8px;margin-top:17px}
+.studyActions button{flex:1;height:43px;border:1px solid #b7a694;font-size:14px}
+#shadeStudy #studyPlay{background:#533d31;color:#fffdf7;border-color:#533d31}
+#shadeStudy #studyPlay:hover{background:#733b23}
+.studyNote{border-top:1px solid #d5cbbd;margin-top:18px;padding-top:11px;gap:28px}
+#shadeStudy .studyNote p{font-size:12px;color:#735f51;line-height:1.5;margin:0}
+#studyReset{text-decoration:underline;text-underline-offset:4px;flex-shrink:0;font-size:13px;height:36px}
+#studyError{color:#812d16;font-size:14px;margin-bottom:12px}
+#filmPins{position:absolute;inset:0;pointer-events:none}
+#filmPins b{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;display:grid;place-items:center;line-height:1;border-radius:50%;background:#3b6977;color:#fff;border:2px solid #faf7ef;box-shadow:0 1px 4px #0005;font-size:13px}
+#filmPins b.lit{background:#f6c368;color:#301e14}
+@media(max-width:970px),(max-height:735px){
+ .studySheet{padding:15px 22px 10px}
+ #shadeStudy h2{font-size:28px}
+ .studyFields{margin:12px 0;gap:8px;padding:9px 0}
+ .studyFields label{gap:5px}
+ .studyMain{gap:20px}
+ #studyRows button{gap:6px;padding:10px}
+ .studyInstruction{font-size:13px;margin-bottom:10px}
+ .studyNote{margin-top:12px;padding-top:7px}
+ .studyActions{margin-top:11px}
+}
+@media(max-width:915px){
+ .studyFields{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.22fr}
+ .studyFields label{flex-direction:column;align-items:stretch;gap:3px}
+ .studyFields label:last-child{margin-left:0}
+ #shadeStudy input,#shadeStudy input[type=time]{width:100%}
+}
+@media(max-width:765px) and (orientation:portrait),(max-width:670px){
+ #shadeStudy{width:100%;height:100%;height:100dvh;max-height:none}
+ .studySheet{max-width:580px;margin:auto;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+ .studyMain{display:block}
+ .studyLegend{font-size:12px;margin:7px 0 13px;gap:4px}
+ .studyLegend i{width:auto;flex:1}
+ .studyInstruction{max-width:none;margin-bottom:8px}
+ #studyRows button{gap:5px;padding:7px 9px}
+ .studyRow b{line-height:20px;width:22px;font-size:12px}
+ .studyRow em{font-size:18px}
+ .studyRow strong{font-size:14px}
+ .studyTimeline{height:6px}
+ .studyReason{font-size:12px}
+ .studyNote{align-items:start;gap:12px}
+ .studyFields{grid-template-columns:auto auto;gap:6px 12px;margin:10px 0}
+ .studyFields label{flex-direction:row;align-items:center;justify-content:space-between;gap:5px;font-size:12px}
+ .studyFields label:nth-child(3){grid-row:2;grid-column:2}
+ #shadeStudy input,#shadeStudy input[type=time],#shadeStudy select{flex:1;height:37px;min-width:0;padding:3px 4px;font-size:13px}
+ #shadeStudy #studyDay{max-width:140px}
+ #shadeStudy #studyFrom,#shadeStudy #studyTo{max-width:106px}
+ #shadeStudy h2{font-size:26px}
+ #filmPins b{width:21px;height:21px;font-size:11px}
+}
+@media(max-width:420px){
+ .studyFields{grid-template-columns:1.26fr 1fr;gap:6px 8px}
+ .studyFields label{position:relative}
+ #shadeStudy select{width:110px}
+ #shadeStudy #studyDay{width:130px}
+ .studyNote{flex-direction:column;gap:0}
+}
+@media(max-width:370px){
+ .studySheet{padding-inline:10px}
+ #shadeStudy input,#shadeStudy input[type=time],#shadeStudy select{font-size:12px;padding-inline:1px}
+ .studyFields{gap:6px}
+}
+@media(max-height:520px) and (min-width:671px){
+ #shadeStudy{width:100%;height:100%;max-height:none}
+ .studyHead small{display:none}
+ .studySheet{padding:5px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
+ #shadeStudy h2{font-size:24px}
+ .studyFields{padding:5px 0;margin:0 0 8px}
+ .studyMain{grid-template-columns:1fr 295px}
+ #studyRows button{padding:6px 9px;gap:3px}
+ .studyTimeline{height:6px}
+ .studyRow b{width:20px;line-height:18px}
+}
+
 /* Venue entrance */
 :root{--ink:#49362e;--sheet:#f4f1e7;--line:#cec4b4;--pencil:#766458;--red:#935640;--signal:#efbf96}
 header{background:#624c44}
@@ -3758,9 +3877,457 @@ function makeVenueLight(){
 }
 
 ;
+// Sunlight on the lawn, in the same local coordinates as the walking camera.
+// A shadow test uses the opaque fixed solids even in a cutaway. Tables, movable
+// barrels, temporary objects and local lights never change these estimates.
+function makeLawnExposure(cover=null){
+  const T=h.THREE
+  let nodes=null,dayKey
+  const directions=new Map()
+  function build(){
+    const leaves=[],identity=new T.Matrix4(),v=new T.Vector3()
+    // Batched meshes are already in world coordinates. Only a few small
+    // indexed or transformed solids need a separate world-space buffer.
+    function add(mesh,kind){
+      if(!mesh.isMesh||!mesh.castShadow||mesh.material.transparent)return
+      const {attributes,index}=mesh.geometry,p=attributes.position
+      let a=p.array
+      if(index||!mesh.matrixWorld.equals(identity)){
+        const n=index?index.count:p.count
+        a=new Float32Array(n*3)
+        for(let i=0;i<n;i++)v.fromBufferAttribute(p,index?index.getX(i):i).applyMatrix4(mesh.matrixWorld).toArray(a,3*i)
+      }
+      // Keep nearby faces together. A packet references the original vertex
+      // array, not a second copy of every triangle in the building and trees.
+      const color=kind==='tree'&&attributes.color?.array
+      let first=0
+      function packet(end){
+        if(end===first)return
+        let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity
+        for(let k=first;k<end;k+=3){
+          const x=a[k],y=a[k+1],z=a[k+2]
+          x0=Math.min(x0,x);y0=Math.min(y0,y);z0=Math.min(z0,z)
+          x1=Math.max(x1,x);y1=Math.max(y1,y);z1=Math.max(z1,z)
+        }
+        if(y1>0)leaves.push({a,first,end,kind,x0,y0,z0,x1,y1,z1})
+      }
+      for(let i=0;i<a.length;i+=9){
+        if(color){
+          // Only garden vegetation and timber trunks. The garden batch also
+          // contains neutral river stones, a blue cabin and one movable pot.
+          const x=a[i]-pot[0],z=a[i+2]-pot[1]
+          const rx=a[i]+33.55,rz=a[i+2]-3.65
+          if((color[i]>.4&&color[i+2]>.3)||rx*rx+rz*rz<1.44||x*x+z*z<1){
+            packet(i);first=i+9;continue
+          }
+        }
+        if(i-first===36*9){packet(i);first=i}
+      }
+      packet(a.length)
+    }
+    for(const group of [h.root,h.walls,h.roof])group.traverse(o=>add(o,'building'))
+    h.garden.traverse(o=>add(o,'tree'))
+    // Depth-first order with skip offsets makes each ray allocation-free.
+    const flat=[]
+    function split(group){
+      if(!group.length)return
+      if(group.length===1){flat.push(group[0]);return}
+      let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity
+      for(const b of group){
+        x0=Math.min(x0,b.x0);y0=Math.min(y0,b.y0);z0=Math.min(z0,b.z0)
+        x1=Math.max(x1,b.x1);y1=Math.max(y1,b.y1);z1=Math.max(z1,b.z1)
+      }
+      const node={x0,y0,z0,x1,y1,z1,skip:0}
+      flat.push(node)
+      group.sort(x1-x0>z1-z0?(a,b)=>a.x0+a.x1-b.x0-b.x1:(a,b)=>a.z0+a.z1-b.z0-b.z1)
+      const mid=group.length>>1
+      split(group.slice(0,mid));split(group.slice(mid))
+      node.skip=flat.length
+    }
+    split(leaves)
+    return flat
+  }
+  function direction(day,minute){
+    if(dayKey!==day||directions.size>=2048){dayKey=day;directions.clear()}
+    let d=directions.get(minute)
+    if(d)return d
+    const s=h.sunPath(day,minute)
+    if(!s.above||s.alt<=0)d={kind:s.alt<=0?'night':'ridge'}
+    else{
+      const run=1/Math.tan(s.alt*Math.PI/180)
+      const dx=s.dx*run||1e-15,dz=s.dz*run||1e-15
+      d={dx,dz,ix:1/dx,iz:1/dz}
+    }
+    directions.set(minute,d)
+    return d
+  }
+  function sample(x,z,day,minute,y=.06,uncovered=false){
+    const ray=direction(day,minute)
+    if(ray.kind)return ray.kind
+    if(!nodes)nodes=build()
+    const {dx,dz,ix,iz}=ray
+    let closest=Infinity,result='sun'
+    for(let i=0;i<nodes.length;){
+      const b=nodes[i++]
+      const xmin=(b.x0-x)*ix,xmax=(b.x1-x)*ix,zmin=(b.z0-z)*iz,zmax=(b.z1-z)*iz
+      const enter=Math.max(0,b.y0-y,Math.min(xmin,xmax),Math.min(zmin,zmax))
+      const exit=Math.min(closest,b.y1-y,Math.max(xmin,xmax),Math.max(zmin,zmax))
+      if(enter>exit){if(b.skip)i=b.skip;continue}
+      if(b.skip)continue
+      // Project each triangle down the light ray onto the sample plane.
+      // Signed areas are barycentric weights. The positive winding matches
+      // the renderer's back-face shadow pass viewed from below.
+      const a=b.a
+      for(let j=b.first;j<b.end;j+=9){
+        const ya=a[j+1]-y,yb=a[j+4]-y,yc=a[j+7]-y
+        const ax=a[j]-x-dx*ya,az=a[j+2]-z-dz*ya
+        const bx=a[j+3]-x-dx*yb,bz=a[j+5]-z-dz*yb
+        const wc=ax*bz-az*bx
+        if(wc<0)continue
+        const cx=a[j+6]-x-dx*yc,cz=a[j+8]-z-dz*yc
+        const wa=bx*cz-bz*cx,wb=cx*az-cz*ax
+        if(wa<0||wb<0)continue
+        const area=wa+wb+wc
+        if(area<1e-12)continue
+        const height=(ya*wa+yb*wb+yc*wc)/area
+        if(height>0&&height<closest){closest=height;result=b.kind}
+      }
+    }
+    return result==='sun'&&!uncovered&&cover?.blocks(x,z,y,dx,dz)?'cover':result
+  }
+  function timeline(x,z,day,start=0,end=1440,step=5,y=.06){
+    if(!Number.isFinite(step)||step<=0||!Number.isFinite(start+end))throw RangeError('Invalid exposure interval')
+    const spans=[]
+    for(let from=start;from<end;){
+      const to=Math.min(end,from+step)
+      if(to<=from)throw RangeError('Exposure step too small')
+      const kind=sample(x,z,day,(from+to)/2,y),prev=spans[spans.length-1]
+      if(prev&&prev.kind===kind)prev.to=to
+      else spans.push({from,to,kind})
+      from=to
+    }
+    return spans
+  }
+  function dispose(){directions.clear();nodes=null}
+  return {sample,timeline,dispose}
+}
+
+;
+// Direct sun by point. The field is a coarse spatial guide and the three
+// pins are evaluated independently against the fixed geometry at 5 min steps.
+function installShadeStudy({state,light,say,fr,clock,valid,clearLink,launch}){
+  const seed=null
+  const raw=seed?.spots||[[-26,8],[-3.5,14],[-9,22.6]]
+  const spots=()=>raw.map(([x,z,en,local,w,d,a],i)=>({x,z,w,d,a,label:en?say(en,local):'Point '+'ABC'[i]}))
+  const dialog=document.createElement('dialog')
+  dialog.id='shadeStudy'
+  dialog.setAttribute('aria-labelledby','studyTitle')
+  const title=say('Sun on the lawn','Soleil sur la pelouse')
+  const explanation=say('Clear-sky estimate from the 3D model and swisstopo terrain, in local time. Trees are approximate. Furniture, temporary cover and clouds are excluded.','Estimation par ciel dégagé, en heure locale, d’après la maquette et le relief swisstopo. Arbres approximatifs. Mobilier, abris temporaires et nuages exclus.')
+  const place=say('Select A, B or C, then tap the map to move it.','Sélectionnez A, B ou C puis touchez le plan pour le déplacer.')
+  const palette=['#456975','#83a5ab','#c6d4ca','#f3e4ba','#f4cf83','#efb451']
+  const gold=palette[5],blue=palette[0],dark='#392b24',stone='#796858'
+  const heights=[say('Ground','Au sol'),say('Table · 0.8 m','Table · 0,8 m'),say('Seated · 1.2 m','Assis · 1,2 m'),say('Standing · 1.6 m','Debout · 1,6 m')]
+  const lit=say('Direct sun','Soleil direct'),blocked=say('Shade','Ombre')
+  let day,start=seed?.start??720,end=seed?.end??1140,height=.06,points=spots(),selected=0
+  let engine,field,lastKey='',job=0,dragging=null,opened=false
+  const dateText=()=>new Intl.DateTimeFormat(fr?'fr-CH':'en-GB',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(day))
+  const duration=v=>Math.floor(v/60)+' h'+(v%60?' '+String(v%60).padStart(2,'0'):'')
+  const heightText=()=>heights[$('studyHeight').selectedIndex]
+  dialog.innerHTML=`<div class="studySheet">
+    <div class="studyHead"><div><small>La Tsâla · Fully</small><h2 id="studyTitle">${title}</h2></div>
+    <button id="studyExit" aria-label="${say('Close','Fermer')}">×</button></div>
+    <div class="studyFields">
+      <label>Date<input id="studyDay" type="date" min="2000-01-01" max="2099-12-31"></label>
+      <label>${say('From','De')}<input id="studyFrom" type="time"></label>
+      <label>${say('To','À')}<input id="studyTo" type="time"></label>
+      <label>${say('Height','Hauteur')}<select id="studyHeight">${heights.map((h,i)=>'<option value="'+[.06,.8,1.2,1.6][i]+'">'+h+'</option>').join('')}</select></label>
+    </div>
+    <div id="studyError" role="alert" hidden></div>
+    <div class="studyMain">
+      <div class="studyLeft">
+        <div id="studyArt"><canvas width="1500" height="960" id="studyMap" aria-label="${title}"></canvas>
+          <span id="studyLoading" role="status">${say('Calculating…','Calcul en cours…')}</span>
+        </div>
+        <div class="studyLegend"><span>0 h</span><i></i><span id="studyMax"></span> ${say('of direct sun','de soleil direct')}</div>
+      </div>
+      <div class="studyRight">
+        <div class="studyInstruction" id="studyHow">${place}</div>
+        <div id="studyRows">${points.map((p,i)=>`<button data-spot="${i}" aria-describedby="studyHow">
+          <span class="studyRow"><b>${'ABC'[i]}</b><strong>${p.label}</strong><em></em></span>
+          <span class="studyTimeline"></span><span class="studyReason"></span></button>`).join('')}</div>
+        <div class="studyActions"><button id="studyPlay">▶  ${say('Watch in 3D','Voir en 3D')}</button><button id="studySave">${say('Save image','Image PNG')}</button></div>
+      </div>
+    </div>
+    <div class="studyNote"><p>${explanation}</p><button id="studyReset">${say('Reset points','Replacer les points')}</button></div>
+  </div>`
+  document.body.append(dialog)
+  const cover=typeof setupStudyRoof==='function'?setupStudyRoof({say,redraw:mapSun}):null
+  const notes=()=>cover?.active?cover.description()+say('. Illustrative cover only. Spot durations assume clear skies, approximate trees and no furniture or other temporary equipment.','. Abri indicatif. Durées aux points par ciel dégagé, arbres approximatifs, hors mobilier et autres équipements temporaires.'):explanation
+  const canvas=$('studyMap'),rows=Array.from(dialog.querySelectorAll('[data-spot]'))
+  const over=(x,z)=>x<-.15&&x>=-45.3&&insideSite(x,z)
+  function report(p){
+    const intervals=engine.timeline(p.x,p.z,day,start,end,5,height)
+    const sun=intervals.filter(s=>s.kind==='sun')
+    const minutes=sun.reduce((v,s)=>v+s.to-s.from,0)
+    const last=sun.at(-1)?.to
+    const describe={building:say('Building shade','Ombre du bâtiment'),tree:say('Plant shade','Ombre des arbres'),ridge:say('Behind the ridge','Soleil derrière la crête'),night:say('Night','Nuit'),sun:lit,cover:say('Canopy shade','Ombre de la toile')}
+    const detail=intervals.map(v=>clock(v.from)+'–'+clock(v.to)+'  '+describe[v.kind]).join('\n')
+    let note
+    if(!minutes)note=say('No direct sun','Sans soleil direct')
+    else if(minutes===end-start)note=say('In the sun throughout','Au soleil sur toute la période')
+    else if(last<end){
+      const shade=intervals.find(v=>v.from===last)
+      note=describe[shade.kind]+say(' from ≈ ',' vers ')+clock(last)
+    }else note=sun.length===1?say('Sun from ≈ ','Soleil dès ')+clock(sun[0].from):say('Intermittent shade','Ombre intermittente')
+    const gain=intervals.reduce((v,s)=>v+(s.kind==='cover'?s.to-s.from:0),0)
+    if(gain)note=say('Extra shade under cover · ','Ombre gagnée avec l’abri · ')+duration(gain)
+    return {minutes,note,intervals,detail}
+  }
+  const pct=m=>100*(m-start)/(end-start)+'%'
+  function compare(){
+    points.forEach((p,i)=>{
+      const {minutes,note,intervals,detail}=p.reading=report(p)
+      const el=rows[i]
+      el.querySelector('em').textContent=duration(minutes)
+      el.querySelector('.studyReason').textContent=note
+      el.title=detail
+      const bar=el.querySelector('.studyTimeline')
+      bar.replaceChildren()
+      for(const q of intervals){
+        if(q.kind!=='sun')continue
+        const part=document.createElement('i')
+        part.style.left=pct(q.from);part.style.right=pct(start+end-q.to);bar.append(part)
+      }
+      el.setAttribute('aria-pressed',i===selected)
+      el.setAttribute('aria-label','ABC'[i]+' · '+p.label+' · '+lit+' '+duration(minutes)+' · '+note)
+    })
+    draw()
+  }
+  // Drawing units are metres. The garden boundary and all reference fixtures
+  // use the same local frame as the furniture editor.
+  function draw(exporting=false){
+    const c=canvas.getContext('2d')
+    c.save();c.setTransform(30,0,0,30,46*30,3*30)
+    c.fillStyle='#e6e1d4';c.fillRect(-46,-3,50,32)
+    const polygon=(edge)=>{
+      c.beginPath();for(const [x,z] of edge)c.lineTo(x,z);c.closePath()
+    }
+    function disc(x,z,r,fill,line,w){
+      c.beginPath();c.arc(x,z,r,0,Math.PI*2);c.fillStyle=fill;c.fill()
+      if(line){c.lineWidth=w;c.strokeStyle=line;c.stroke()}
+    }
+    function label(text,x,z,font,color,angle=0){
+      c.save();c.translate(x,z);c.rotate(angle);c.font=font;c.fillStyle=color;c.textBaseline='middle';c.textAlign='center';c.fillText(text,0,0);c.restore()
+    }
+    const box=(x,z,w,d,fill)=>{c.fillStyle=fill;c.fillRect(x,z,w,d)}
+    // A small hatched section suggests the planting bed beyond the curved path.
+    c.save();polygon([...rockEdge,[-45.8,27],[-46,-3],[-30,-3]]);c.clip()
+    box(-46,-3,16.7,32,'#ced4be')
+    for(let x=-62;x<-25;x+=.59){c.beginPath();c.moveTo(x,-3);c.lineTo(x+17,29);c.lineWidth=.038;c.strokeStyle='#87947c88';c.stroke()}
+    c.restore()
+    c.save();polygon(gardenEdge);c.clip()
+    box(-46,-3,46,32,'#f4ead5')
+    if(field)c.drawImage(field,-46,-3,46,32)
+    for(let x=-45;x<0;x+=5)box(x,-3,.04,32,'#7a5f3833')
+    for(let z=0;z<29;z+=5)box(-46,z,46,.04,'#7a5f3833')
+    polygon(gravelEdge);c.fillStyle='#fff7eb45';c.fill();c.strokeStyle='#72543190';c.lineWidth=.09;c.setLineDash([.33,.25]);c.stroke()
+    c.restore()
+    polygon(gardenEdge);c.lineWidth=.11;c.strokeStyle='#504c38';c.stroke()
+    for(const [x,z] of barrelPoints)disc(x,z,.29,'#ab794f','#593e2c',.085)
+    disc(...pot,.37,'#64724b','#354935',.1)
+    for(const [x,z,r] of gardenTrees){
+      disc(x,z,.27*r,'#425f4769','#4e6e50',.085)
+      disc(x,z,.15,'#354935')
+    }
+    box(0,0,4,21,'#f9f4e7');box(0,0,.16,21,dark)
+    box(0,0,4,.15,dark);box(0,20.85,4,.15,dark)
+    for(let z=0;z<21;z+=1.4)box(0,z,.45,.12,dark)
+    label(say('Veranda','Véranda'),2.13,10.5,'1.6px Georgia',dark,-Math.PI/2)
+    box(-43.6,-.47,5,.13,dark);for(let x of [-43.6,-38.6])box(x,-.82,.11,.8,dark)
+    label('5 m',-41.1,-1.47,'1.15px Arial',dark)
+    cover?.outline(c)
+    // Markers stay usable at narrow widths without changing the saved positions.
+    const r=exporting?1:clamp(14*50/Math.max(canvas.clientWidth,1),.95,2.1)
+    for(const i of [0,1,2].filter(k=>k!==selected).concat(selected)){
+      const p=points[i],x=clamp(p.x,-46+r+.28,4-r-.28),z=clamp(p.z,-3+r+.28,29-r-.28)
+      if(x!==p.x||z!==p.z)disc(p.x,p.z,.24,dark)
+      if(i===selected&&!exporting)disc(x,z,r+.31,'#fffbec',dark,.1)
+      disc(x,z,r,dark,'#fffbec',.12)
+      label('ABC'[i],x,z+.04,'bold '+r+'px Arial','#fffef6')
+    }
+    c.restore()
+  }
+  function fail(message=''){
+    $('studyError').hidden=!message;$('studyError').textContent=message
+    $('studyPlay').disabled=!!message
+    $('studySave').disabled=!!message||!field
+  }
+  function mapSun(){
+    const key=[day,start,end,height,cover?.update(points,day,start,end,height)].join('/')
+    dialog.querySelector('.studyNote p').textContent=notes()
+    $('studyMax').textContent=duration(end-start)
+    if(lastKey===key&&field){fail();compare();return}
+    const thisJob=++job
+    field=null;fail();compare()
+    $('studyLoading').hidden=false
+    const grid=document.createElement('canvas')
+    grid.width=92;grid.height=64
+    const c=grid.getContext('2d')
+    const color=t=>{
+      const a=clamp(t,0,1)*(palette.length-1),i=Math.min(palette.length-2,Math.floor(a))
+      const rgb=k=>[1,3,5].map(o=>parseInt(palette[k].slice(o,o+2),16))
+      const left=rgb(i),right=rgb(i+1)
+      return 'rgb('+left.map((n,j)=>Math.round(n+(right[j]-n)*(a-i))).join(',')+')'
+    }
+    const colors=Array.from({length:101},(_,i)=>color(i/100))
+    let i=0
+    function more(){
+      if(!opened||job!==thisJob)return
+      const until=performance.now()+9
+      for(;i<grid.width*grid.height;i++){
+        if(i%16===0&&performance.now()>until)break
+        const u=i%grid.width,v=Math.floor(i/grid.width),x=-46+(u+.5)/2,z=-3+(v+.5)/2
+        if(!insideSite(x,z))continue
+        let total=0
+        for(let from=start;from<end;from+=10){
+          const to=Math.min(end,from+10)
+          if(engine.sample(x,z,day,(from+to)/2,height)==='sun')total+=to-from
+        }
+        c.fillStyle=colors[Math.round(100*total/(end-start))]
+        c.fillRect(u,v,1,1)
+      }
+      if(i<grid.width*grid.height){requestAnimationFrame(more);return}
+      field=grid;lastKey=key;draw()
+      $('studyLoading').hidden=true;$('studySave').disabled=!$('studyError').hidden
+    }
+    requestAnimationFrame(more)
+  }
+  function apply(){
+    const d=$('studyDay').value,a=$('studyFrom').valueAsNumber/60000,b=$('studyTo').valueAsNumber/60000
+    if(!valid(d)||!Number.isFinite(a+b)||a>=b){
+      fail(say('Choose a date and an end time later on the same day.','Choisissez une date et une heure de fin plus tard le même jour.'));return
+    }
+    day=d;start=a;end=b;height=+$('studyHeight').value
+    mapSun()
+  }
+  function point(x,z){
+    if(!over(x,z))return
+    const p=points[selected]
+    p.x=Math.round(10*x)/10;p.z=Math.round(10*z)/10
+    if(cover&&+$('roofOver').value>=0)mapSun()
+    else compare()
+  }
+  function groundPoint(e){
+    const r=canvas.getBoundingClientRect()
+    return [(e.clientX-r.left)*50/r.width-46,(e.clientY-r.top)*32/r.height-3]
+  }
+  canvas.onpointerdown=e=>{
+    if(dragging!=null||e.button!==0)return
+    const [x,z]=groundPoint(e)
+    const d=points.map(p=>Math.hypot(p.x-x,p.z-z))
+    const nearest=Math.min(...d)
+    const near=nearest<Math.max(1.15,18*50/canvas.clientWidth)
+    if(!near&&!over(x,z))return
+    if(near){selected=d.indexOf(nearest);compare()}
+    else point(x,z)
+    dragging=e.pointerId
+    canvas.setPointerCapture(dragging)
+  }
+  canvas.onpointermove=e=>{if(dragging===e.pointerId)point(...groundPoint(e))}
+  canvas.onlostpointercapture=canvas.onpointercancel=()=>{dragging=null}
+  rows.forEach((b,i)=>{
+    b.onclick=()=>{selected=i;compare()}
+    b.onkeydown=e=>{
+      const delta={ArrowLeft:[-.5,0],ArrowRight:[.5,0],ArrowUp:[0,-.5],ArrowDown:[0,.5]}[e.key]
+      if(delta){e.preventDefault();selected=i;point(points[i].x+delta[0],points[i].z+delta[1])}
+    }
+  })
+  for(const id of ['studyDay','studyFrom','studyTo','studyHeight'])$(id).onchange=apply
+  $('studyReset').onclick=()=>{points=spots();selected=0;if(cover)cover.reset();else compare()}
+  $('studyPlay').onclick=()=>launch(start,false,{start,end,day,height,points,engine,cover})
+  $('studySave').onclick=()=>{
+    if(!field)return
+    const sheet=document.createElement('canvas')
+    sheet.width=1980;sheet.height=1160
+    const c=sheet.getContext('2d')
+    const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)}
+    const text=(s,x,y,font,col=dark,align='left')=>{
+      c.textAlign=align;c.fillStyle=col;c.font=font;c.fillText(s,x,y)
+    }
+    rect(0,0,1980,1160,'#f9f6ed')
+    text('La Tsâla',64,89,'bold 37px Arial')
+    text('Fully, Valais',64,126,'25px Arial',stone)
+    text(title,385,106,'62px Georgia')
+    text(dateText(),1918,78,'32px Georgia',dark,'right')
+    text(clock(start)+' – '+clock(end)+'    /    '+heightText(),1918,125,'26px Arial',stone,'right')
+    rect(64,168,1852,1,'#a0998b')
+    draw(true);c.drawImage(canvas,64,215,1140,730);draw()
+    const grad=c.createLinearGradient(133,0,669,0)
+    palette.forEach((color,i)=>grad.addColorStop(i/(palette.length-1),color))
+    rect(133,978,536,16,grad)
+    text('0 h',64,996,'26px Arial')
+    text(duration(end-start)+' '+say('of direct sun','de soleil direct'),697,996,'26px Arial')
+    text(lit,1250,254,'38px Georgia')
+    rect(1580,231,38,16,gold);text(say('Sun','Soleil'),1630,249,'25px Arial')
+    rect(1748,231,38,16,blue);text(blocked,1798,249,'25px Arial')
+    points.forEach((p,i)=>{
+      const y=340+i*233,r=p.reading
+      rect(1250,y-37,52,52,dark)
+      text('ABC'[i],1276,y,'bold 30px Arial','#fffdf5','center')
+      text(p.label,1321,y,'bold 30px Arial')
+      text(duration(r.minutes),1916,y,'34px Georgia',dark,'right')
+      rect(1250,y+44,666,24,blue)
+      const span=666/(end-start)
+      for(const q of r.intervals)if(q.kind==='sun')rect(1250+(q.from-start)*span,y+44,(q.to-q.from)*span,24,gold)
+      text(clock(start),1250,y+102,'22px Arial',stone)
+      text(clock(end),1916,y+102,'22px Arial',stone,'right')
+      text(r.note,1250,y+153,'28px Arial')
+    })
+    rect(64,1042,1852,1,'#a0998b')
+    const info=notes().split('. ')
+    text(info[0]+'.',64,1091,'24px Arial',stone)
+    text(info.slice(1).join('. '),64,1126,'24px Arial',stone)
+    sheet.toBlob(blob=>{if(blob)download(blob,'La-Tsala-'+day+'-'+clock(start).replace(':','')+'-'+clock(end).replace(':','')+'.png')},'image/png')
+  }
+  function open(){
+    if(opened)return
+    window.stopVenueTour?.();window.tsalaWalkChanges?.()
+    closeMenus();releaseLook();stopWalking();light.buildTerrain()
+    if(!engine)engine=makeLawnExposure(cover)
+    if(day==null||state.day!==dialog.dataset.baseDay)day=state.day
+    dialog.dataset.baseDay=state.day
+    $('studyDay').value=day;$('studyFrom').value=clock(start);$('studyTo').value=clock(end)
+    $('studyHeight').value=String(height)
+    opened=true;dialog.showModal();dialog.scrollTop=0
+    mapSun()
+  }
+  function close(){
+    if(!opened)return
+    opened=false;dragging=null;job++
+    if(dialog.open)dialog.close()
+    clearLink('shade')
+    $('dayTime').focus({preventScroll:true})
+  }
+  dialog.oncancel=e=>{e.preventDefault();close()}
+  dialog.onclose=()=>{if(!dialog.open)close()}
+  $('studyExit').onclick=close
+  $('startStudy').onclick=open
+  new ResizeObserver(()=>{if(opened)draw()}).observe(canvas)
+  // Don't pan the model or move selected furniture behind the dialog.
+  document.addEventListener('keydown',e=>{
+    if(!opened||h.lapseState)return
+    e.stopImmediatePropagation()
+    if(e.key==='Escape'&&e.target.tagName!=='SELECT'){e.preventDefault();close()}
+    if(e.key.startsWith('Arrow')&&e.target.matches('[data-spot]'))e.target.onkeydown(e)
+  },true)
+  return {open,close,auto:!!seed?.auto}
+}
+
+;
 // A temporary viewing mode. It borrows the existing renderer, roof and shadow
 // pass. The animation never writes to the user's plans or saved clock.
-function installTimelapse({state,light,say,fr,clock,phase,reference}){
+function installTimelapse({state,light,say,fr,clock,phase,reference,clearLink}){
   const dialog=document.createElement('dialog')
   dialog.id='sunFilm'
   dialog.setAttribute('aria-label',say('Lawn timelapse','La pelouse en accéléré'))
@@ -3796,22 +4363,29 @@ function installTimelapse({state,light,say,fr,clock,phase,reference}){
   document.body.append(dialog)
   const seek=$('filmSeek'),toggle=$('filmPlay'),speed=$('filmSpeed'),shots=dialog.querySelectorAll('[data-shot]')
   for(const button of shots)button.onclick=()=>choose(button.dataset.shot)
+  const pins=document.createElement('div')
+  pins.id='filmPins'
+  dialog.append(pins)
   let saved,shot,events,start,end,previous,playing,minuteText,frameBox
   const current=()=>h.lapseState.minute
-  const percent=t=>(t-start)/(end-start)*100+'%'
-  function schedule(){
-    events=h.sunPath.events(state.day)
+  const percent=t=>clamp((t-start)/(end-start)*100,0,100)+'%'
+  function schedule(study){
+    const day=h.lapseState.day
+    events=h.sunPath.events(day)
     start=clamp(Math.floor(((events.sunrise??390)-20)/60)*60,0,720)
     end=clamp(Math.ceil(((events.sunset??1260)+90)/60)*60,1260,1439)
     if(current()<start)start=Math.floor(current()/60)*60
     if(current()>end)end=1439
+    if(study){start=study.start;end=study.end}
     seek.min=start;seek.max=end
     $('filmFirst').textContent=clock(start)
     $('filmLast').textContent=clock(end)
-    $('filmDate').textContent=new Intl.DateTimeFormat(fr?'fr-CH':'en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}).format(new Date(state.day))+' · Fully'
-    $('filmRidge').hidden=events.last==null
+    $('filmDate').textContent=new Intl.DateTimeFormat(fr?'fr-CH':'en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}).format(new Date(day))+' · Fully'
+    const within=t=>t!=null&&t>=start&&t<=end
+    $('filmRidge').hidden=!within(events.last)
     $('filmRidge').textContent=say('Last sun ≈ ','Dernier soleil ≈ ')+reference(events.last,true)
-    $('filmSunset').hidden=events.sunset==null
+    $('filmRidge').title=say('Jump to just before the sun leaves the lawn','Voir les dernières minutes de soleil sur la pelouse')
+    $('filmSunset').hidden=!within(events.sunset)
     $('filmSunset').textContent=say('Sunset ','Coucher ')+reference(events.sunset)
     const band=$('filmBand')
     band.replaceChildren()
@@ -3822,7 +4396,7 @@ function installTimelapse({state,light,say,fr,clock,phase,reference}){
     }
     segment(events.sunrise??start,events.sunset??end,'filmDay')
     for(const [a,b] of events.intervals)segment(a,b,'filmGold')
-    for(const t of [events.last,events.sunset])if(t!=null)segment(t,t,'filmMark')
+    for(const t of [events.last,events.sunset])if(within(t))segment(t,t,'filmMark')
   }
   function setPlaying(on){
     playing=on;previous=null
@@ -3843,13 +4417,16 @@ function installTimelapse({state,light,say,fr,clock,phase,reference}){
   $('filmStart').onclick=()=>{h.lapseState.minute=start;setPlaying(playing)}
   seek.oninput=()=>move(+seek.value)
   seek.onpointerdown=()=>setPlaying(false)
-  $('filmRidge').onclick=()=>move(Math.round(events.last/5)*5)
+  $('filmRidge').onclick=()=>{
+    const last=events.intervals.at(-1)
+    if(last)move(Math.max(last[0],Math.floor(last[1]-2)))
+  }
   $('filmSunset').onclick=()=>move(Math.round(events.sunset))
   function updateClock(){
     const m=current(),text=clock(Math.floor(m))
     $('filmCursor').style.left=percent(m)
-    const sun=h.sunPath(state.day,m),status=phase(sun)
-    if($('filmPhase').textContent!==status)$('filmPhase').textContent=status
+    const sun=h.sunPath(h.lapseState.day,m),status=phase(sun)
+    if($('filmPhase').textContent!==status){$('filmPhase').textContent=status;minuteText=''}
     if(text===minuteText)return
     minuteText=text
     $('filmClock').textContent=text
@@ -3926,14 +4503,17 @@ function installTimelapse({state,light,say,fr,clock,phase,reference}){
   function finish(){
     if(!saved)return
     const s=saved
-    h.sunFrame=h.lapseState=null
+    s.study?.cover?.unmount()
+    h.sunFrame=h.lapseState=h.placeSunPins=null
+    pins.replaceChildren()
     if(dialog.open)dialog.close()
     document.body.classList.remove('lapseOpen')
     Object.assign(prefs,s.prefs)
     view=s.view;cam=view==='walk'?eye:ortho
     resize();restoreCamera();layers()
     saved=null
-    $('dayTime').focus({preventScroll:true})
+    clearLink('timelapse')
+    if(!s.study)$('dayTime').focus({preventScroll:true})
     requestDraw(true)
   }
   dialog.oncancel=e=>{e.preventDefault();finish()}
@@ -3946,6 +4526,7 @@ function installTimelapse({state,light,say,fr,clock,phase,reference}){
     if(e.target===speed||e.altKey||e.metaKey||e.ctrlKey)return
     if(e.key==='Escape'){e.preventDefault();finish();return}
     if(e.key===' '){
+      if(e.target!==toggle&&e.target.closest?.('button'))return
       e.preventDefault()
       if(!e.repeat)playPause()
     }else if(['ArrowLeft','ArrowRight'].includes(e.key)&&e.target!==seek){
@@ -3953,15 +4534,34 @@ function installTimelapse({state,light,say,fr,clock,phase,reference}){
       move(Math.round(current())+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?15:1))
     }
   },true)
-  function launch(from,linked=false){
+  function launch(from,linked=false,study=null){
     if(saved)return
     window.stopVenueTour?.();window.tsalaWalkChanges?.()
     closeMenus();releaseLook();stopWalking();light.buildTerrain()
-    saved={view,az,el,tx,ty,tz,scale,width:W,height:H,prefs:{...prefs},walker:{...walker}}
+    saved={view,az,el,tx,ty,tz,scale,width:W,height:H,prefs:{...prefs},walker:{...walker},study}
     const morning=Math.max(0,Math.floor(((h.sunPath.events(state.day).sunrise??390)-20)/60)*60)
-    h.lapseState={day:state.day,minute:from??morning}
+    h.lapseState={day:study?.day||state.day,minute:from??morning}
     minuteText=''
-    schedule()
+    schedule(study)
+    if(study){
+      study.cover?.mount()
+      const markers=study.points.map((p,i)=>{
+        const node=document.createElement('b')
+        node.textContent='ABC'[i]
+        pins.append(node)
+        return node
+      })
+      h.placeSunPins=()=>{
+        pins.hidden=shot!=='lawn'
+        if(pins.hidden)return
+        study.points.forEach((p,i)=>{
+          const [x,y]=project(p.x,p.z)
+          const node=markers[i]
+          node.style.left=x+'px';node.style.top=y+'px'
+          node.classList.toggle('lit',study.engine.sample(p.x,p.z,study.day,Math.floor(current()),study.height)==='sun')
+        })
+      }
+    }
     document.body.classList.add('lapseOpen')
     shots[2].hidden=view==='plan'||linked
     setBlocks()
@@ -3973,6 +4573,7 @@ function installTimelapse({state,light,say,fr,clock,phase,reference}){
     updateClock()
   }
   $('startLapse').onclick=()=>launch()
+  launch.close=finish
   return launch
 }
 
@@ -3982,16 +4583,14 @@ function installDaylight(){
   const localDate=null
   const fr=document.documentElement.lang.startsWith('fr'),say=(a,b)=>fr?b:a
   const storageName=fr?'tsala-soleil-v1':localDate?'tsala-light-local-v1':'tsala-light-v1'
-  const light=makeVenueLight(),params=new URLSearchParams(location.hash.slice(1))
+  const light=makeVenueLight()
+  let params,openingLink=false
   const valid=d=>typeof d==='string'&&/^20\d\d-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d
   const clock=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.round(m)%60).padStart(2,'0')
   const defaultDay=localDate||new Date().getFullYear()+'-08-01'
   let stored={}
   try{stored=JSON.parse(localStorage.getItem(storageName))||{}}catch{}
   const state={day:valid(stored.day)?stored.day:defaultDay,minute:Number.isInteger(stored.minute)?clamp(stored.minute,0,1439):900}
-  if(valid(params.get('date')))state.day=params.get('date')
-  const time=params.get('time')
-  if(time&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time))state.minute=Number(time.slice(0,2))*60+Number(time.slice(3))
   const sunIcon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.2 2.2m11.6 11.6L20 20M4 20l2.2-2.2M17.8 6.2 20 4"/></svg>'
   const moonIcon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20.7 15.2A9.4 9.4 0 0 1 8.8 3.3 9.2 9.2 0 1 0 20.7 15.2Z"/></svg>'
   const wrap=document.createElement('div')
@@ -4015,6 +4614,7 @@ function installDaylight(){
        <button data-when="night">${say('Night','Nuit')}</button>
       </div>
       <button id="startLapse" type="button" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M4 2 15 9 4 16Z"/></svg>${say('Lawn timelapse','La pelouse en accéléré')}</button>
+      <button id="startStudy" type="button" aria-haspopup="dialog">${say('Compare sun and shade','Comparer soleil et ombre')} <span aria-hidden="true">↗</span></button>
       <div class="sunInfo"><strong id="lightPhase"></strong><span id="solarData"></span></div>
       <p id="sunHours"></p>
       <p id="ridgeNote">${say('Estimated at the lawn, using swisstopo terrain. Trees, buildings and clouds may add shade. Evening lighting is illustrative.','Estimation sur la pelouse d’après le relief swisstopo. Arbres, bâtiments et nuages peuvent ajouter de l’ombre. Éclairage du soir indicatif.')}</p>
@@ -4136,16 +4736,36 @@ function installDaylight(){
       stillTimer=setTimeout(()=>{reduced=false;last=0;renderer.setPixelRatio(base);requestDraw()},230)
     }
   }
-  h.prepareFrame=t=>{resolution(t);h.updateFurnitureDetail?.();light.draw(h.lapseState||state)}
+  h.prepareFrame=t=>{resolution(t);h.updateFurnitureDetail?.();light.draw(h.lapseState||state);h.placeSunPins?.()}
   h.daylight=state
-  showState()
-  const stop=['','hall','veranda','garden'].indexOf(params.get('space'))
-  const launch=installTimelapse({state,light,say,fr,clock,phase,reference})
-  if(params.get('timelapse')==='lawn'){
-    entrance(false)
-    focusZone(3)
-    launch(time?state.minute:undefined,true)
-  }else if(stop>0)document.querySelector('[data-see="'+stop+'"]')?.click()
+  const clearLink=key=>{
+    if(openingLink||!params.has(key))return
+    params.delete(key)
+    try{history.replaceState(null,'',params.toString()?'#'+params.toString():location.href.split('#')[0])}catch{}
+  }
+  const setup={state,light,say,fr,clock,phase,reference,clearLink,valid}
+  const launch=installTimelapse(setup)
+  const study=installShadeStudy({...setup,launch})
+  function readLink(first){
+    openingLink=true
+    try{
+      if(!first){launch.close();study.close();window.stopVenueTour?.();closeMenus()}
+      params=new URLSearchParams(location.hash.slice(1))
+      if(valid(params.get('date')))state.day=params.get('date')
+      const time=params.get('time'),timed=/^([01]\d|2[0-3]):[0-5]\d$/.test(time)
+      if(timed)state.minute=Number(time.slice(0,2))*60+Number(time.slice(3))
+      const stop=['','hall','veranda','garden'].indexOf(params.get('space'))
+      const film=params.get('timelapse')==='lawn'
+      if(film||params.get('shade')==='lawn'||(first&&!location.hash&&study.auto)){
+        entrance(false);mode('three');focusZone(3)
+        if(film)launch(timed?state.minute:undefined,true)
+        else study.open()
+      }else if(stop>0)document.querySelector('[data-see="'+stop+'"]')?.click()
+      showState()
+    }finally{openingLink=false}
+  }
+  readLink(true)
+  window.addEventListener('hashchange',()=>readLink(false))
   const warmup=()=>{light.buildTerrain();showState()}
   if(window.requestIdleCallback)requestIdleCallback(warmup,{timeout:2400})
   else setTimeout(warmup,420)
@@ -4340,7 +4960,7 @@ queueMicrotask(installTour)
   function syncDevice(){
     const touch=small.matches
     if(body.classList.contains('touchLayout')!==touch)body.classList.toggle('touchLayout',touch)
-    if(!touch||view!=='walk'){
+    if(!touch||view!=='walk'&&!h.lapseState){
       if(immersive)exitScreen()
       if(body.classList.contains('walkQuiet'))setCompact(false)
       if($('wayfinder')?.open)$('wayfinder').close()
