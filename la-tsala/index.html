@@ -490,6 +490,89 @@ header{background:var(--ink)}
  .front #welcome h1{grid-column:1;justify-self:start;margin-left:5vw}
 }
 @media(max-height:600px){#visitTour{font-size:13px;margin:8px 0 0}}
+/* One full-viewport, read-only view during playback. Keep the toolbar out of
+   the render and let the browser trap focus in the player. */
+#sunMenu #startLapse{width:100%;background:#5c4135;color:#fff9e9;min-height:39px;gap:9px;font-size:14px;margin:0 0 11px;justify-content:center}
+#sunMenu #startLapse:hover,#sunMenu #startLapse:focus-visible{background:#78452e;color:white;text-decoration:none}
+body.lapseOpen #map{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:100;background:radial-gradient(ellipse at 50% 40%,#fffdf5,#e5dac9)}
+body.lapseOpen #map::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#465169,#151e30);z-index:-1;opacity:var(--filmDim,0);pointer-events:none}
+body.lapseOpen #map>:not(#scene),body.lapseOpen>header,body.lapseOpen>footer{display:none!important}
+#sunFilm{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;border:none;padding:0;background:transparent;box-shadow:none;color:#fffaf0;--edge:max(16px,2vw);--paper:#fffbf3;--coffee:#3a2b24;--gold:#ffd082;font:14px/1.25 Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+#sunFilm::backdrop{background:none}
+#filmHead{position:absolute;top:max(var(--edge),env(safe-area-inset-top));left:max(var(--edge),env(safe-area-inset-left));right:max(var(--edge),env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between}
+#filmHead>div,#filmHead>button{background:var(--paper);color:var(--coffee);box-shadow:0 2px 12px #231b1521;display:flex;border:1px solid #0001}
+#sunFilm button{color:inherit;min-width:40px;height:42px;font:inherit;font-weight:500;border:none;border-radius:0;padding:0;justify-content:center;letter-spacing:normal}
+#filmHead [data-shot]{padding:0 16px}
+#filmHead [data-shot]+[data-shot]{border-left:1px solid #49392029}
+#filmHead [data-shot][aria-pressed="true"]{color:var(--paper);background:var(--coffee)}
+#sunFilm #filmExit{width:44px;height:44px;color:var(--coffee)}
+#filmHead button:hover,#sunFilm #filmExit:hover{background:#ecdfcd}
+#filmStrip{position:absolute;left:50%;bottom:max(var(--edge),env(safe-area-inset-bottom));transform:translateX(-50%);width:min(680px,calc(100% - var(--edge)*2));padding:12px 21px 7px;background:#322720f5;box-shadow:0 4px 20px #130b0728}
+.filmRow,.filmRuler{display:flex;align-items:center;gap:5px}
+#filmStrip button:hover,#filmStrip button:focus-visible,#filmRate:hover{color:var(--gold)}
+#filmStrip #filmPlay{color:var(--coffee);background:var(--gold);width:42px;border-radius:50%}
+#filmStrip #filmPlay:hover{background:#fff5d6}
+#filmStart svg{width:17px}
+#filmClock{font:normal 34px/1 Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:90px}
+.filmCaption{padding-left:14px;border-left:1px solid #ffffff35;line-height:1.3;display:flex;flex-direction:column}
+.filmCaption b{font-weight:500}
+.filmCaption span{color:#e2d2bc;font-size:12px}
+#filmRate{margin-left:auto;position:relative}
+#filmRate select{appearance:none;-webkit-appearance:none;display:block;padding:0 22px 0 8px;height:40px;border:none;background:none;color:inherit;font:inherit;cursor:pointer;text-align:right}
+#filmRate option{background:var(--paper);color:var(--coffee)}
+#filmRate svg{position:absolute;right:4px;top:16px;pointer-events:none}
+#filmTrack{position:relative;height:31px;margin:2px 4px -6px}
+#filmBand,#filmBand i{position:absolute;top:13px;left:0;right:0;height:6px;background:#777781}
+#filmBand i{top:0}
+#filmBand .filmGold{background:#f0b35c}
+#filmBand .filmDay{background:#c1b6a1}
+#filmBand .filmMark{top:-3px;height:12px;border-left:1px solid #fff8e8;background:transparent}
+#filmCursor{position:absolute;width:14px;height:14px;top:9px;border:2px solid #432e1c;border-radius:50%;background:#fffcf4;box-shadow:0 0 0 1px #fff8;transform:translateX(-50%);pointer-events:none}
+#filmSeek{position:absolute;inset:0;width:100%;height:100%;margin:0;appearance:none;opacity:0;touch-action:none;cursor:ew-resize}
+#filmSeek::-webkit-slider-thumb{appearance:none;width:1px;height:30px}
+#filmSeek::-moz-range-thumb{width:1px;height:30px}
+#filmTrack:focus-within:has(:focus-visible){outline:1px solid var(--gold)}
+.filmRuler{justify-content:space-between;line-height:1;color:#e3d7c9;font-size:12px}
+#sunFilm .filmRuler button{height:32px;font-size:13px;gap:0}
+@media(max-width:580px){
+ #sunFilm{--edge:10px;font-size:13px}
+ #filmHead [data-shot]{padding:0 11px}
+ #filmStrip{padding:11px 12px 4px}
+ #filmClock{font-size:27px;min-width:70px}
+ .filmRow{gap:2px}
+ .filmCaption{padding-left:8px;font-size:12px}
+ .filmCaption span{font-size:11px}
+ #filmRate select{padding-left:2px;padding-right:17px}
+ #filmRate svg{right:0}
+ #sunFilm .filmRuler button,.filmRuler{font-size:11px}
+ #sunFilm .filmRuler button{height:36px}
+ #filmStrip #filmPlay{width:39px;height:39px;min-width:39px}
+ #filmStrip #filmStart{min-width:32px}
+}
+@media(max-width:370px){
+ #filmHead [data-shot]{padding:0 8px;font-size:12px}
+ #filmStrip{padding-inline:9px}
+ #filmClock{font-size:23px;min-width:60px}
+ .filmCaption{font-size:11px;border:0;padding-left:3px}
+ .filmCaption span,.filmRuler{font-size:10px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #sunFilm{--edge:7px;font-size:12px}
+ #sunFilm #filmExit,#sunFilm #filmHead button{height:35px}
+ #filmStrip{width:min(780px,calc(100% - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));display:grid;grid-template-columns:auto 1fr;gap:0 16px;padding:5px 13px}
+ .filmRow{grid-row:1/3;gap:1px}
+ #filmStrip #filmPlay{width:36px;height:36px;min-width:36px}
+ #filmClock{font-size:23px;min-width:62px}
+ .filmCaption{font-size:11px;padding:0 3px;border:0}
+ .filmCaption span{font-size:10px}
+ #filmTrack{margin:-2px 3px -5px}
+ #sunFilm .filmRuler button,.filmRuler{font-size:10px}
+ #sunFilm .filmRuler button{height:26px}
+}
+@media(max-height:520px) and (max-width:635px) and (orientation:landscape){
+ .filmCaption{display:none}
+ #filmStrip{gap:0 6px;padding-inline:7px}
+}
 @media(max-width:374px) and (orientation:portrait){.front #welcome h1{font-size:31px}.front #welcome #visitTour{font-size:11px}}
 
 /* Venue entrance */
@@ -2761,6 +2844,7 @@ function render(now){
   needFrame=0
   if(view==='walk')advanceWalk(now)
   h.tourFrame?.(now)
+  h.sunFrame?.(now)
   updateCamera()
   h.prepareFrame?.(now)
   if(frogUntil>now&&frog.model.visible){frog.dance((now-frogStart)*.001);requestDraw()}
@@ -4052,6 +4136,7 @@ function makeVenueLight(){
         vec4 bounce=texture2D(roommap,(ip.xz+vec2(2.))/vec2(24.,26.));
         vec3 level=clamp(vec3(ip.y*.88-1.,ip.y*1.02,ip.y*1.08-1.88),0.,1.);
         float localGlow=mix(mix(bounce.r,bounce.g,level.y),mix(bounce.b,bounce.a,level.z),level.x);
+        localGlow*=1.-smoothstep(2.79,2.99,ip.y);
         float facing=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
         float edge=(1.-facing)*(1.-facing);
         ${kind==='pane'?`
@@ -4192,6 +4277,7 @@ function makeVenueLight(){
     mist.color.copy(blend(0xd8e1dc,0x4c6497,dim)).lerp(cold.set(0x192343),night)
     if(h.alpineMaterial)h.alpineMaterial.color.copy(blend(0xffffff,0x6475ac,dim)).lerp(cold.set(0x2c385d),night)
     map.classList.toggle('afterLight',!fixed&&view==='three'&&dim>.61)
+    if(view==='three'&&h.lapseState)map.style.setProperty('--filmDim',dim)
     renderer.shadowMap.needsUpdate=true
     return true
   }
@@ -4246,6 +4332,225 @@ function makeVenueLight(){
 }
 
 ;
+// A temporary viewing mode. It borrows the existing renderer, roof and shadow
+// pass. The animation never writes to the user's plans or saved clock.
+function installTimelapse({state,light,say,fr,clock,phase,reference}){
+  const dialog=document.createElement('dialog')
+  dialog.id='sunFilm'
+  dialog.setAttribute('aria-label',say('Lawn timelapse','La pelouse en accéléré'))
+  const svg=(d)=>'<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="'+d+'"/></svg>'
+  const play=svg('M6 3 21 12 6 21Z'),pause=svg('M5 4H10V20H5ZM14 4H19V20H14Z')
+  const rewind=svg('M3 4H5.5V20H3ZM20 4 7 12 20 20Z')
+  const rateLabel=say('Playback speed','Vitesse de lecture')
+  dialog.innerHTML=`
+    <div id="filmHead">
+      <div role="group" aria-label="${say('Viewpoint','Point de vue')}">
+        <button data-shot="lawn">${say('Overhead','Vue aérienne')}</button>
+        <button data-shot="grass">${say('On the lawn','Sur la pelouse')}</button>
+        <button data-shot="here">${say('My view','Ma vue')}</button>
+      </div>
+      <button id="filmExit" aria-label="${say('Close timelapse','Fermer la lecture')}"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3 17 17M3 17 17 3" stroke="currentColor" stroke-width="1.7"/></svg></button>
+    </div>
+    <div id="filmStrip">
+      <div class="filmRow">
+        <button id="filmPlay" autofocus></button>
+        <button id="filmStart" aria-label="${say('Back to morning','Retour au matin')}">${rewind}</button>
+        <time id="filmClock"></time>
+        <div class="filmCaption"><b id="filmPhase"></b><span id="filmDate"></span></div>
+        <label id="filmRate"><select id="filmSpeed" aria-label="${rateLabel}">
+          <option value=".25">${fr?'0,25':'0.25'}×</option><option value=".5">${fr?'0,5':'0.5'}×</option>
+          <option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+        </select><svg viewBox="0 0 12 8" height="8" width="12" aria-hidden="true"><path d="M1 1 6 6 11 1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></label>
+      </div>
+      <div id="filmTrack"><div id="filmBand"></div><i id="filmCursor"></i>
+        <input id="filmSeek" type="range" step="1" aria-label="${say('Time in Fully','Heure à Fully')}">
+      </div>
+      <div class="filmRuler"><span id="filmFirst"></span><button id="filmRidge"></button><button id="filmSunset"></button><span id="filmLast"></span></div>
+    </div>`
+  document.body.append(dialog)
+  const seek=$('filmSeek'),toggle=$('filmPlay'),speed=$('filmSpeed'),shots=dialog.querySelectorAll('[data-shot]')
+  for(const button of shots)button.onclick=()=>choose(button.dataset.shot)
+  let saved,shot,events,start,end,previous,playing,minuteText,frameBox
+  const current=()=>h.lapseState.minute
+  const percent=t=>(t-start)/(end-start)*100+'%'
+  function schedule(){
+    events=h.sunPath.events(state.day)
+    start=clamp(Math.floor(((events.sunrise??390)-20)/60)*60,0,720)
+    end=clamp(Math.ceil(((events.sunset??1260)+90)/60)*60,1260,1439)
+    if(current()<start)start=Math.floor(current()/60)*60
+    if(current()>end)end=1439
+    seek.min=start;seek.max=end
+    $('filmFirst').textContent=clock(start)
+    $('filmLast').textContent=clock(end)
+    $('filmDate').textContent=new Intl.DateTimeFormat(fr?'fr-CH':'en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}).format(new Date(state.day))+' · Fully'
+    $('filmRidge').hidden=events.last==null
+    $('filmRidge').textContent=say('Last sun ≈ ','Dernier soleil ≈ ')+reference(events.last,true)
+    $('filmSunset').hidden=events.sunset==null
+    $('filmSunset').textContent=say('Sunset ','Coucher ')+reference(events.sunset)
+    const band=$('filmBand')
+    band.replaceChildren()
+    const segment=(a,b,kind)=>{
+      const part=document.createElement('i')
+      part.className=kind;part.style.left=percent(a);part.style.right=percent(start+end-b)
+      band.append(part)
+    }
+    segment(events.sunrise??start,events.sunset??end,'filmDay')
+    for(const [a,b] of events.intervals)segment(a,b,'filmGold')
+    for(const t of [events.last,events.sunset])if(t!=null)segment(t,t,'filmMark')
+  }
+  function setPlaying(on){
+    playing=on;previous=null
+    toggle.innerHTML=on?pause:play
+    toggle.title=on?'Pause':current()>=end?say('Replay','Revoir'):say('Play','Lecture')
+    toggle.setAttribute('aria-label',toggle.title)
+    requestDraw()
+  }
+  function move(minute){
+    h.lapseState.minute=clamp(minute,start,end)
+    setPlaying(false)
+  }
+  function playPause(){
+    if(!playing&&current()>=end)h.lapseState.minute=start
+    setPlaying(!playing)
+  }
+  toggle.onclick=playPause
+  $('filmStart').onclick=()=>{h.lapseState.minute=start;setPlaying(playing)}
+  seek.oninput=()=>move(+seek.value)
+  seek.onpointerdown=()=>setPlaying(false)
+  $('filmRidge').onclick=()=>move(Math.round(events.last/5)*5)
+  $('filmSunset').onclick=()=>move(Math.round(events.sunset))
+  function updateClock(){
+    const m=current(),text=clock(Math.floor(m))
+    $('filmCursor').style.left=percent(m)
+    const sun=h.sunPath(state.day,m),status=phase(sun)
+    if($('filmPhase').textContent!==status)$('filmPhase').textContent=status
+    if(text===minuteText)return
+    minuteText=text
+    $('filmClock').textContent=text
+    seek.value=Math.floor(m)
+    seek.setAttribute('aria-valuetext',text+' · '+status)
+  }
+  // Frame the actual garden outline between the two controls, rotating the
+  // site in portrait so its long axis uses the long side of the screen.
+  function frameLawn(){
+    const top=$('filmHead').getBoundingClientRect().bottom+10
+    const bottom=$('filmStrip').getBoundingClientRect().top-12
+    const height=Math.max(70,bottom-top)
+    az=W/height<1.07?-1.50:W/height>1.9?-.14:-.23
+    el=1.02
+    const cs=Math.cos(az),sn=Math.sin(az),rise=Math.sin(el)
+    const outline=[[site.left,site.back],[site.left,site.front],[site.right,site.front],[site.right,site.back]]
+    const u=outline.map(([x,z])=>x*cs-z*sn)
+    const v=outline.map(([x,z])=>(x*sn+z*cs)*rise)
+    const a=Math.min(...u),b=Math.max(...u),c=Math.min(...v)-1.75,d=Math.max(...v)+.55
+    scale=Math.min((W-28)/(b-a),height/(d-c))
+    const x=(a+b)/2,z=((c+d)/2+(H-top-bottom)/2/scale)/rise
+    tx=x*cs+z*sn;tz=-x*sn+z*cs;ty=0
+  }
+  function restoreCamera(){
+    const s=saved
+    az=s.az;el=s.el;tx=s.tx;ty=s.ty;tz=s.tz
+    scale=s.scale*Math.min(W/s.width,H/s.height)
+    Object.assign(walker,s.walker)
+  }
+  function updateFrame(){
+    frameBox=W+'x'+H
+    if(shot==='lawn')frameLawn()
+    else if(shot==='here')restoreCamera()
+    else {
+      const p=nearest(-23,17,7)
+      if(!p){choose('lawn');return}
+      Object.assign(walker,{x:p[0],z:p[1],yaw:Math.atan2(-p[0],p[1]-11),pitch:W/H<.95?-.16:-.097})
+    }
+  }
+  function choose(which){
+    shot=which
+    for(const b of shots)b.setAttribute('aria-pressed',b.dataset.shot===shot)
+    view=shot==='here'?saved.view:shot==='lawn'?'three':'walk'
+    cam=view==='walk'?eye:ortho
+    prefs.grid=prefs.labels=false
+    prefs.roof=shot==='here'?saved.prefs.roof:true
+    setBlocks()
+    updateFrame()
+    layers()
+    previous=null
+    requestDraw(true)
+  }
+  function frame(t){
+    if(frameBox!==W+'x'+H)updateFrame()
+    if(playing){
+      let dt=previous==null?0:clamp(t-previous,0,120)/1000
+      previous=t
+      // Slow briefly as the solar disc meets a ridge. Substeps keep the
+      // transition visible at higher speeds and low frame rates.
+      let m=current(),left=dt*Number(speed.value)*15
+      while(left>0){
+        let distance=Infinity
+        for(const [a,b] of events.intervals)distance=Math.min(distance,Math.abs(m-a),Math.abs(m-b))
+        const step=Math.min(.5,left)
+        m+=step*(.09+.91*clamp((distance-1.5)/6,0,1)**2)
+        left-=step
+      }
+      h.lapseState.minute=Math.min(m,end)
+      if(m>=end)setPlaying(false)
+      else requestDraw()
+    }
+    updateClock()
+  }
+  function finish(){
+    if(!saved)return
+    const s=saved
+    h.sunFrame=h.lapseState=null
+    if(dialog.open)dialog.close()
+    document.body.classList.remove('lapseOpen')
+    Object.assign(prefs,s.prefs)
+    view=s.view;cam=view==='walk'?eye:ortho
+    resize();restoreCamera();layers()
+    saved=null
+    $('dayTime').focus({preventScroll:true})
+    requestDraw(true)
+  }
+  dialog.oncancel=e=>{e.preventDefault();finish()}
+  dialog.onclose=()=>{if(!dialog.open)finish()}
+  $('filmExit').onclick=finish
+  document.addEventListener('visibilitychange',()=>{if(saved&&document.hidden)setPlaying(false)})
+  window.addEventListener('keydown',e=>{
+    if(!saved)return
+    e.stopImmediatePropagation()
+    if(e.target===speed||e.altKey||e.metaKey||e.ctrlKey)return
+    if(e.key==='Escape'){e.preventDefault();finish();return}
+    if(e.key===' '){
+      e.preventDefault()
+      if(!e.repeat)playPause()
+    }else if(['ArrowLeft','ArrowRight'].includes(e.key)&&e.target!==seek){
+      e.preventDefault()
+      move(Math.round(current())+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?15:1))
+    }
+  },true)
+  function launch(from,linked=false){
+    if(saved)return
+    window.stopVenueTour?.();window.tsalaWalkChanges?.()
+    closeMenus();releaseLook();stopWalking();light.buildTerrain()
+    saved={view,az,el,tx,ty,tz,scale,width:W,height:H,prefs:{...prefs},walker:{...walker}}
+    const morning=Math.max(0,Math.floor(((h.sunPath.events(state.day).sunrise??390)-20)/60)*60)
+    h.lapseState={day:state.day,minute:from??morning}
+    minuteText=''
+    schedule()
+    document.body.classList.add('lapseOpen')
+    shots[2].hidden=view==='plan'||linked
+    setBlocks()
+    shots[1].hidden=!nearest(-23,17,7)
+    dialog.showModal()
+    resize();choose('lawn')
+    h.sunFrame=frame
+    setPlaying(current()<end&&!(linked&&matchMedia('(prefers-reduced-motion:reduce)').matches))
+    updateClock()
+  }
+  $('startLapse').onclick=()=>launch()
+  return launch
+}
+
+;
 // Local time at the site. Fragment parameters never need to leave the browser.
 function installDaylight(){
   const localDate=null
@@ -4283,6 +4588,7 @@ function installDaylight(){
        <button data-when="evening">${say('Dusk','Soir')}</button>
        <button data-when="night">${say('Night','Nuit')}</button>
       </div>
+      <button id="startLapse" type="button" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M4 2 15 9 4 16Z"/></svg>${say('Lawn timelapse','La pelouse en accéléré')}</button>
       <div class="sunInfo"><strong id="lightPhase"></strong><span id="solarData"></span></div>
       <p id="sunHours"></p>
       <p id="ridgeNote">${say('Estimated at the lawn, using swisstopo terrain. Trees, buildings and clouds may add shade. Evening lighting is illustrative.','Estimation sur la pelouse d’après le relief swisstopo. Arbres, bâtiments et nuages peuvent ajouter de l’ombre. Éclairage du soir indicatif.')}</p>
@@ -4342,7 +4648,7 @@ function installDaylight(){
     $('nowSun').setAttribute('cy',y(sun.apparent))
     $('nowSun').setAttribute('fill',sun.above?'#d9752d':'#54485c')
     $('nowLine').setAttribute('d','M'+xNow+' 0V68')
-    $('lightPhase').textContent=sun.above?say('Direct sunlight','Soleil direct'):sun.alt< -7?say('Night','Nuit'):sun.alt<=0?say('Twilight','Crépuscule'):say('Behind the ridge','Derrière la crête')
+    $('lightPhase').textContent=phase(sun)
     $('solarData').textContent=say('Elevation ','Hauteur ')+Math.round(sun.alt)+'° · Az. '+Math.round(sun.az)+'°'
     const span=evt.intervals.map(([a,b])=>reference(a,true)+' – '+reference(b,true)).join(' / ')
     $('sunHours').textContent=say('Sun above the ridge ≈ ','Soleil au-dessus des crêtes ≈ ')+(span||'–')+(inSky?say('. Sunset ','. Coucher ')+reference(evt.sunset)+'.':'')
@@ -4350,6 +4656,7 @@ function installDaylight(){
     wrap.querySelectorAll('[data-when]').forEach((b,i)=>{b.dataset.minutes=times[i];b.title=clock(times[i]);b.setAttribute('aria-pressed',m===times[i])})
     $('jumpVisit').textContent=view==='plan'?say('See in 3D ↗','Voir en 3D ↗'):say('Done','Terminé')
   }
+  const phase=sun=>sun.above?say('Direct sunlight','Soleil direct'):sun.alt< -7?say('Night','Nuit'):sun.alt<=0?say('Twilight','Crépuscule'):say('Behind the ridge','Derrière la crête')
   const hide=()=>{modal.hidden=true;$('dayTime').setAttribute('aria-expanded','false')}
   window.closeSunMenu=hide
   $('dayTime').onclick=()=>{
@@ -4378,6 +4685,7 @@ function installDaylight(){
   const guide=$('help').onclick
   $('help').onclick=()=>{
     guide()
+    $('body').insertAdjacentHTML('beforeend','<h3>'+say('Lawn timelapse','La pelouse en accéléré')+'</h3><p>'+say('Open the sun menu, choose a date and start the timelapse. The gold part of the timeline shows when the sun clears the mountains. Playback slows at the ridge. Drag the timeline to pause, press Space to play and use the arrows to step by a minute. Close to return to your original view and time.','Ouvrez le menu du soleil, choisissez la date et lancez la lecture. La partie dorée indique quand le soleil dépasse les crêtes. La lecture ralentit au passage des crêtes. Faites glisser le curseur pour faire une pause. La barre d’espace relance la lecture et les flèches permettent de se déplacer minute par minute. Fermez pour retrouver la vue et l’heure initiales.')+'</p>')
     $('body').insertAdjacentHTML('beforeend','<h3>'+title+'</h3><p>'+say('Press T or select the sun to choose the date and time in Fully. The curve shows the sun and the mountain horizon. Plan stays bright. Open Spaces to start a guided visit.','La touche T ou le soleil permet de choisir la date et l’heure à Fully. La courbe indique la course du soleil par rapport aux crêtes. Le plan reste lisible de jour comme de nuit. Lancez la visite guidée dans Espaces.')+'</p><p>'+say('On a phone, tap the small map to pick a room or destination. Swipe to look around on the way. Use the square to stop, or the corner arrows for an immersive view.','Sur mobile, touchez le petit plan pour choisir une pièce ou une destination. Glissez pour regarder en marchant. Touchez le carré pour vous arrêter ou les flèches pour passer en plein écran.')+'</p>')
   }
   // Only lower the pixel budget on sustained movement. A still view and
@@ -4402,11 +4710,16 @@ function installDaylight(){
       stillTimer=setTimeout(()=>{reduced=false;last=0;renderer.setPixelRatio(base);requestDraw()},230)
     }
   }
-  h.prepareFrame=t=>{resolution(t);h.updateFurnitureDetail?.();light.draw(state)}
+  h.prepareFrame=t=>{resolution(t);h.updateFurnitureDetail?.();light.draw(h.lapseState||state)}
   h.daylight=state
   showState()
   const stop=['','hall','veranda','garden'].indexOf(params.get('space'))
-  if(stop>0)document.querySelector('[data-see="'+stop+'"]')?.click()
+  const launch=installTimelapse({state,light,say,fr,clock,phase,reference})
+  if(params.get('timelapse')==='lawn'){
+    entrance(false)
+    focusZone(3)
+    launch(time?state.minute:undefined,true)
+  }else if(stop>0)document.querySelector('[data-see="'+stop+'"]')?.click()
   const warmup=()=>{light.buildTerrain();showState()}
   if(window.requestIdleCallback)requestIdleCallback(warmup,{timeout:2400})
   else setTimeout(warmup,420)
